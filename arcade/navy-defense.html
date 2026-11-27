@@ -59,6 +59,70 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 .nd-guide{margin-top:24px;padding:22px;border-radius:14px;border:1px solid #263a52;background:#0e1724}.nd-guide h2{font-size:18px;color:#f3f7fc;margin:0 0 14px}.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.nd-guide h3{font-size:13px;color:#ffd27a;margin:0 0 6px}.nd-guide p{font-size:12px;color:#a4b5c8;line-height:1.9;margin:0}.nd-guide .nd-note{margin-top:14px}
 @media(max-width:900px){.nd-game{grid-template-columns:1fr}.nd-side{display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.nd-shell{padding:10px 6px 0}.nd-heading{align-items:flex-start;flex-direction:column;gap:4px}.nd-heading p{display:none}.nd-heading h1{font-size:24px;margin:0}.nd-best{text-align:left}.nd-col{width:min(100%,calc((100svh - 176px)*.875))}.nd-hud{padding:4px 6px;gap:2px}.nd-hud>div{font-size:10px;gap:3px}.nd-hud b{font-size:12px}.nd-hud canvas{width:15px;height:15px}.nd-hud small{display:none}.nd-actions{gap:4px;padding:6px}.nd-actions button{min-height:48px;font-size:13px}.nd-side{grid-template-columns:1fr}.guide-grid{grid-template-columns:1fr;gap:14px}.nd-sheet{padding:8px 8px 10px}.sheet-head canvas{width:40px;height:68px}}
+/* ---- 2026-11-28 graphics/UI pass ---- */
+.nd-col{background:linear-gradient(180deg,#132238,#0d1726);border-color:#2f4a68;box-shadow:0 24px 70px #000a,inset 0 1px 0 #ffffff10}
+.nd-hud{position:relative;background:linear-gradient(180deg,#1d3a5c,#122540);border-bottom:1px solid #31507a}
+.nd-hud>div{position:relative;padding:2px 4px;border-radius:8px;background:#0b17284d}
+.hud-bar{position:absolute;left:4px;right:4px;bottom:-1px;height:3px;border-radius:2px;background:#0008;overflow:hidden}.hud-bar i{display:block;height:100%;width:100%;background:#6cf08f;transition:width .25s}.hud-bar i.mid{background:#ffd166}.hud-bar i.low{background:#ff6b5b}
+.wave-bar{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:#0006}.wave-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9c6b,#ffd27a);transition:width .25s}
+.nd-banner{top:8px;padding:5px 14px;background:linear-gradient(180deg,#0e1d33ee,#0a1424ee);border-color:#ffd27a55;box-shadow:0 6px 18px #0007;font-size:12px}
+.nd-banner.warn{border-color:#ff6b5b;color:#ffd0c8;background:linear-gradient(180deg,#3a1414ee,#240b0bee)}
+.nd-big{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:2;opacity:0}
+.nd-big.show{animation:bigIn 1.8s ease-out forwards}.nd-big.boss.show{animation-duration:2.4s}
+.nd-big div{display:inline-block;padding:10px 30px 12px;background:linear-gradient(90deg,#0000,#0b1626e8 18%,#0b1626e8 82%,#0000);border-top:1px solid #ffd27a88;border-bottom:1px solid #ffd27a88}
+.nd-big b{display:block;font-size:clamp(24px,6vw,36px);font-weight:900;color:#fff;letter-spacing:.04em;text-shadow:0 3px 0 #0008,0 0 18px #ffd27a66}
+.nd-big small{display:block;font-size:12px;color:#ffe2b0;margin-top:2px}
+.nd-big.boss div{border-color:#ff6b5b;background:linear-gradient(90deg,#0000,#3a0d0de8 18%,#3a0d0de8 82%,#0000)}.nd-big.boss b{color:#ffd0c8;text-shadow:0 3px 0 #0008,0 0 22px #ff4a3a}
+.nd-big.clear b{color:#c9ffe0;text-shadow:0 3px 0 #0008,0 0 18px #3fdc8a88}.nd-big.grow b{color:#ffe28a}
+@keyframes bigIn{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.nd-stage::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 #ff2a1a00;z-index:1}
+.nd-stage.hit::after{animation:hitV .6s ease-out}@keyframes hitV{0%{box-shadow:inset 0 0 60px #ff2a1acc}100%{box-shadow:inset 0 0 0 #ff2a1a00}}
+.nd-recruit{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(86%,300px);padding:14px 14px 12px;border-radius:16px;background:linear-gradient(180deg,#1b2f4d,#0e1a2c);border:2px solid #ffd27a;box-shadow:0 18px 50px #000c;text-align:center;z-index:3;cursor:pointer}
+.nd-recruit.show{animation:recIn .45s cubic-bezier(.2,1.4,.4,1)}@keyframes recIn{0%{transform:translateX(-50%) scale(.6) rotate(-4deg);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.nd-recruit canvas{width:88px;height:88px;display:block;margin:0 auto 6px;filter:drop-shadow(0 6px 14px #000a)}
+.nd-recruit.s4,.nd-recruit.s5{border-color:#ffd34d;box-shadow:0 0 40px #ffd34d66,0 18px 50px #000c}.nd-recruit.s1,.nd-recruit.s2{border-color:#7fd0ff}
+.nd-recruit .rs{font-size:16px;letter-spacing:.1em}.nd-recruit h4{margin:2px 0 4px;font-size:20px;color:#fff}.nd-recruit p{margin:0;font-size:12px;color:#c3d0de;line-height:1.5}
+.nd-sheet{background:linear-gradient(180deg,#12233bf7,#0b1626fa);border-top:2px solid #ffd27a;border-radius:14px 14px 0 0;animation:sheetUp .22s ease-out}@keyframes sheetUp{0%{transform:scaleY(.9);opacity:.3}100%{transform:none;opacity:1}}.nd-sheet{transform-origin:bottom}
+.sheet-head canvas{box-shadow:inset 0 0 0 1px #ffffff22}
+.hp-line{display:flex;align-items:center;gap:6px;margin:2px 0 6px}.hp-line .bar{flex:1;height:8px;border-radius:4px;background:#0009;overflow:hidden;border:1px solid #ffffff14}.hp-line .bar i{display:block;height:100%;background:linear-gradient(90deg,#3fd47a,#8bf5a8)}.hp-line .bar i.mid{background:linear-gradient(90deg,#e2a92e,#ffd166)}.hp-line .bar i.low{background:linear-gradient(90deg,#d0402e,#ff6b5b)}.hp-line small{font-size:11px;color:#c3d0de;font-variant-numeric:tabular-nums}
+.sheet-stats span{display:flex;align-items:center;gap:3px;white-space:nowrap}.sheet-stats i{font-style:normal;font-size:11px}
+.part-row{grid-template-columns:30px 1fr auto;padding:6px 8px;transition:border-color .2s,background .2s}.part-row.afford{border-color:#ffd27a55;background:#1a2c45}
+.part-row .pi{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#0b1626;font-size:16px}
+.part-row small{color:#a9bdd3}.part-row.pop{animation:pop .4s}@keyframes pop{0%{background:#5a4a1c}100%{background:#1a2c45}}
+.part-row button{min-width:74px;min-height:40px;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(180deg,#5a3f12,#3a2a10)}.part-row button em{font-style:normal;font-size:10px;padding:1px 5px;border-radius:5px;background:#0006;color:#ffd27a}
+.grow{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.grow .bar{flex:1;height:6px;border-radius:3px;background:#0009;overflow:hidden}.grow .bar i{display:block;height:100%;background:linear-gradient(90deg,#4fd8c0,#9ff0e0)}.grow-hint{margin:0;white-space:nowrap}
+.gen-box{grid-template-columns:auto 1fr;align-items:center}.gen-box canvas{width:46px;height:46px;grid-row:span 2}.gen-box label,.gen-box p{grid-column:2}
+.nd-actions{background:linear-gradient(180deg,#132842,#0e1d33)}
+.nd-actions button{background:linear-gradient(180deg,#1f3d60,#162c47);box-shadow:inset 0 1px 0 #ffffff18,0 3px 0 #0a1424;transition:transform .08s}.nd-actions button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff18,0 1px 0 #0a1424}
+#buildBtn.on{background:linear-gradient(180deg,#2f7a5a,#1f5a42);border-color:#7cf0b1}#waveBtn{background:linear-gradient(180deg,#d4643a,#8a2f17)}#waveBtn.ready{animation:readyGlow 1.4s ease-in-out infinite}@keyframes readyGlow{50%{box-shadow:inset 0 1px 0 #ffffff18,0 3px 0 #0a1424,0 0 18px #ff9c6b99}}
+#rosterList li{align-items:center;gap:8px;padding:5px 0}#rosterList canvas{width:34px;height:34px;flex:none}#rosterList li>div{min-width:0;line-height:1.3}#rosterList small{display:block;color:#8ea2b8;font-size:11px}#rosterList em.on{color:#9ff0e0}
+.sheet-pause{font-style:normal;font-size:10px;font-weight:700;margin-left:8px;padding:2px 7px;border-radius:999px;background:#ff9c6b26;color:#ffc9a8;vertical-align:middle;border:1px solid #ff9c6b55}
+.nd-big{display:flex;justify-content:center}.nd-big div{max-width:92%;box-sizing:border-box}.nd-big small{white-space:normal}
+@media(max-width:600px){.nd-big div{padding:8px 18px 10px}.nd-big small{font-size:11px}
+ .nd-sheet{padding:7px 7px 9px}.sheet-head{gap:7px}.sheet-head h3{font-size:14px}.sheet-head p{margin:0 0 2px;font-size:11px}.hp-line{margin:1px 0 4px}
+ .sheet-stats{grid-template-columns:repeat(3,1fr);gap:1px 6px;font-size:10px}.sheet-close{width:34px;height:34px}
+ .part-rows{gap:4px;margin:6px 0 3px}.part-row{grid-template-columns:26px 1fr auto;gap:6px;padding:4px 6px}.part-row .pi{width:26px;height:26px;font-size:14px}.part-row b{font-size:12px}.part-row small{font-size:10px}
+ .part-row button{min-width:66px;min-height:38px;padding:3px 7px;font-size:12px}.pips i{width:7px;height:7px}
+ .grow{margin:0 0 6px}.grow-hint{font-size:10px}.gen-box{padding:5px 6px;gap:2px 6px}.gen-box canvas{width:36px;height:36px}.gen-box select{min-height:32px;font-size:12px}.gen-box p{font-size:10px}
+ .sheet-actions{margin-top:6px}.sheet-actions .nd-btn{min-height:36px;font-size:12px}}
+/* ---- pass 3: menu, result, coach marks ---- */
+.nd-overlay{background:radial-gradient(ellipse at 50% 40%,#0c1828a8,#050a12e6)}
+.title-emblem{display:block;width:min(240px,60%);height:auto;margin:-6px auto 2px;filter:drop-shadow(0 10px 22px #000c)}
+.nd-overlay h2{font-size:clamp(24px,6vw,34px);letter-spacing:.04em;text-shadow:0 3px 0 #0008,0 0 24px #ffd27a44}
+.nd-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0;margin:0 0 14px}.nd-steps li{position:relative;padding:8px 4px 7px;border-radius:12px;background:#0e1d33cc;border:1px solid #31507a;font-size:12px;font-weight:800;color:#eef4fb}
+.nd-steps b{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:#ffd27a;color:#2a1600;font-size:11px;line-height:18px}.nd-steps small{display:block;font-size:10px;font-weight:600;color:#a4b5c8;margin-top:2px}
+.nd-seg{gap:0;border-radius:12px}.nd-seg button{display:flex;flex-direction:column;align-items:center;min-width:84px;min-height:50px;padding:7px 12px;font-size:14px;font-weight:800}.nd-seg button small{font-size:10px;font-weight:600;color:#8ea2b8}.nd-seg button[aria-pressed=true]{background:linear-gradient(180deg,#3a6fa3,#24507d);box-shadow:inset 0 0 0 2px #ffd27a88}.nd-seg button[aria-pressed=true] small{color:#dbe9f7}
+.nd-big{top:24%}.nd-big b{font-size:clamp(22px,5.4vw,32px)}.nd-big div{background:linear-gradient(90deg,#0000,#0b1626cc 18%,#0b1626cc 82%,#0000)}.nd-big.boss div{background:linear-gradient(90deg,#0000,#3a0d0dcc 18%,#3a0d0dcc 82%,#0000)}
+.result-stars{display:flex;justify-content:center;gap:6px;margin:2px 0 6px}.result-stars i{font-style:normal;font-size:30px;color:#33455c;text-shadow:0 2px 0 #0008}.result-stars i.on{color:#ffd34d;text-shadow:0 0 14px #ffd34d88,0 2px 0 #0008;animation:starPop .5s cubic-bezier(.2,1.6,.4,1) backwards}.result-stars i.on:nth-child(2){animation-delay:.2s}.result-stars i.on:nth-child(3){animation-delay:.4s}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}
+.nd-coach{position:absolute;bottom:10px;z-index:2;max-width:70%;padding:8px 12px;border-radius:12px;background:#ffd27a;color:#2a1600;font-size:12px;font-weight:800;box-shadow:0 8px 22px #000a;pointer-events:none;animation:coachBob 1.2s ease-in-out infinite}
+.nd-coach::after{content:'';position:absolute;bottom:-7px;left:var(--ax,24px);border:7px solid transparent;border-bottom:0;border-top-color:#ffd27a}
+.nd-coach.at-build{left:12px;--ax:40px}.nd-coach.at-wave{right:22%;--ax:calc(100% - 50px)}.nd-coach.at-board{left:50%;bottom:auto;top:58%;transform:translateX(-50%);animation:none}.nd-coach.at-board::after{display:none}
+@keyframes coachBob{50%{transform:translateY(-4px)}}
+@media(max-width:600px){.nd-overlay{padding:10px 10px}.title-emblem{width:min(170px,48%);margin:-2px auto 0}.nd-overlay h2{font-size:24px;margin:2px 0 4px}.nd-overlay p{font-size:12px;line-height:1.55;margin:0 0 10px}
+ .nd-steps{gap:4px;margin:0 0 10px}.nd-steps li{padding:7px 2px 5px;font-size:11px}.nd-steps small{font-size:9px}.nd-seg{margin:0 0 6px}.nd-seg button{min-width:72px;min-height:46px;padding:5px 8px;font-size:13px}
+ #menuView .nd-note{margin:0 0 8px}.nd-kicker{font-size:9px;letter-spacing:.22em}.result-stars i{font-size:26px}#resultView .emblem{font-size:36px}.result-stats{margin:8px auto}}
+#resultView .emblem{font-size:44px;line-height:1;margin-bottom:4px;filter:drop-shadow(0 6px 16px #000a)}#resultView.won h2{color:#ffe28a}
 </style>
 </head><body><site-header></site-header><noscript><p>게임을 실행하려면 JavaScript를 켜 주세요.</p><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T2KDKBN8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main class="nd-shell" id="mainContent" tabindex="-1">
@@ -67,24 +131,28 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 <div class="nd-col">
  <div class="nd-hud" id="hud">
   <div title="웨이브"><canvas id="icoWave" width="40" height="40"></canvas><small>웨이브</small><b id="hudWave">0/20</b></div>
-  <div title="본진 체력"><canvas id="icoBase" width="40" height="40"></canvas><small>본진</small><b id="hudBase">20</b></div>
+  <div title="본진 체력"><canvas id="icoBase" width="40" height="40"></canvas><small>본진</small><b id="hudBase">20</b><span class="hud-bar"><i id="baseFill"></i></span></div>
   <div title="냥(자원)"><canvas id="icoCoin" width="40" height="40"></canvas><b id="hudGold">0</b></div>
   <div title="배"><canvas id="icoShip" width="40" height="40"></canvas><b id="hudShips">0/12</b></div>
   <div title="점수"><small>점수</small><b id="hudScore">0</b></div>
+  <span class="wave-bar" title="웨이브 진행"><i id="waveFill"></i></span>
  </div>
  <div class="nd-stage" id="stage"><canvas id="seaCanvas" width="1120" height="1280" aria-label="14×16칸 바다. 가운데 선 위가 적 해역, 아래가 아군 진형입니다. 아군 진형 칸을 눌러 배를 세우고, 배를 누르면 상세 화면이 열립니다."></canvas>
   <div class="nd-banner" id="banner" aria-live="polite"></div>
+  <div class="nd-coach" id="coach" hidden role="note"><span id="coachText"></span></div>
+  <div class="nd-big" id="bigBanner" hidden aria-live="polite"><div><b id="bigTitle"></b><small id="bigSub"></small></div></div>
+  <div class="nd-recruit" id="recruitCard" hidden role="status"><canvas id="recruitPortrait" width="176" height="176"></canvas><div class="rs" id="recruitStars"></div><h4 id="recruitName"></h4><p id="recruitSkill"></p></div>
   <div class="nd-sheet" id="shipSheet" hidden role="dialog" aria-label="배 상세">
-   <div class="sheet-head"><canvas id="portrait" width="108" height="180"></canvas><div><h3 id="shipTitle"></h3><p id="shipSub"></p><div class="sheet-stats" id="shipStatsBox"></div></div><button class="sheet-close" id="shipClose" aria-label="닫기">✕</button></div>
+   <div class="sheet-head"><canvas id="portrait" width="108" height="180"></canvas><div><h3><span id="shipTitle"></span><em class="sheet-pause" id="sheetPause" hidden>⏸ 전투 멈춤</em></h3><p id="shipSub"></p><div class="hp-line"><span class="bar"><i id="shipHpFill"></i></span><small id="shipHpText"></small></div><div class="sheet-stats" id="shipStatsBox"></div></div><button class="sheet-close" id="shipClose" aria-label="닫기">✕</button></div>
    <div class="part-rows" id="partRows"></div>
-   <p class="grow-hint" id="growHint"></p>
-   <div class="gen-box"><label for="genSelect">🎖️ 장수<select id="genSelect"></select></label><p id="genDesc"></p></div>
+   <div class="grow"><span class="bar"><i id="growFill"></i></span><p class="grow-hint" id="growHint"></p></div>
+   <div class="gen-box"><canvas id="genPortrait" width="92" height="92" hidden></canvas><label for="genSelect">🎖️ 장수<select id="genSelect"></select></label><p id="genDesc"></p></div>
    <div class="sheet-actions"><button class="nd-btn" id="moveBtn">↔ 이동</button><button class="nd-btn" id="sellBtn">해체</button></div>
   </div>
   <div class="nd-overlay" id="overlay">
-   <section id="menuView"><div class="nd-kicker">DEPLOY · UPGRADE · DEFEND</div><h2>학익진 디펜스</h2><p>가운데 선 아래 아군 진형에 배를 최대 12척 세우세요. 왜군 함대는 위에서 내려와 섬과 배를 돌아 아래 끝으로 빠져나가려 합니다. 빠져나가면 본진 체력이 깎입니다. 20웨이브를 막으면 승리!</p><div class="nd-seg" role="group" aria-label="난이도"><button data-diff="0" aria-pressed="false">쉬움</button><button data-diff="1" aria-pressed="true">보통</button><button data-diff="2" aria-pressed="false">어려움</button></div><p class="nd-note" id="diffNote"></p><div><button class="nd-btn primary" id="startBtn">출전 준비 →</button></div></section>
+   <section id="menuView"><canvas class="title-emblem" id="titleEmblem" width="480" height="220" aria-hidden="true"></canvas><div class="nd-kicker">DEPLOY · UPGRADE · DEFEND</div><h2>학익진 디펜스</h2><p>왜군 함대가 섬 사이로 내려와 아래 끝 본진을 노립니다. 가운데 선 아래에 배를 세워 막아 내세요. 20웨이브를 막으면 승리!</p><ol class="nd-steps"><li><b>1</b>⛵ 배 세우기<small>아군 진형 빈칸</small></li><li><b>2</b>🛠️ 강화·장수<small>배를 눌러서</small></li><li><b>3</b>⚓ 출항<small>웨이브 시작</small></li></ol><div class="nd-seg" role="group" aria-label="난이도"><button data-diff="0" aria-pressed="false">🌊 쉬움<small>섬 적음</small></button><button data-diff="1" aria-pressed="true">⚔️ 보통<small>기본</small></button><button data-diff="2" aria-pressed="false">🔥 어려움<small>강한 적</small></button></div><p class="nd-note" id="diffNote"></p><div><button class="nd-btn primary" id="startBtn">출전 준비 →</button></div></section>
    <section id="pauseView" hidden><div class="nd-kicker">PAUSED</div><h2>잠시 정지</h2><p>바다가 멈췄습니다.</p><div class="nd-row"><button class="nd-btn primary" id="resumeBtn">계속하기</button><button class="nd-btn" id="quitBtn">처음으로</button></div></section>
-   <section id="resultView" hidden><div class="nd-kicker" id="resultKicker"></div><h2 id="resultTitle"></h2><div class="result-stats" id="resultStats"></div><p id="resultBest"></p><div class="nd-row"><button class="nd-btn primary" id="retryBtn">다시 출전</button><button class="nd-btn" id="menuBtn">처음으로</button></div></section>
+   <section id="resultView" hidden><div class="emblem" id="resultEmblem"></div><div class="result-stars" id="resultStars" aria-label="별점"></div><div class="nd-kicker" id="resultKicker"></div><h2 id="resultTitle"></h2><div class="result-stats" id="resultStats"></div><p id="resultBest"></p><div class="nd-row"><button class="nd-btn primary" id="retryBtn">다시 출전</button><button class="nd-btn" id="menuBtn">처음으로</button></div></section>
   </div>
  </div>
  <div class="nd-actions" role="group" aria-label="명령">
@@ -106,5 +174,5 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 <div><h3>장수와 웨이브</h3><p>‘장수 모집’(G)으로 별 1~5개 장수를 뽑아 배마다 한 명씩 태웁니다. 별 하나마다 그 배의 공격력이 7% 오르고, 학익진·화살 세례·물길 막기·배 목수·화공 같은 특수 기술을 씁니다. 5웨이브마다 대장선이 나오고, 적이 아래 끝으로 빠져나가면 본진 체력이 깎입니다. 쓰러진 배는 웨이브가 끝나면 다시 수리됩니다.</p></div>
 </div><p class="nd-note">배·장수 그림과 수치는 게임을 위해 지어낸 것이며 실제 역사 기록과 다릅니다.</p></section>
 <section class="pg-more" aria-labelledby="pgMoreTitle"><style>.pg-more{max-width:1180px;margin:36px auto 0;padding:0 24px;box-sizing:border-box}.pg-more h2{font-size:17px;color:#e8eefa;margin:0 0 12px}.pg-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.pg-more a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid #2a374b;border-radius:10px;background:#131b28;color:#dfe8f6;text-decoration:none}.pg-more a:hover{border-color:#ffad5c}.pg-more b{font-size:14px}.pg-more span{font-size:12px;color:#93a5bd}</style><h2 id="pgMoreTitle">다른 무료 게임</h2><ul><li><a href="/"><b>랜덤타워디펜스</b><span>랜덤 합성 타워 디펜스</span></a></li><li><a href="/arcade/fog-front.html"><b>운빨좆망겜</b><span>안개 정찰 타워 디펜스</span></a></li><li><a href="/arcade/missile-rush.html"><b>구글광고에나오는게임</b><span>연산 관문 함대 증식 슈팅</span></a></li><li><a href="/arcade/lantern-keeper.html"><b>뱀파이어 온라인</b><span>10분 생존 로그라이트</span></a></li><li><a href="/arcade/rift-blade.html"><b>던전엔드레곤</b><span>횡스크롤 액션 로그라이트</span></a></li><li><a href="/arcade/shadow-sniper.html"><b>윌리를 찾아 보자</b><span>군중 속 숨은 그림 저격</span></a></li><li><a href="/arcade/space-shooter.html"><b>1945EX</b><span>세로 스크롤 비행기 슈팅</span></a></li><li><a href="/arcade/exam-sneak.html"><b>들키면 재수</b><span>AI 수능 컨닝 게임</span></a></li><li><a href="/fortune/tarot.html"><b>무료 타로점</b><span>타로 카드 78장 무료 해석</span></a></li></ul></section></main><site-footer></site-footer>
-<script src="/scripts/navy-core.js?v=20261128b"></script><script src="/scripts/navy-art.js?v=20261128b"></script><script src="/scripts/navy-defense.js?v=20261128b"></script>
+<script src="/scripts/navy-core.js?v=20261128g"></script><script src="/scripts/navy-art.js?v=20261128g"></script><script src="/scripts/navy-defense.js?v=20261128g"></script>
 </body></html>
