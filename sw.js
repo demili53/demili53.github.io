@@ -3,7 +3,7 @@
 // images and sounds come from the cache first and refresh in the background.
 // Only same-origin GET requests are handled. Ads, analytics and Firebase pass straight through.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
-const VERSION = '20261128b';
+const VERSION = '20261128g';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;
@@ -12,7 +12,7 @@ const PAGE_NAMES = {
   '/': '랜덤타워디펜스', '/arcade/rift-blade.html': '던전엔드레곤', '/arcade/space-shooter.html': '1945EX',
   '/arcade/missile-rush.html': '구글광고에나오는게임', '/arcade/fog-front.html': '운빨좆망겜',
   '/arcade/lantern-keeper.html': '뱀파이어 온라인', '/arcade/exam-sneak.html': '들키면 재수',
-  '/arcade/navy-defense.html': '학익진 디펜스',
+  '/arcade/navy-defense.html': '학익진 디펜스', '/arcade/town-defense.html': '우리동네 디펜스',
   '/arcade/shadow-sniper.html': '윌리를 찾아 보자', '/fortune/tarot.html': '무료 타로점'
 };
 const MEDIA = /\.(?:png|jpe?g|webp|gif|svg|ico|mp3|ogg|wav|m4a|woff2?)$/i;

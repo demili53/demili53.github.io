@@ -1,0 +1,41 @@
+{
+  "id": "/arcade/town-defense.html",
+  "name": "우리동네 디펜스",
+  "short_name": "우리동네 디펜스",
+  "description": "골목 타워 디펜스",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/arcade/town-defense.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "background_color": "#0c1117",
+  "theme_color": "#101722",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "/assets/app/town-defense-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/town-defense-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/town-defense-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

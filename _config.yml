@@ -50,6 +50,8 @@ exclude:
   - scripts/test-exam-sneak-browser.cjs
   - scripts/test-navy-defense.cjs
   - scripts/test-navy-defense-browser.cjs
+  - scripts/test-town-defense.cjs
+  - scripts/test-town-defense-browser.cjs
   - scripts/test-tarot.cjs
   - scripts/test-web-app-browser.cjs
   - scripts/build-web-app.cjs
