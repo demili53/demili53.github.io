@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon' };
-const games = ['rift-blade', 'space-shooter', 'missile-rush', 'fog-front', 'lantern-keeper', 'exam-sneak', 'shadow-sniper'];
+const games = ['rift-blade', 'space-shooter', 'missile-rush', 'fog-front', 'lantern-keeper', 'exam-sneak', 'navy-defense', 'shadow-sniper'];
 const pages = { partygame: '/', ...Object.fromEntries(games.map(id => [id, `/arcade/${id}.html`])), tarot: '/fortune/tarot.html' };
 
 // Static checks: every app has a manifest whose icons exist and are the stated size.

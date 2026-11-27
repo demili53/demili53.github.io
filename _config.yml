@@ -1,5 +1,5 @@
 title: "PartyGame · 설치 없이 즐기는 무료 브라우저 게임"
-description: "랜덤타워디펜스, 운빨좆망겜, 1945EX, 구글광고에나오는게임, 뱀파이어 온라인, 던전엔드레곤, 윌리를 찾아 보자, 들키면 재수, 무료 타로점까지 PC·모바일에서 바로 즐기는 무료 브라우저 게임"
+description: "랜덤타워디펜스, 운빨좆망겜, 1945EX, 구글광고에나오는게임, 뱀파이어 온라인, 던전엔드레곤, 윌리를 찾아 보자, 들키면 재수, 학익진 디펜스, 무료 타로점까지 PC·모바일에서 바로 즐기는 무료 브라우저 게임"
 url: "https://partygame.pe.kr"
 baseurl: ""
 exclude:
@@ -48,6 +48,8 @@ exclude:
   - scripts/test-fog-front-browser.cjs
   - scripts/test-exam-sneak.cjs
   - scripts/test-exam-sneak-browser.cjs
+  - scripts/test-navy-defense.cjs
+  - scripts/test-navy-defense-browser.cjs
   - scripts/test-tarot.cjs
   - scripts/test-web-app-browser.cjs
   - scripts/build-web-app.cjs

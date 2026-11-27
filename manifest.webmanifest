@@ -118,6 +118,19 @@
       ]
     },
     {
+      "name": "학익진 디펜스",
+      "short_name": "학익진 디펜스",
+      "description": "조선 수군 함대 디펜스",
+      "url": "/arcade/navy-defense.html",
+      "icons": [
+        {
+          "src": "/assets/app/navy-defense-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "윌리를 찾아 보자",
       "short_name": "윌리를 찾아 보자",
       "description": "군중 속 숨은 그림 저격",

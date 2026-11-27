@@ -1,0 +1,41 @@
+{
+  "id": "/arcade/navy-defense.html",
+  "name": "학익진 디펜스",
+  "short_name": "학익진 디펜스",
+  "description": "조선 수군 함대 디펜스",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/arcade/navy-defense.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "background_color": "#0c1117",
+  "theme_color": "#101722",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "/assets/app/navy-defense-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/navy-defense-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/navy-defense-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
