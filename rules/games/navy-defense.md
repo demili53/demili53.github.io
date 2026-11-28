@@ -33,3 +33,7 @@
 ## 테스트
 - `node scripts/test-navy-defense.cjs` — 수치를 바꾸면 봇 균형(아무것도 안 하면 4웨이브 안에 패배, 단순 봇이 쉬움 6판 중 3판 이상 승리, 보통 12웨이브 이상, 어려움 5웨이브 이상·승리 못 함)이 유지되는지 확인한다.
 - `node scripts/test-navy-defense-browser.cjs` (Playwright가 있는 NODE_PATH, 외부 CDN 불필요)
+
+## 안드로이드 앱 (2026-11-28)
+- Unity 6(6000.6.11f1)로 만든 앱 버전. 프로젝트는 저장소 밖 `D:\dev\unity\HakikjinDefense`에 있고, 규칙은 웹판 core를 C#으로 1:1 옮겼으며 그림·이펙트·UI는 웹판보다 고도화했다.
+- APK는 `downloads/navy-defense.apk`(ARM64, 디버그 서명)이고 이 페이지 안내 섹션에 내려받기 링크가 있다. 웹판 수치를 바꾸면 앱 쪽 Core도 같이 고치고 `Unity.exe -batchmode -quit -projectPath <프로젝트> -executeMethod BuildAndroid.Build`로 다시 만든다.

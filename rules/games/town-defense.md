@@ -51,3 +51,7 @@
 
 ## 열어 둔 질문 (노션 페이지와 같음)
 - 동네를 고르게 할지, 온라인 순위표, 사장님 추가(약국·PC방·미용실), 20웨이브 이후 무한 모드.
+
+## 안드로이드 앱 (2026-11-28)
+- Unity 6(6000.6.11f1)로 만든 앱 버전. 프로젝트는 저장소 밖 `D:\dev\unity\TownDefense`에 있고, 규칙은 웹판 core를 C#으로 1:1 옮겼으며 그림·이펙트·UI는 웹판보다 고도화했다.
+- APK는 `downloads/town-defense.apk`(ARM64, 디버그 서명)이고 이 페이지 안내 섹션에 내려받기 링크가 있다. 웹판 수치를 바꾸면 앱 쪽 Core도 같이 고치고 `Unity.exe -batchmode -quit -projectPath <프로젝트> -executeMethod BuildAndroid.Build`로 다시 만든다.
