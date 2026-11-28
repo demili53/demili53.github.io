@@ -3,7 +3,7 @@
 // images and sounds come from the cache first and refresh in the background.
 // Only same-origin GET requests are handled. Ads, analytics and Firebase pass straight through.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
-const VERSION = '20261128i';
+const VERSION = '20261128j';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;
