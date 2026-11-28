@@ -8,6 +8,7 @@ const CELL=40,W=C.COLS*CELL,H=C.ROWS*CELL;
 function hash(n){n=(n^61)^(n>>>16);n=n+(n<<3);n^=n>>>4;n=Math.imul(n,0x27d4eb2d);n^=n>>>15;return n>>>0;}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 const rnd=(a,b)=>a+Math.random()*(b-a);
+const dot=(g,x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fill();};
 
 // ---------- static sea + islands (cached per game) ----------
 let bgCache=null,bgKey='';
@@ -78,6 +79,8 @@ function sail(g,cx,cy,hw,t,trim){
  g.fillStyle='#4a2f1a';g.fillRect(cx-hw-1,cy-1.5,hw*2+2,3);
  const s=g.createLinearGradient(0,cy-9,0,cy+3);s.addColorStop(0,'#fff8e6');s.addColorStop(1,'#d8c9a2');g.fillStyle=s;
  g.beginPath();g.moveTo(cx-hw,cy);g.quadraticCurveTo(cx,cy-10-bulge,cx+hw,cy);g.lineTo(cx+hw-2,cy+3);g.quadraticCurveTo(cx,cy-6-bulge,cx-hw+2,cy+3);g.closePath();g.fill();
+ {const sg=g.createLinearGradient(cx-hw,0,cx+hw,0);sg.addColorStop(0,'#ffffff00');sg.addColorStop(.55,'#00000008');sg.addColorStop(1,'#00000034');g.fillStyle=sg;g.beginPath();g.moveTo(cx-hw,cy);g.quadraticCurveTo(cx,cy-10-bulge,cx+hw,cy);g.lineTo(cx+hw-2,cy+3);g.quadraticCurveTo(cx,cy-6-bulge,cx-hw+2,cy+3);g.closePath();g.fill();}
+ g.strokeStyle='#ffffff66';g.lineWidth=.7;g.beginPath();g.moveTo(cx-hw+2,cy-.6);g.quadraticCurveTo(cx-hw*.4,cy-8.6-bulge,cx,cy-9.6-bulge);g.stroke();
  g.strokeStyle=trim||'#b8432c';g.lineWidth=1.2;g.beginPath();g.moveTo(cx-hw+3,cy-1);g.quadraticCurveTo(cx,cy-9-bulge,cx+hw-3,cy-1);g.stroke();
  g.strokeStyle='#00000022';g.lineWidth=.8;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(cx+k*hw/3,cy+2);g.lineTo(cx+k*hw/3.4,cy-7-bulge);g.stroke();}
 }
@@ -103,16 +106,21 @@ function allyShip(g,x,y,size,parts,t,opt={}){
  g.fillStyle='#2f1d12';hull(0);g.fill();
  const dg=g.createLinearGradient(cx-hw,0,cx+hw,0);dg.addColorStop(0,deckCol);dg.addColorStop(.5,'#c89a62');dg.addColorStop(1,deckCol);g.fillStyle=dg;hull(3);g.fill();
  g.strokeStyle='#00000028';g.lineWidth=.8;for(let xx=cx-hw+6;xx<cx+hw-4;xx+=3.5){g.beginPath();g.moveTo(xx,top+8);g.lineTo(xx,bot-4);g.stroke();}
+ // volume: lit port side, shaded starboard, cross beams
+ {const vg=g.createLinearGradient(cx-hw,0,cx+hw,0);vg.addColorStop(0,'#ffffff24');vg.addColorStop(.5,'#ffffff00');vg.addColorStop(1,'#00000036');g.fillStyle=vg;hull(3);g.fill();}
+ g.strokeStyle='#0000001e';g.lineWidth=.9;for(let yy=top+14;yy<bot-6;yy+=9){g.beginPath();g.moveTo(cx-hw+4,yy);g.lineTo(cx+hw-4,yy);g.stroke();}
  // red lacquered gunwale + iron bands from deck level
- g.strokeStyle='#8e2a1f';g.lineWidth=1.4;hull(2);g.stroke();
+ g.strokeStyle='#8e2a1f';g.lineWidth=1.4;hull(2);g.stroke();g.strokeStyle='#f1c27a55';g.lineWidth=.6;hull(1.2);g.stroke();
  if(parts.deck>=3){g.strokeStyle='#c6d0d6';g.lineWidth=1.4;for(let k=0;k<parts.deck-2;k++){const yy=top+h*(.3+k*.17);g.beginPath();g.moveTo(cx-hw+3,yy);g.lineTo(cx+hw-3,yy);g.stroke();g.fillStyle='#e9eef1';g.beginPath();g.arc(cx-hw+4,yy,1,0,7);g.arc(cx+hw-4,yy,1,0,7);g.fill();}}
+ // rowers along both gunwales (open-deck ships only)
+ if(size<4)for(let i=0;i<oars;i++){const oy=top+h*.28+(bot-top-h*.38)*(oars===1?.5:i/(oars-1));for(const sx of [cx-hw+4.2,cx+hw-4.2]){g.fillStyle='#00000040';dot(g,sx+.4,oy+.5,1.5);g.fillStyle='#e8c39e';dot(g,sx,oy,1.3);g.fillStyle='#22201c';g.beginPath();g.arc(sx,oy-.3,1.35,Math.PI,0);g.fill();}}
  // cannons along the sides (count = cannon level), with muzzle flash
  const guns=Math.min(parts.cannon,size+2);
- for(let i=0;i<guns;i++){const gy=top+h*.3+(bot-top-h*.4)*(guns===1?.5:i/(guns-1));g.fillStyle='#16161a';g.fillRect(cx-hw-3,gy-2,6,4);g.fillRect(cx+hw-3,gy-2,6,4);g.fillStyle='#3a3a42';g.fillRect(cx-hw-3,gy-2,6,1.2);g.fillRect(cx+hw-3,gy-2,6,1.2);
+ for(let i=0;i<guns;i++){const gy=top+h*.3+(bot-top-h*.4)*(guns===1?.5:i/(guns-1));g.fillStyle='#16161a';g.fillRect(cx-hw-3,gy-2,6,4);g.fillRect(cx+hw-3,gy-2,6,4);g.fillStyle='#4a4a54';g.fillRect(cx-hw-3,gy-2,6,1.2);g.fillRect(cx+hw-3,gy-2,6,1.2);g.fillStyle='#c9a648';g.fillRect(cx-hw+1.6,gy-2,1.2,4);g.fillRect(cx+hw-2.8,gy-2,1.2,4);
   if(opt.fire>0){const a=opt.fire,r=3+5*a;g.fillStyle=`rgba(255,200,90,${a})`;g.beginPath();g.arc(cx-hw-5,gy,r,0,7);g.arc(cx+hw+5,gy,r,0,7);g.fill();g.fillStyle=`rgba(255,255,220,${a})`;g.beginPath();g.arc(cx-hw-5,gy,r*.45,0,7);g.arc(cx+hw+5,gy,r*.45,0,7);g.fill();}}
  if(size===4){
   // turtle ship: plated roof, spikes, dragon head, stern banner
-  const rg=g.createLinearGradient(cx-hw,0,cx+hw,0);rg.addColorStop(0,'#2f3a44');rg.addColorStop(.5,'#5d6e7b');rg.addColorStop(1,'#2f3a44');g.fillStyle=rg;rr(g,cx-hw+4,top+16,hw*2-8,bot-top-22,9);g.fill();
+  const rg=g.createLinearGradient(cx-hw,0,cx+hw,0);rg.addColorStop(0,'#2f3a44');rg.addColorStop(.5,'#5d6e7b');rg.addColorStop(1,'#2f3a44');g.fillStyle=rg;rr(g,cx-hw+4,top+16,hw*2-8,bot-top-22,9);g.fill();g.fillStyle='#ffffff20';rr(g,cx-hw+6.5,top+19,4.5,bot-top-28,2.5);g.fill();g.fillStyle='#00000030';rr(g,cx+hw-10,top+19,4.5,bot-top-28,2.5);g.fill();
   g.strokeStyle='#8597a4';g.lineWidth=.9;for(let yy=top+21,row=0;yy<bot-9;yy+=7,row++)for(let xx=cx-hw+8+(row%2)*3.5;xx<cx+hw-6;xx+=7){g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+3.5,yy-3);g.lineTo(xx+7,yy);g.lineTo(xx+3.5,yy+3);g.closePath();g.stroke();}
   g.fillStyle='#e6ecef';for(let yy=top+24;yy<bot-10;yy+=10)for(let xx=cx-hw+9;xx<cx+hw-7;xx+=7){g.beginPath();g.moveTo(xx,yy-2.2);g.lineTo(xx+1.2,yy+1);g.lineTo(xx-1.2,yy+1);g.closePath();g.fill();}
   g.strokeStyle='#1d252c';g.lineWidth=1.2;g.beginPath();g.moveTo(cx,top+18);g.lineTo(cx,bot-8);g.stroke();
@@ -138,6 +146,10 @@ function allyShip(g,x,y,size,parts,t,opt={}){
  }else{
   g.fillStyle='#6b4a2a';g.fillRect(cx-1,top+12,2,12);pennant(g,cx,top+12,8,'#2f5fb3',t,1);
  }
+ // gilded bow ornament from the two-cell ship up, stern lantern, deck sheen
+ if(size>=2&&size<4){g.fillStyle='#8a6a1c';g.beginPath();g.moveTo(cx,top-1.4);g.lineTo(cx+3.2,top+6.4);g.lineTo(cx-3.2,top+6.4);g.closePath();g.fill();g.fillStyle='#f0c24a';g.beginPath();g.moveTo(cx,top);g.lineTo(cx+2.2,top+5.6);g.lineTo(cx-2.2,top+5.6);g.closePath();g.fill();g.fillStyle='#fff1b0';dot(g,cx-.5,top+3,.7);}
+ {const lg=g.createRadialGradient(cx,bot-4,0,cx,bot-4,7);lg.addColorStop(0,'#ffd98acc');lg.addColorStop(1,'#ffd98a00');g.fillStyle=lg;dot(g,cx,bot-4,7);g.fillStyle='#fff3cf';dot(g,cx,bot-4,1.2);}
+ g.fillStyle='#ffffff12';g.beginPath();g.moveTo(cx-2,top+4);g.quadraticCurveTo(cx-hw+3,top+12,cx-hw+4,bot-10);g.lineTo(cx-hw+7,bot-10);g.quadraticCurveTo(cx-hw+7,top+14,cx-2,top+4);g.fill();
  // archers (little figures with bows) — count with archer level; they draw when firing
  const arch=Math.min(parts.archer,size+1);
  for(let i=0;i<arch;i++){const ay=top+12+(bot-top-20)*(arch===1?.5:i/(arch-1)),ax=cx+(i%2?5:-5),drawn=opt.fire>0?1.5:0;
@@ -164,14 +176,22 @@ function enemyShip(g,e,t,trail,hit){
  const hg=g.createLinearGradient(-7,0,7,0);hg.addColorStop(0,'#3a2a20');hg.addColorStop(.5,T.boss?'#7a4a32':'#5e4434');hg.addColorStop(1,'#3a2a20');g.fillStyle=hg;
  g.beginPath();g.moveTo(0,12.5);g.quadraticCurveTo(7,7,6.6,-5);g.lineTo(5,-10.5);g.lineTo(-5,-10.5);g.lineTo(-6.6,-5);g.quadraticCurveTo(-7,7,0,12.5);g.fill();
  g.strokeStyle='#00000040';g.lineWidth=.6;for(let k=-4;k<=4;k+=2){g.beginPath();g.moveTo(k,-9);g.lineTo(k*.8,10);g.stroke();}
+ {const vg=g.createLinearGradient(-7,0,7,0);vg.addColorStop(0,'#ffffff1c');vg.addColorStop(.5,'#ffffff00');vg.addColorStop(1,'#00000038');g.fillStyle=vg;g.beginPath();g.moveTo(0,12.5);g.quadraticCurveTo(7,7,6.6,-5);g.lineTo(5,-10.5);g.lineTo(-5,-10.5);g.lineTo(-6.6,-5);g.quadraticCurveTo(-7,7,0,12.5);g.fill();}
  // oars for galleys
  if(e.type!=='scout'){g.strokeStyle='#8f7a5c';g.lineWidth=.9;for(let k=-1;k<=1;k++){const sw=Math.sin(t*5+k)*1.5;g.beginPath();g.moveTo(-8,k*4);g.lineTo(-13,k*4+sw);g.moveTo(8,k*4);g.lineTo(13,k*4+sw);g.stroke();}}
- if(e.type==='heavy'||T.boss){g.fillStyle='#6b4a36';g.fillRect(-5.5,-8,11,10);g.fillStyle='#2a201a';g.fillRect(-5.5,-8,11,2);g.fillRect(-5.5,0,11,1.5);g.fillStyle='#c9b48a';g.fillRect(-4,-5,2,2);g.fillRect(2,-5,2,2);}
+ if(e.type==='heavy'||T.boss){g.fillStyle='#6b4a36';g.fillRect(-5.5,-8,11,10);g.fillStyle='#2a201a';g.fillRect(-5.5,-8,11,2);g.fillRect(-5.5,0,11,1.5);g.fillStyle='#ffcf7a';g.fillRect(-4,-5,2,2);g.fillRect(2,-5,2,2);}
  // square sails with plain stripes (no real emblems)
  const sails=e.type==='heavy'||T.boss?2:1;
  for(let i=0;i<sails;i++){const sy=sails===1?2:(i?-2:7),col=T.boss?'#efe4c8':'#d8d2c4';
   g.fillStyle='#00000030';g.fillRect(-8,sy+1,17,4);g.fillStyle='#3a2a1e';g.fillRect(-9,sy-1,18,2);g.fillStyle=col;g.fillRect(-8,sy-1,16,4.5);
-  g.fillStyle=e.type==='raider'?'#3c3c3c':T.boss?'#8f1d1d':'#6d6d6d';for(let k=-6;k<=6;k+=6)g.fillRect(k-1,sy-1,2,4.5);}
+  g.fillStyle=e.type==='raider'?'#3c3c3c':T.boss?'#8f1d1d':'#6d6d6d';for(let k=-6;k<=6;k+=6)g.fillRect(k-1,sy-1,2,4.5);g.fillStyle='#0000002a';g.fillRect(1,sy-1,7,4.5);g.fillStyle='#ffffff38';g.fillRect(-8,sy-1,16,.9);}
+ // bow wave, shield row on the big hulls, gilded rail on the flagship, crew and a stern lantern
+ g.strokeStyle='#ffffff44';g.lineWidth=.9;g.beginPath();g.moveTo(-2,17.5);g.quadraticCurveTo(-8,16,-11,11);g.moveTo(2,17.5);g.quadraticCurveTo(8,16,11,11);g.stroke();
+ if(e.type==='heavy'||T.boss)for(let k=0;k<4;k++){const yy=-7+k*4.6;for(const sx of [-8.6,8.6]){g.fillStyle='#1a1310';dot(g,sx,yy,1.7);g.fillStyle=k%2===0?(T.boss?'#a32020':'#6d6d6d'):'#c9b48a';dot(g,sx,yy,1.2);}}
+ if(T.boss){g.strokeStyle='#e0c060';g.lineWidth=.7;g.beginPath();g.moveTo(0,14.6);g.quadraticCurveTo(9,7.6,8.2,-6);g.lineTo(6.2,-12.4);g.moveTo(0,14.6);g.quadraticCurveTo(-9,7.6,-8.2,-6);g.lineTo(-6.2,-12.4);g.stroke();}
+ {const crew=e.type==='scout'?2:e.type==='raider'?3:4;for(let i=0;i<crew;i++){const cy2=-8+i*(16/crew),cx2=i%2===0?-3.2:3.2;g.fillStyle='#00000050';dot(g,cx2+.4,cy2+.6,1.5);g.fillStyle=T.boss?'#c0392b':'#3b3b46';dot(g,cx2,cy2,1.4);g.fillStyle='#e8c39e';dot(g,cx2,cy2-.2,.75);}
+  const lg=g.createRadialGradient(0,-11.5,0,0,-11.5,5);lg.addColorStop(0,'#ffcf7acc');lg.addColorStop(1,'#ffcf7a00');g.fillStyle=lg;dot(g,0,-11.5,5);g.fillStyle='#fff1c4';dot(g,0,-11.5,1.1);
+  g.strokeStyle=T.boss?'#e0c060':'#8a7a66';g.lineWidth=.8;g.beginPath();g.moveTo(-5.5,9.5);g.quadraticCurveTo(0,14.5,5.5,9.5);g.stroke();}
  if(e.type==='scout'){g.fillStyle='#c9c2b2';g.beginPath();g.moveTo(0,9);g.lineTo(6.5,0);g.lineTo(-1,-1);g.closePath();g.fill();}
  if(T.boss){g.fillStyle='#c9a648';g.beginPath();g.moveTo(0,16);g.lineTo(3.5,11);g.lineTo(-3.5,11);g.closePath();g.fill();
   g.strokeStyle='#1b1b1b';g.lineWidth=1;g.beginPath();g.moveTo(0,-12);g.lineTo(0,-21);g.stroke();g.fillStyle='#a32020';g.beginPath();g.moveTo(0,-21);g.lineTo(8,-19.5+Math.sin(t*6));g.lineTo(0,-17);g.closePath();g.fill();
@@ -332,19 +352,31 @@ const LOOK={
 function general(g,id){const s=g.canvas.width,L=LOOK[id]||LOOK.drummer;g.setTransform(s/64,0,0,s/64,0,0);g.clearRect(0,0,64,64);
  const bg=g.createRadialGradient(24,18,4,32,32,40);bg.addColorStop(0,L.bg[0]);bg.addColorStop(1,L.bg[1]);g.fillStyle=bg;g.beginPath();g.arc(32,32,32,0,7);g.fill();
  g.save();g.beginPath();g.arc(32,32,31,0,7);g.clip();
+ g.globalAlpha=.18;g.fillStyle='#fff';for(let k=0;k<8;k++){const a=k*Math.PI/4+.2;g.beginPath();g.moveTo(32,30);g.lineTo(32+Math.cos(a-.12)*50,30+Math.sin(a-.12)*50);g.lineTo(32+Math.cos(a+.12)*50,30+Math.sin(a+.12)*50);g.closePath();g.fill();}g.globalAlpha=1;
  // body / armor
  g.fillStyle=L.armor;g.beginPath();g.moveTo(8,64);g.quadraticCurveTo(10,44,32,42);g.quadraticCurveTo(54,44,56,64);g.closePath();g.fill();
- g.strokeStyle='#ffffff30';g.lineWidth=1;for(let y=50;y<64;y+=4){g.beginPath();g.moveTo(14,y);g.lineTo(50,y);g.stroke();}
+ if(L.hat==='helmet'){// lamellar armor scales + shoulder guards with gold studs
+  g.strokeStyle='#00000038';g.lineWidth=.8;for(let row=0;row<5;row++)for(let col=0;col<9;col++){g.beginPath();g.arc(12+col*5+(row%2)*2.5,47+row*4,2.6,0,Math.PI);g.stroke();}
+  g.fillStyle='#ffffff18';for(let row=0;row<5;row++)for(let col=0;col<9;col++)g.fillRect(12+col*5+(row%2)*2.5-1.4,47+row*4,1.2,1);
+  g.fillStyle='#2a2f36';g.beginPath();g.ellipse(12,50,8,5.5,-.4,0,7);g.fill();g.beginPath();g.ellipse(52,50,8,5.5,.4,0,7);g.fill();g.fillStyle='#c9a648';for(const sx of [9,13,51,55])dot(g,sx,49.5,1.1);}
+ else{// robe folds and a sash
+  g.strokeStyle='#00000030';g.lineWidth=1;g.beginPath();g.moveTo(20,46);g.quadraticCurveTo(24,56,22,64);g.moveTo(44,46);g.quadraticCurveTo(40,56,42,64);g.stroke();
+  g.fillStyle='#ffffff16';g.beginPath();g.moveTo(10,64);g.quadraticCurveTo(12,48,24,44);g.lineTo(20,64);g.closePath();g.fill();g.fillStyle='#b8432c';g.fillRect(14,57,36,3);g.fillStyle='#ffffff30';g.fillRect(14,57,36,1);}
+ g.strokeStyle='#c9a648';g.lineWidth=1.2;g.beginPath();g.moveTo(25,42);g.lineTo(32,53);g.lineTo(39,42);g.stroke();
  g.fillStyle='#e8d6a8';g.beginPath();g.moveTo(26,42);g.lineTo(32,52);g.lineTo(38,42);g.closePath();g.fill();
  if(L.drum){g.fillStyle='#a03a2a';g.beginPath();g.ellipse(50,56,9,6,0,0,7);g.fill();g.fillStyle='#f0e0c0';g.beginPath();g.ellipse(50,53,9,3.5,0,0,7);g.fill();}
  if(L.bow){g.strokeStyle='#6b4a2a';g.lineWidth=2;g.beginPath();g.arc(54,46,14,2.2,4.1);g.stroke();g.strokeStyle='#eee';g.lineWidth=.6;g.beginPath();g.moveTo(46,35);g.lineTo(46,58);g.stroke();}
  if(L.tool){g.fillStyle='#9a9a9a';g.fillRect(48,44,10,4);g.fillStyle='#6b4a2a';g.fillRect(51,47,3,12);}
  // neck + face
  g.fillStyle='#d9a477';g.fillRect(28,36,8,8);
- g.fillStyle='#f0c79a';g.beginPath();g.ellipse(32,29,11,13,0,0,7);g.fill();
+ {const fg=g.createRadialGradient(28,24,2,32,29,14);fg.addColorStop(0,'#ffdcb6');fg.addColorStop(1,'#e9b98a');g.fillStyle=fg;g.beginPath();g.ellipse(32,29,11,13,0,0,7);g.fill();}
+ g.fillStyle='#00000014';g.beginPath();g.ellipse(32,29,11,13,0,-.3,Math.PI*.55);g.lineTo(34,30);g.closePath();g.fill();
+ g.fillStyle='#e8907a33';g.beginPath();g.ellipse(25,33,2.6,1.6,0,0,7);g.fill();g.beginPath();g.ellipse(39,33,2.6,1.6,0,0,7);g.fill();
  g.fillStyle='#e0b080';g.beginPath();g.ellipse(21.5,30,2.2,3.5,0,0,7);g.ellipse(42.5,30,2.2,3.5,0,0,7);g.fill();
  // eyes + brows
- g.fillStyle='#1a1410';g.beginPath();g.ellipse(27.5,29,1.4,1.1,0,0,7);g.ellipse(36.5,29,1.4,1.1,0,0,7);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.ellipse(27.5,29,2.2,1.5,0,0,7);g.fill();g.beginPath();g.ellipse(36.5,29,2.2,1.5,0,0,7);g.fill();
+ g.fillStyle='#1a1410';dot(g,27.7,29,1.25);dot(g,36.7,29,1.25);g.fillStyle='#fff';dot(g,28.2,28.5,.45);dot(g,37.2,28.5,.45);
+ g.strokeStyle='#1a1410';g.lineWidth=.7;g.beginPath();g.moveTo(25.2,28.4);g.quadraticCurveTo(27.5,27,29.9,28.4);g.moveTo(34.2,28.4);g.quadraticCurveTo(36.5,27,38.9,28.4);g.stroke();
  g.strokeStyle='#1a1410';g.lineWidth=1.6;g.beginPath();g.moveTo(24.5,25.5);g.lineTo(30,26.5);g.moveTo(39.5,25.5);g.lineTo(34,26.5);g.stroke();
  g.strokeStyle='#b07a56';g.lineWidth=1;g.beginPath();g.moveTo(32,30);g.lineTo(31,34);g.lineTo(33,34);g.stroke();
  // beard / moustache
@@ -355,10 +387,15 @@ function general(g,id){const s=g.canvas.width,L=LOOK[id]||LOOK.drummer;g.setTran
  else if(L.beard==='short'){g.beginPath();g.moveTo(25,35);g.quadraticCurveTo(32,44,39,35);g.quadraticCurveTo(32,40,25,35);g.fill();}
  else{g.strokeStyle='#8a5a3a';g.lineWidth=1;g.beginPath();g.moveTo(29,37);g.quadraticCurveTo(32,38.5,35,37);g.stroke();}
  // headwear
- if(L.hat==='helmet'){g.fillStyle='#3a3f45';g.beginPath();g.moveTo(19,25);g.quadraticCurveTo(32,6,45,25);g.closePath();g.fill();g.fillStyle='#6b737c';g.fillRect(18,23,28,3.5);g.fillStyle='#c9a648';g.beginPath();g.arc(32,17,2.5,0,7);g.fill();
+ if(L.hat==='helmet'){{const hg=g.createLinearGradient(19,0,45,0);hg.addColorStop(0,'#2c3036');hg.addColorStop(.45,'#5a626b');hg.addColorStop(1,'#2c3036');g.fillStyle=hg;}g.beginPath();g.moveTo(19,25);g.quadraticCurveTo(32,6,45,25);g.closePath();g.fill();
+  g.strokeStyle='#00000040';g.lineWidth=.7;g.beginPath();g.moveTo(32,9);g.lineTo(32,23);g.moveTo(26,12.5);g.lineTo(24,23);g.moveTo(38,12.5);g.lineTo(40,23);g.stroke();
+  g.fillStyle='#7d8690';g.fillRect(18,23,28,3.5);g.fillStyle='#ffffff40';g.fillRect(18,23,28,1);g.fillStyle='#c9a648';for(const rx of [20.5,26,38,43.5])dot(g,rx,24.8,.9);
+  g.fillStyle='#c9a648';dot(g,32,17,2.8);g.fillStyle='#fff1b0';dot(g,31.2,16.2,1);g.fillStyle='#c9a648';g.beginPath();g.moveTo(32,20.5);g.lineTo(29,24);g.lineTo(35,24);g.closePath();g.fill();
   g.fillStyle='#3a3f45';g.beginPath();g.moveTo(19,25);g.lineTo(17,36);g.lineTo(21,34);g.closePath();g.moveTo(45,25);g.lineTo(47,36);g.lineTo(43,34);g.closePath();g.fill();
   g.strokeStyle='#5a5f66';g.lineWidth=1.4;g.beginPath();g.moveTo(32,13);g.lineTo(32,7);g.stroke();g.fillStyle=L.plume;g.beginPath();g.moveTo(32,8);g.quadraticCurveTo(40,2,38,-2);g.quadraticCurveTo(30,2,32,8);g.fill();}
- else if(L.hat==='gat'){g.fillStyle='#14110f';g.beginPath();g.ellipse(32,19,19,4,0,0,7);g.fill();g.fillStyle='#14110f';rr(g,24.5,6,15,14,5);g.fill();g.fillStyle='#ffffff22';g.fillRect(26,8,3,10);g.strokeStyle='#14110f';g.lineWidth=.8;g.beginPath();g.moveTo(22,20);g.quadraticCurveTo(22,36,26,42);g.moveTo(42,20);g.quadraticCurveTo(42,36,38,42);g.stroke();}
+ else if(L.hat==='gat'){g.fillStyle='#14110f';g.beginPath();g.ellipse(32,19,19,4,0,0,7);g.fill();g.fillStyle='#14110f';rr(g,24.5,6,15,14,5);g.fill();g.fillStyle='#ffffff22';g.fillRect(26,8,3,10);
+  g.fillStyle='#ffffff14';g.beginPath();g.ellipse(32,18.2,17,2.2,0,0,7);g.fill();g.strokeStyle='#ffffff1c';g.lineWidth=.5;for(let k=0;k<6;k++){g.beginPath();g.moveTo(15+k*6.8,19);g.lineTo(17+k*6.2,21.5);g.stroke();}
+  g.fillStyle='#b8432c';g.fillRect(24.5,17,15,1.6);g.fillStyle='#7fd0ff';dot(g,26,43,1.2);dot(g,38,43,1.2);g.strokeStyle='#14110f';g.lineWidth=.8;g.beginPath();g.moveTo(22,20);g.quadraticCurveTo(22,36,26,42);g.moveTo(42,20);g.quadraticCurveTo(42,36,38,42);g.stroke();}
  else{g.fillStyle='#1d1814';g.beginPath();g.ellipse(32,19,11,6,0,Math.PI,0);g.fill();g.fillStyle='#b8432c';g.fillRect(20,19,24,3.5);g.fillStyle='#1d1814';g.beginPath();g.arc(32,12,3.5,0,7);g.fill();}
  g.restore();
  g.strokeStyle='#00000055';g.lineWidth=2;g.beginPath();g.arc(32,32,31,0,7);g.stroke();
