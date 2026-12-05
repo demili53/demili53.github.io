@@ -294,6 +294,6 @@ A.emblem($('titleEmblem').getContext('2d'));
 // generated pictures arrive after the first frames: redraw the DOM canvases that used the code drawings
 window.addEventListener('navy-img',()=>{renderRoster();renderBarracks(true);renderSheet(true);A.emblem($('titleEmblem').getContext('2d'));});
 // warm the picture cache for every ship type and the starting units
-for(const id of Object.keys(C.SHIPS))A.img('ship_'+id);for(const id of Object.keys(C.ETYPES))A.img('enemy_'+id);
+for(const id of Object.keys(C.SHIPS))A.img('ship_'+id);for(const id of Object.keys(C.ETYPES))A.img('enemy_'+id);for(const k of A.FX_KEYS||[])A.img('fx_'+k);
 if(ui.stage>cleared())ui.stage=0;renderStages();renderBest();renderRoster();show('menuView');requestAnimationFrame(frame);
 })();
