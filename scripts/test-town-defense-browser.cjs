@@ -16,10 +16,12 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.TO
   browser=await chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:undefined);
   const ctx=await browser.newContext({viewport:{width:1440,height:1000}});await prep(ctx);const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);await page.waitForFunction(()=>window.townUI&&window.TownCore&&window.TownArt);
+  await page.waitForFunction(()=>townUI.unitsReady);for(const n of ['bunsik','hardware','conv','taekwon','laundry','chicken','bag','flyer','scrap','bin','umbrella','tire','wardrobe','fridge','megaphone','hydrant','delivery'])assert(fs.statSync(path.join(root,'assets/games/town-defense/units',n+'.png')).size>1000,`unit picture ${n}`);assert(/MIT License/.test(fs.readFileSync(path.join(root,'assets/games/town-defense/units/CREDITS.md'),'utf8')),'unit pictures carry their licence');
   await page.waitForTimeout(200);await page.screenshot({path:path.join(results,'town-defense-menu.png')});
   assert(await page.locator('#menuView').isVisible());assert.equal(await page.locator('#bestiary li').count(),7);await page.click('[data-diff="2"]');assert.match(await page.locator('#diffNote').textContent(),/35%/);await page.click('[data-diff="1"]');
   await page.click('#startBtn');await page.waitForTimeout(150);assert(await page.locator('#overlay').isHidden());
   assert.equal(await page.evaluate(()=>[townUI.game.phase,townUI.game.wave,townUI.game.coins].join()),'build,0,200');
+  assert.equal(await page.locator('#skills button').count(),3);assert.equal(await page.locator('#skills button[data-state="locked"]').count(),3,'skills start locked');
   {const col=await page.locator('.td-col').boundingBox(),head=await page.evaluate(()=>document.querySelector('site-header').getBoundingClientRect().bottom);assert(col.y>=head-1&&col.y+col.height<=1002,`desktop column visible: ${JSON.stringify(col)}`);}
   // A road click does nothing; a lot click opens the six-owner picker; picking builds.
   const road=await page.evaluate(()=>townUI.game.routes[0].cells[4]);await clickCell(page,road[0],road[1]);assert(await page.locator('#sheet').isHidden());
@@ -56,6 +58,10 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.TO
   // Boss wave look, then a loss → result + best.
   await page.evaluate(()=>{const g=townUI.game;g.wave=19;g.startWave();g.queue=[];g.spawn('fridge',3);g.spawn('wardrobe',5);g.spawn('tire',4);g.spawn('umbrella',6);g.spawn('bin',2);g.spawn('flyer',1);townUI.step(30);});
   await page.waitForSelector('#bossBar:not([hidden])');await page.waitForSelector('#prog:not([hidden])');assert.match(await page.locator('#bossName').textContent(),/폐냉장고 대왕/);await page.waitForTimeout(150);await page.screenshot({path:path.join(results,'town-defense-boss.png')});
+  // Town skills: Q stuns everything, the hydrant button soaks the front group, used skills show a cooldown.
+  await page.waitForSelector('#skills button[data-skill="megaphone"][data-state="ready"]');await page.keyboard.press('q');assert(await page.evaluate(()=>townUI.game.skillCd.megaphone>0&&townUI.game.enemies.every(e=>e.stunT>0)),'megaphone stuns');
+  const hp0=await page.evaluate(()=>townUI.game.enemies.reduce((a,e)=>a+e.hp,0));await page.click('#skills button[data-skill="hydrant"]');assert(await page.evaluate(v=>townUI.game.enemies.reduce((a,e)=>a+e.hp,0)<v,hp0),'hydrant damages');
+  await page.keyboard.press('e');assert(await page.evaluate(()=>townUI.game.hasteT>0));await page.waitForSelector('#skills button[data-skill="megaphone"][data-state="cool"]');await page.evaluate(()=>townUI.step(12));await page.waitForTimeout(120);await page.screenshot({path:path.join(results,'town-defense-skill.png')});
   await page.evaluate(()=>{const g=townUI.game;g.lives=1;g.shops.length=0;for(let i=0;i<200&&g.phase==='battle';i++)townUI.step(60);});
   await page.waitForSelector('#resultView:not([hidden])');assert.match(await page.locator('#resultKicker').textContent(),/DEFEAT/);assert.equal(await page.locator('#resultStats>div').count(),6);
   assert(Number(await page.evaluate(()=>localStorage.getItem('townDefenseBest')))>0);await page.screenshot({path:path.join(results,'town-defense-result.png')});
@@ -68,6 +74,8 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.TO
   const col=await mp.locator('.td-col').boundingBox(),head=await mp.evaluate(()=>document.querySelector('site-header').getBoundingClientRect().bottom);
   assert(col.width<=390&&col.y>=head-1&&col.y+col.height<=mp.viewportSize().height+2,`whole column visible under the header: ${JSON.stringify(col)} head ${head}`);
   const wb=await mp.locator('#waveBtn').boundingBox();assert(wb.height>=44,'thumb-sized buttons');
+  for(const b of await mp.locator('#skills button').all()){const bb=await b.boundingBox();assert(bb.width>=44&&bb.height>=44&&bb.x+bb.width<=390,'skill buttons thumb-sized and on screen');}
+  assert(await mp.evaluate(()=>{const b=document.getElementById('waveBtn');return b.scrollWidth<=b.clientWidth+1;}),'launch button text fits');
   const pl=(await lots(mp))[3];const pt=await cellPoint(mp,pl[0],pl[1]);await mp.touchscreen.tap(pt.x,pt.y);await mp.waitForSelector('#sheet:not([hidden])');
   const sheet=await mp.locator('#sheet').boundingBox(),stage=await mp.locator('#stage').boundingBox();assert(sheet.y>=stage.y-1&&sheet.y+sheet.height<=stage.y+stage.height+1,'sheet inside the board');
   const btn=await mp.locator('#shopGrid button[data-shop="conv"]').boundingBox();assert(btn.height>=44&&btn.y+btn.height<=stage.y+stage.height+1,'picker buttons reachable');
@@ -85,6 +93,6 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.TO
    await sp.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(120deg,#1a2618,#3d5a3a);display:flex;align-items:center;gap:60px;font-family:'Malgun Gothic',sans-serif;color:#fff;overflow:hidden"><img src="data:image/png;base64,${shot.toString('base64')}" style="height:630px;margin-left:150px;box-shadow:0 0 60px #0008"><div><div style="color:#ffcf5a;letter-spacing:.2em;font-size:18px;font-weight:700">ALLEY TOWER DEFENSE</div><h1 style="font-size:64px;margin:16px 0;letter-spacing:-.03em">우리동네 디펜스</h1><p style="font-size:28px;color:#d3d8c8;line-height:1.55;margin:0">동네 가게 사장님들이<br>골목 괴물 20웨이브를 막아라</p></div></body>`);
    fs.mkdirSync(path.join(root,'assets/games/town-defense'),{recursive:true});await sp.screenshot({path:path.join(root,'assets/games/town-defense/share.png')});
   }
-  console.log('PASS: menu/difficulty, road click ignored, lot picker, build/upgrade/neighbour/sell, Space launch, sheet pauses battle, speed, pause, wave clear, meeting pick, boss wave, defeat/result/best, phone portrait layout + tap build');
+  console.log('PASS: menu/difficulty, road click ignored, lot picker, build/upgrade/neighbour/sell, Space launch, sheet pauses battle, speed, pause, wave clear, meeting pick, boss wave, town skills, defeat/result/best, phone portrait layout + tap build');
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

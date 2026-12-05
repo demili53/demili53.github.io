@@ -2,7 +2,7 @@
 // Rules test for 우리동네 디펜스. Run: node scripts/test-town-defense.cjs
 const assert=require('node:assert/strict');
 const T=require('./town-core.js');
-const {TownGame,COLS,ROWS,MAPS,SHOPS,SHOP_IDS,ENEMIES,MAX_WAVE,LIVES,waveDef,routePos}=T;
+const {TownGame,COLS,ROWS,MAPS,SHOPS,SHOP_IDS,ENEMIES,MAX_WAVE,LIVES,SPECIALS,SKILLS,SKILL_IDS,waveDef,routePos}=T;
 const run=(g,sec)=>{const ev=[];for(let i=0;i<Math.round(sec*60)&&g.phase==='battle';i++){g.step(1/60);ev.push(...g.drainEvents());}return ev;};
 const rich=o=>{const g=new TownGame({seed:3,map:0,...o});g.coins=1e6;return g;};
 const freeCells=g=>{const out=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(g.canBuild(c,r).ok)out.push([c,r]);return out;};
@@ -49,6 +49,28 @@ assert(waveDef(1).every(x=>x.type==='bag'));assert(waveDef(6).some(x=>x.type==='
 {const g=rich();g.build(0,4,'hardware');for(let w=0;w<5;w++){g.startWave();g.enemies=[];g.queue=[];g.step(1/60);}assert.equal(g.phase,'meeting');assert.equal(g.offer.length,3);
  assert.equal(g.startWave().reason,'meeting');const pick=g.offer[0];assert(g.chooseEvent(pick).ok);assert.equal(g.phase,'build');assert(g.taken.includes(pick));
  const h=new TownGame({seed:8});h.phase='meeting';h.offer=['feast','flea','lamp'];const l=h.lives,c=h.coins;h.chooseEvent('feast');assert.equal(h.lives,l+5);}
+
+// Level-3 specials: the Nth attack becomes the special (burn, pierce, freeze, whirl, steam storm, chicken party).
+const park=(g,e,c,r)=>{const rt=g.routes[e.route];let best=0,bd=1e9;for(let d=0;d<rt.total;d+=.05){const p=routePos(rt,d),dd=Math.hypot(p.x-c-.5,p.y-r-.5);if(dd<bd){bd=dd;best=d;}}e.dist=best;const p=routePos(rt,best);e.x=p.x;e.y=p.y;return e;};
+assert.deepEqual(Object.keys(SPECIALS).sort(),[...SHOP_IDS].sort());assert.equal(SKILL_IDS.length,3);
+for(const type of ['bunsik','hardware','conv','taekwon','laundry']){const g=rich({map:0});const near=roadside(g)[0],s=g.build(near.c,near.r,type).shop;g.upgrade(s.id);g.upgrade(s.id);g.wave=12;g.phase='battle';
+ const a=park(g,g.spawn('bin'),near.c,near.r),b=park(g,g.spawn('bin'),near.c,near.r);assert.equal(g.stats(s).special.name,SPECIALS[type].name);
+ s.charge=SPECIALS[type].every-2;g.drainEvents();assert(g.fire(s,g.stats(s)));assert(!g.drainEvents().some(e=>e.type==='special'),`${type}: not yet`);
+ const hp=b.hp;assert(g.fire(s,g.stats(s)));const ev=g.drainEvents();assert(ev.some(e=>e.type==='special'&&e.name===SPECIALS[type].name),`${type}: special fires`);assert(ev.some(e=>e.type==='shot'&&e.special));assert.equal(s.charge,0);
+ if(type==='bunsik')assert(a.burnT>0&&b.burnT>0,'spicy broth burns');if(type==='conv')assert(a.stunT>0&&b.stunT>0,'ice cup freezes');if(type!=='conv')assert(b.hp<hp,`${type}: special hits the second enemy too`);}
+{const g=rich({map:0});const near=roadside(g)[0],s=g.build(near.c,near.r,'bunsik').shop;g.wave=3;g.phase='battle';const e=park(g,g.spawn('bin'),near.c,near.r);g.burn(e,10,1,s);const hp=e.hp;g.queue=[{type:'bag',gap:99}];g.shops.length=0;g.step(.5);assert(Math.abs(hp-e.hp-5)<.01,'burn ticks over time');
+ g.stun(e,1);const d=e.dist;g.step(.5);assert.equal(e.dist,d,'stunned enemies stand still');g.step(.6);g.step(.5);assert(e.dist>d);}
+{const g=rich({map:0});const cells=roadside(g),ck=g.build(cells[0].c,cells[0].r,'chicken').shop;g.upgrade(ck.id);g.upgrade(ck.id);let nb=null;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(!nb&&g.canBuild(ck.c+dc,ck.r+dr).ok)nb=g.build(ck.c+dc,ck.r+dr,'hardware').shop;
+ g.wave=1;g.phase='battle';g.queue=[{type:'bag',gap:99}];g.spawn('bin',0);nb.cd=5;ck.partyT=.01;g.step(1/60);assert(g.drainEvents().some(e=>e.type==='special'&&e.shops.includes(nb.id)),'chicken party');assert(nb.cd<5,'neighbour attacks at once');}
+
+// Town skills: unlock waves, battle only, cooldown, effects.
+{const g=rich({map:0});assert.equal(g.castSkill('megaphone').reason,'locked');g.wave=7;assert.equal(g.castSkill('megaphone').reason,'phase');g.phase='battle';g.queue=[{type:'bag',gap:99}];assert.equal(g.castSkill('hydrant').reason,'empty');
+ const a=g.spawn('bin',3),b=g.spawn('bin',3.5),far=g.spawn('bin',14),boss=g.spawn('wardrobe',3.2);
+ assert(g.castSkill('megaphone').ok);assert.equal(a.stunT,SKILLS.megaphone.stun);assert.equal(boss.stunT,SKILLS.megaphone.bossStun);assert.equal(g.castSkill('megaphone').reason,'cooldown');
+ assert(g.castSkill('hydrant').ok);assert(Math.abs(far.hp-far.maxHp*.7)<1e-6,'hydrant hits the front group for 30%');assert.equal(a.hp,a.maxHp,'and not the far ones');assert(far.slowT>0);
+ far.dist=0;far.x=g.routes[0].pts[0][0];far.y=g.routes[0].pts[0][1];g.skillCd.hydrant=0;assert(g.castSkill('hydrant').ok);assert(Math.abs(boss.hp-boss.maxHp*.94)<1e-6,'boss takes 6%');
+ const s=g.build(0,4,'hardware').shop;s.frozen=3;assert(g.castSkill('delivery').ok);assert.equal(s.frozen,0);assert.equal(g.hasteT,SKILLS.delivery.time);
+ const cd=g.skillCd.megaphone;g.step(1);assert(Math.abs(cd-g.skillCd.megaphone-1)<1e-9,'cooldown runs in battle');}
 
 // Balance with a simple bot: mixes trades along the road, upgrades, takes the first meeting offer.
 function bot(seed,diff,map){const g=new TownGame({seed,diff,map});let k=0;
