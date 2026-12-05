@@ -56,6 +56,5 @@
 - `node scripts/test-navy-defense.cjs` — 엑셀 수치(21종·25인·5계열·3해전), 시작 함대, 자원, 배치·끌기·항해, 진화·단계 제한·크기, 부품, 충차·저지, 군영 확률·합치기·장수·탑승·섬 생산, 백성·패배, 필살기, 결정성, 봇 균형(아무것도 안 하면 9웨이브 안에 짐, 단순 봇이 1-1을 4판 중 3판 이상 이기고 1-2는 10웨이브, 1-3은 9웨이브 이상)을 확인한다.
 - `node scripts/test-navy-defense-browser.cjs` (Playwright가 있는 NODE_PATH, 외부 CDN 불필요)
 
-## 안드로이드 앱 (2026-11-28)
-- Unity 6(6000.6.11f1)로 만든 앱 버전. 프로젝트는 저장소 밖 `D:\dev\unity\HakikjinDefense`. 앱은 v1 규칙(부품 합으로 1~4칸 성장) 그대로다. 2026-12-04 태민 요청으로 v2의 APK 버전은 만들지 않는다.
-- APK는 `apk/navy-defense.apk`(ARM64, 디버그 서명). APK 폴더 이름은 `apk/`다(`downloads/`는 `scripts/test-site-seo.cjs`가 금지).
+## 안드로이드 앱
+- 2026-11-28에 Unity로 만든 APK 버전을 올렸다가, 2026-12-06 태민 요청으로 사이트에서 모두 내렸다(apk/ 폴더, 내려받기 배너·링크 삭제). 다시 올리지 않는다.
