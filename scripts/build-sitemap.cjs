@@ -12,7 +12,10 @@ const PAGES = [
   { file: 'exaone/index.html', url: '/exaone/', changefreq: 'weekly', priority: '0.9', image: false },
   ...['town-defense', 'navy-defense', 'exam-sneak', 'fog-front', 'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper', 'space-shooter']
     .map(id => ({ file: `arcade/${id}.html`, url: `/arcade/${id}.html`, changefreq: 'monthly', priority: '0.8' })),
-  { file: 'fortune/tarot.html', url: '/fortune/tarot.html', changefreq: 'monthly', priority: '0.8' }
+  { file: 'fortune/tarot.html', url: '/fortune/tarot.html', changefreq: 'monthly', priority: '0.8' },
+  // 배틀쉽 온라인 lives on its own subdomain (another repository). Search engines may skip a URL on another host
+  // unless that host is verified in the same Search Console property; listed on request.
+  { href: 'https://ship.partygame.pe.kr/', image: 'https://ship.partygame.pe.kr/og.png', changefreq: 'weekly', priority: '0.8' }
 ];
 
 const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -20,13 +23,13 @@ const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
 const lastmod = file => git(['status', '--porcelain', '--', file]) ? today : git(['log', '-1', '--format=%cs', '--', file]) || today;
 
 const entries = PAGES.map(page => {
-  const html = fs.readFileSync(path.join(root, page.file), 'utf8');
-  const image = page.image === false ? null : (html.match(/<meta property="og:image" content="([^"]+)">/) || [])[1];
+  const html = page.file ? fs.readFileSync(path.join(root, page.file), 'utf8') : '';
+  const image = page.image === false ? null : page.image || (html.match(/<meta property="og:image" content="([^"]+)">/) || [])[1];
   if (page.image !== false && !image) throw new Error(`${page.file}: no og:image`);
   return [
     '  <url>',
-    `    <loc>${origin}${page.url}</loc>`,
-    `    <lastmod>${lastmod(page.file)}</lastmod>`,
+    `    <loc>${page.href || origin + page.url}</loc>`,
+    ...(page.file ? [`    <lastmod>${lastmod(page.file)}</lastmod>`] : []),
     `    <changefreq>${page.changefreq}</changefreq>`,
     `    <priority>${page.priority}</priority>`,
     ...(image ? ['    <image:image>', `      <image:loc>${image}</image:loc>`, '    </image:image>'] : []),

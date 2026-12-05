@@ -30,7 +30,7 @@ assert(tarot.includes(`rel="canonical" href="${origin}/fortune/tarot.html"`));
 assert.match(tarot, /<meta name="description" content="[^"]{30,}"/);
 assert.equal((tarot.match(/<h1\b/g) || []).length, 1);
 assert([...tarot.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; }).some(d => { return d['@type'] === 'WebApplication' && d.url === origin + '/fortune/tarot.html' && !d.aggregateRating; }));
-assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/exaone/', origin + '/fortune/tarot.html'].sort());
+assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/exaone/', origin + '/fortune/tarot.html', 'https://ship.partygame.pe.kr/'].sort());
 assert(!read('robots.txt').includes('blog'));
 assert.match(read('404.html'), /noindex, follow/);
 for (const dir of ['blog', 'ai-ranking', 'game-ranking', 'webtoon-ranking', 'downloads']) assert(!fs.existsSync(path.join(root, dir)), dir);
@@ -55,14 +55,15 @@ for (const [file, url] of [...games, ['fortune/tarot.html', '/fortune/tarot.html
   const more = html.match(/<section class="pg-more"[\s\S]*?<\/section>/);
   assert(more, `${file}: static links to other games`);
   const linked = [...more[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(linked.length, games.length, file);
+  assert.equal(linked.filter(href => href.startsWith('/')).length, games.length, file);
+  assert(linked.includes('https://ship.partygame.pe.kr/'), `${file}: links to 배틀쉽 온라인`);
   assert(!linked.includes(url), `${file}: links to itself`);
   const entities = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; });
   const main = entities.find(d => d.url === origin + url && /VideoGame|WebApplication/.test(d['@type']));
   assert(main.image && main.publisher && main.offers, `${file}: schema image/publisher/offers`);
   if (url !== '/') assert(entities.some(d => d['@type'] === 'BreadcrumbList'), `${file}: breadcrumb`);
 }
-assert.equal((read('sitemap.xml').match(/<image:loc>/g) || []).length, games.length + 1);
+assert.equal((read('sitemap.xml').match(/<image:loc>/g) || []).length, games.length + 2); // + tarot + 배틀쉽 온라인
 const shell = read('scripts/site-layout.js');
 assert(!/\/blog\/|\/ai-ranking\/|\/webtoon-ranking\//.test(shell));
 console.log('PASS: share images, og/twitter, schema, cross links, image sitemap, playable defense homepage, games and tarot sitemap, metadata/schema, legacy redirects, removed content, local links and 404');
