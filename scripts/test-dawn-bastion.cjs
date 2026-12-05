@@ -239,7 +239,7 @@ test('자동 플레이가 끝까지 오류 없이 진행된다', () => {
 });
 
 test('페이지가 새 엔진만 쓴다', () => {
-  const file = path.join(__dirname, '..', 'index.html'); if (!fs.existsSync(file)) return;
+  const file = path.join(__dirname, '..', 'arcade', 'random-defense.html'); if (!fs.existsSync(file)) return;
   const html = fs.readFileSync(file, 'utf8');
   assert.match(html, /<script id="gameLogic">/);
   for (const name of ['dawn-core', 'dawn-art', 'dawn-view', 'dawn-sound']) assert.match(html, new RegExp('src="/scripts/' + name + '\\.js\\?v=\\d+[a-z]?"'));

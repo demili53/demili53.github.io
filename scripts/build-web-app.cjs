@@ -8,15 +8,16 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 const APPS = [
-  { id: 'partygame', url: '/', name: 'PartyGame 무료 게임', short: 'PartyGame', description: '랜덤타워디펜스와 무료 브라우저 게임 모음', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'star' },
+  { id: 'partygame', url: '/', name: 'PartyGame 무료 게임', short: 'PartyGame', description: '학익진 디펜스와 무료 브라우저 게임 모음', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'star' },
+  { id: 'navy-defense', url: '/arcade/navy-defense.html', name: '학익진 디펜스', short: '학익진 디펜스', description: '조선 수군 함대 디펜스', bg: ['#2f6f9a', '#0f2238'], fg: '#ffe2a8', paths: '<path d="M4 15h16l-2.5 4.5h-11L4 15Z"/><path d="M12 3v12M12 4l6 7h-6M12 6 7 11h5"/>' },
   { id: 'rift-blade', url: '/arcade/rift-blade.html', name: '던전엔드레곤', short: '던전엔드레곤', description: '횡스크롤 액션 로그라이트', bg: ['#7b2f45', '#2a1220'], fg: '#ffd1a9', paths: '<path d="m4 3 7 7m2 3 7 7M3 3l1 5 12 12 4-4L8 4 3 3Zm0 18 5-5m8-8 5-5m-5 0h5v5M3 16l5 5"/>' },
   { id: 'space-shooter', url: '/arcade/space-shooter.html', name: '1945EX', short: '1945EX', description: '세로 스크롤 비행기 슈팅', bg: ['#2c66b0', '#0e2244'], fg: '#d6ecff', paths: '<path d="m12 3 8 17-8-4-8 4 8-17Zm0 0v13"/>' },
   { id: 'missile-rush', url: '/arcade/missile-rush.html', name: '구글광고에나오는게임', short: '구글광고에나오는게임', description: '연산 관문 함대 증식 슈팅', bg: ['#d0532f', '#5e1a10'], fg: '#ffe7bf', paths: '<path d="M12 2c2 2 3 5 3 9v6H9v-6c0-4 1-7 3-9Zm-3 11-3 3v4l3-2m6-5 3 3v4l-3-2m-5 2v4m4-4v4"/>' },
   { id: 'fog-front', url: '/arcade/fog-front.html', name: '운빨좆망겜', short: '운빨좆망겜', description: '안개 정찰 타워 디펜스', bg: ['#337383', '#0f262d'], fg: '#c4fff0', paths: '<path d="M3 10h18M3 15h18M7 5v14M17 5v14"/><path d="M4 7c2-2 4 0 6-1s3-2 5-1 3 1 5 0"/>' },
   { id: 'lantern-keeper', url: '/arcade/lantern-keeper.html', name: '뱀파이어 온라인', short: '뱀파이어 온라인', description: '10분 생존 로그라이트', bg: ['#5d3487', '#1c0f2e'], fg: '#ffd88a', paths: '<path d="M9 3h6M12 3v2M7 9a5 5 0 0 1 10 0v7a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V9Zm0 0h10M12 12c1.4 1.3 1.4 3 0 4-1.4-1-1.4-2.7 0-4ZM9 21h6"/>' },
   { id: 'exam-sneak', url: '/arcade/exam-sneak.html', name: '들키면 재수', short: '들키면 재수', description: 'AI 수능 컨닝 게임', bg: ['#3a8048', '#13301a'], fg: '#eaffd6', paths: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 12h6M9 15h3"/><circle cx="17" cy="17" r="3.2"/><path d="m19.3 19.3 2 2"/>' },
-  { id: 'navy-defense', url: '/arcade/navy-defense.html', name: '학익진 디펜스', short: '학익진 디펜스', description: '조선 수군 함대 디펜스', bg: ['#2f6f9a', '#0f2238'], fg: '#ffe2a8', paths: '<path d="M4 15h16l-2.5 4.5h-11L4 15Z"/><path d="M12 3v12M12 4l6 7h-6M12 6 7 11h5"/>' },
   { id: 'town-defense', url: '/arcade/town-defense.html', name: '우리동네 디펜스', short: '우리동네 디펜스', description: '골목 타워 디펜스', bg: ['#5f8f4e', '#1f3320'], fg: '#ffe9a8', paths: '<path d="M3 10 12 3l9 7"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6M8 12h2m4 0h2"/>' },
+  { id: 'random-defense', url: '/arcade/random-defense.html', name: '랜덤타워디펜스', short: '랜덤타워디펜스', description: '랜덤 합성 타워 디펜스', bg: ['#3f8a76', '#11272a'], fg: '#ffe2a8', paths: '<path d="M4 21V7h4V3h8v4h4v14M3 21h18M8 11h1m6 0h1M10 21v-6h4v6"/>' },
   { id: 'shadow-sniper', url: '/arcade/shadow-sniper.html', name: '윌리를 찾아 보자', short: '윌리를 찾아 보자', description: '군중 속 숨은 그림 저격', bg: ['#a56a16', '#3a2406'], fg: '#fff0c4', paths: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>' },
   { id: 'tarot', url: '/fortune/tarot.html', name: '무료 타로점', short: '무료 타로점', description: '타로 카드 78장 무료 해석', bg: ['#5c3aa0', '#1d1240'], fg: '#f6e2ff', paths: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3L12 8Z"/>' }
 ];

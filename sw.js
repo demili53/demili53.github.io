@@ -6,13 +6,13 @@
 // On the first visit the page loads before this worker runs, so the page posts its URL and loaded files
 // ({ type: 'cache', urls }) and the worker saves them: one visit is enough to play offline later.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
-const VERSION = '20261206a';
+const VERSION = '20261206b';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;
-const PRECACHE = ['/', '/manifest.webmanifest', '/scripts/site-layout.js', '/styles/site-design.css', '/assets/app/partygame-192.png'];
+const PRECACHE = ['/', '/arcade/navy-defense.html', '/manifest.webmanifest', '/scripts/site-layout.js', '/styles/site-design.css', '/assets/app/partygame-192.png'];
 const PAGE_NAMES = {
-  '/': '랜덤타워디펜스', '/arcade/rift-blade.html': '던전엔드레곤', '/arcade/space-shooter.html': '1945EX',
+  '/arcade/random-defense.html': '랜덤타워디펜스', '/arcade/rift-blade.html': '던전엔드레곤', '/arcade/space-shooter.html': '1945EX',
   '/arcade/missile-rush.html': '구글광고에나오는게임', '/arcade/fog-front.html': '운빨좆망겜',
   '/arcade/lantern-keeper.html': '뱀파이어 온라인', '/arcade/exam-sneak.html': '들키면 재수',
   '/arcade/navy-defense.html': '학익진 디펜스', '/arcade/town-defense.html': '우리동네 디펜스',

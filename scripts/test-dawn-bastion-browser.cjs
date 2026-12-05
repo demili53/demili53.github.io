@@ -29,7 +29,7 @@ const root = path.resolve(__dirname, '..');
     await page.route('**/scripts/firebase-game-ranking.js*', route => route.fulfill({ contentType: 'text/javascript', body: 'export function initializeGameRanking(){}' }));
     await page.exposeFunction('reportScore', detail => scores.push(detail));
     await page.addInitScript(() => addEventListener('partygame:score', event => window.reportScore(event.detail)));
-    await page.goto(base + '/');
+    await page.goto(base + '/arcade/random-defense.html');
     await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
 
     // 예전 엔진과 Phaser를 더는 불러오지 않는다

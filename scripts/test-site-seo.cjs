@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const origin = 'https://partygame.pe.kr';
-const games = [['arcade/rift-blade.html', '/arcade/rift-blade.html'], ['index.html', '/'], ['arcade/space-shooter.html', '/arcade/space-shooter.html'], ['arcade/shadow-sniper.html', '/arcade/shadow-sniper.html'], ['arcade/missile-rush.html', '/arcade/missile-rush.html'], ['arcade/lantern-keeper.html', '/arcade/lantern-keeper.html'], ['arcade/fog-front.html', '/arcade/fog-front.html'], ['arcade/exam-sneak.html', '/arcade/exam-sneak.html'], ['arcade/navy-defense.html', '/arcade/navy-defense.html'], ['arcade/town-defense.html', '/arcade/town-defense.html']];
+const games = [['arcade/rift-blade.html', '/arcade/rift-blade.html'], ['arcade/random-defense.html', '/arcade/random-defense.html'], ['arcade/space-shooter.html', '/arcade/space-shooter.html'], ['arcade/shadow-sniper.html', '/arcade/shadow-sniper.html'], ['arcade/missile-rush.html', '/arcade/missile-rush.html'], ['arcade/lantern-keeper.html', '/arcade/lantern-keeper.html'], ['arcade/fog-front.html', '/arcade/fog-front.html'], ['arcade/exam-sneak.html', '/arcade/exam-sneak.html'], ['arcade/navy-defense.html', '/arcade/navy-defense.html'], ['arcade/town-defense.html', '/arcade/town-defense.html']];
 for (const [file, url] of games) {
   const html = read(file);
   assert(html.includes(`rel="canonical" href="${origin}${url}"`), file);
@@ -17,12 +17,15 @@ for (const [file, url] of games) {
   assert(entities.some(d => d['@type'] === 'VideoGame' && d.url === origin + url), file);
   assert(!entities.some(d => d.aggregateRating || d.review), 'Do not invent ratings');
 }
-assert.match(read('index.html'), /<script id="gameLogic">/);
-assert.match(read('index.html'), /id="gameGuide"/);
-assert.match(read('index.html'), /<details>/);
+assert.match(read('arcade/random-defense.html'), /<script id="gameLogic">/);
+assert.match(read('arcade/random-defense.html'), /id="gameGuide"/);
+assert.match(read('arcade/random-defense.html'), /<details>/);
+// The home page opens 학익진 디펜스, the first game.
+assert.match(read('index.html'), /http-equiv="refresh" content="0;url=\/arcade\/navy-defense.html"/);
+assert(read('index.html').includes(`rel="canonical" href="${origin}/arcade/navy-defense.html"`));
 for (const file of ['arcade/index.html', 'arcade/dawn-bastion.html']) {
-  assert.match(read(file), /http-equiv="refresh" content="0;url=\/"/);
-  assert(read(file).includes(`rel="canonical" href="${origin}/"`));
+  assert.match(read(file), /http-equiv="refresh" content="0;url=\/arcade\/random-defense.html"/);
+  assert(read(file).includes(`rel="canonical" href="${origin}/arcade/random-defense.html"`));
 }
 const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 const tarot = read('fortune/tarot.html');
@@ -35,7 +38,7 @@ assert(!read('robots.txt').includes('blog'));
 assert.match(read('404.html'), /noindex, follow/);
 for (const dir of ['blog', 'ai-ranking', 'game-ranking', 'webtoon-ranking', 'downloads']) assert(!fs.existsSync(path.join(root, dir)), dir);
 for (const file of ['2048.html', 'send-volume-calculator.html', 'ffmpeg-video-joiner.html', 'arcade/zombi-shot.html', 'arcade/vampire-survival.html']) assert(!fs.existsSync(path.join(root, file)), file);
-for (const file of ['fortune/tarot.html', 'arcade/navy-defense.html', 'arcade/town-defense.html', 'arcade/exam-sneak.html', 'arcade/fog-front.html', 'arcade/missile-rush.html', 'arcade/lantern-keeper.html', 'arcade/rift-blade.html', 'index.html', 'arcade/space-shooter.html', 'arcade/shadow-sniper.html', 'account.html', 'privacy.html', 'terms.html', 'contact.html', '404.html']) {
+for (const file of ['fortune/tarot.html', 'arcade/navy-defense.html', 'arcade/town-defense.html', 'arcade/exam-sneak.html', 'arcade/fog-front.html', 'arcade/missile-rush.html', 'arcade/lantern-keeper.html', 'arcade/rift-blade.html', 'arcade/random-defense.html', 'index.html', 'arcade/space-shooter.html', 'arcade/shadow-sniper.html', 'account.html', 'privacy.html', 'terms.html', 'contact.html', '404.html']) {
   const html = read(file);
   for (const match of html.matchAll(/(?:href|src)="(\/[^"#?]*)[^\"]*"/g)) {
     const url = match[1];
@@ -47,7 +50,7 @@ for (const [file, url] of [...games, ['fortune/tarot.html', '/fortune/tarot.html
   const html = read(file);
   assert.match(html, /<meta property="og:locale" content="ko_KR">/, file);
   const image = (html.match(/<meta property="og:image" content="([^"]+)">/) || [])[1];
-  assert(image && image.startsWith(origin + '/') && !(file !== 'index.html' && image === origin + '/site-share.png'), `${file}: own share image`);
+  assert(image && image.startsWith(origin + '/') && image !== origin + '/site-share.png', `${file}: own share image`);
   assert(fs.existsSync(path.join(root, image.slice(origin.length))), `${file}: share image file`);
   assert.match(html, /<meta property="og:image:width" content="1200">/, file);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/, file);
@@ -61,7 +64,7 @@ for (const [file, url] of [...games, ['fortune/tarot.html', '/fortune/tarot.html
   const entities = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; });
   const main = entities.find(d => d.url === origin + url && /VideoGame|WebApplication/.test(d['@type']));
   assert(main.image && main.publisher && main.offers, `${file}: schema image/publisher/offers`);
-  if (url !== '/') assert(entities.some(d => d['@type'] === 'BreadcrumbList'), `${file}: breadcrumb`);
+  assert(entities.some(d => d['@type'] === 'BreadcrumbList'), `${file}: breadcrumb`);
 }
 assert.equal((read('sitemap.xml').match(/<image:loc>/g) || []).length, games.length + 2); // + tarot + 배틀쉽 온라인
 const shell = read('scripts/site-layout.js');

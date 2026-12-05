@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon' };
-const games = ['rift-blade', 'space-shooter', 'missile-rush', 'fog-front', 'lantern-keeper', 'exam-sneak', 'navy-defense', 'town-defense', 'shadow-sniper'];
+const games = ['random-defense', 'rift-blade', 'space-shooter', 'missile-rush', 'fog-front', 'lantern-keeper', 'exam-sneak', 'navy-defense', 'town-defense', 'shadow-sniper'];
 const pages = { partygame: '/', ...Object.fromEntries(games.map(id => [id, `/arcade/${id}.html`])), tarot: '/fortune/tarot.html' };
 
 // Static checks: every app has a manifest whose icons exist and are the stated size.
@@ -114,7 +114,7 @@ for (const [id, url] of Object.entries(pages)) {
     await context.close();
 
     // KakaoTalk in-app browser: offer to open the page in the phone's own browser.
-    ({ context, page } = await open({ ...devices['Galaxy S9+'], userAgent: devices['Galaxy S9+'].userAgent + ' KAKAOTALK 10.8.0' }, '/'));
+    ({ context, page } = await open({ ...devices['Galaxy S9+'], userAgent: devices['Galaxy S9+'].userAgent + ' KAKAOTALK 10.8.0' }, '/account.html'));
     assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), '/manifest.webmanifest');
     await page.locator('site-header #installButton').click();
     assert.match(await page.locator('site-header #sheetBody a.primary').getAttribute('href'), /^kakaotalk:\/\/web\/openExternal\?url=/);
