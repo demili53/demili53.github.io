@@ -1,105 +1,110 @@
 'use strict';
-// Rules test for 학익진 디펜스. Run: node scripts/test-navy-defense.cjs
+// Rules test for 학익진 디펜스 v2. Run: node scripts/test-navy-defense.cjs
 const assert=require('node:assert/strict');
 const N=require('./navy-core.js');
-const {NavyGame,COLS,ROWS,MID,MAX_SHIPS,PARTS,GENERALS,ETYPES,WAVES,BASE_HP,sizeFor,waveDef}=N;
+const {NavyGame,COLS,ROWS,MID,MAX_SHIPS,PARTS,SHIPS,SIZE,CREW,GENERALS,LINES,STAGES,ETYPES,PEOPLE,waveDef,shipCost}=N;
 const run=(g,sec)=>{for(let i=0;i<Math.round(sec*60);i++)g.step(1/60);return g.drainEvents();};
-const clearIslands=g=>{for(const row of g.island)row.fill(false);g.refreshFlow();return g;};
-const rich=o=>{const g=clearIslands(new NavyGame({seed:3,...o}));g.gold=1e6;return g;};
+const clear=g=>{for(const row of g.island)row.fill(false);g.refreshFlow();return g;};
+const rich=o=>{const g=clear(new NavyGame({seed:3,stage:2,...o}));g.res={wood:1e6,iron:1e6,coin:1e6};return g;};
 
-// Board: 14 x 16, center line at row 8, islands random per game, allied islands only above easy.
+// Data from the planning sheets: 21 ships in 5 tiers, tree links both ways, footprints 1, 1x2, 1x3, 2x2, 2x3.
+assert.equal(Object.keys(SHIPS).length,21);
+assert.deepEqual([1,2,3,4,5].map(t=>Object.values(SHIPS).filter(s=>s.tier===t).length),[1,2,4,6,8]);
+for(const s of Object.values(SHIPS)){for(const p of s.prev)assert(SHIPS[p].next.includes(s.id),`${s.id} prev ${p}`);for(const n of s.next)assert.equal(SHIPS[n].tier,s.tier+1,`${s.id}→${n}`);}
+assert.deepEqual(SIZE.slice(1),[[1,1],[1,2],[1,3],[2,2],[2,3]]);assert.deepEqual(CREW.slice(1),[1,2,3,4,4]);
+assert.equal(SHIPS.panok.hp,1800);assert.equal(SHIPS.geobuk.oar,0);assert.equal(SHIPS.sahu.cost,50);
+assert.equal(Object.keys(GENERALS).length,25);assert.equal(Object.keys(LINES).length,5);
+for(const G of Object.values(GENERALS))for(const n of G.recipe)assert(N.UNIT_BY_NAME[n],`${G.name} recipe ${n}`);
+assert.deepEqual(N.parseBonus('화포 +30%, 사거리 +1.5, 전체 아군 공속 +10%').cannon,.3);
+assert.equal(STAGES.length,3);assert.deepEqual(STAGES.map(s=>s.waves),[10,15,20]);
+
+// Board and start: 14x16, random islands per game (none in our half on 1-1), one 판옥선 placed, two starter units.
 assert.equal(COLS,14);assert.equal(ROWS,16);assert.equal(MID,8);
-{const layouts=new Set();for(let s=1;s<=30;s++){for(const diff of [0,1,2]){const g=new NavyGame({seed:s,diff});const en=g.islandCount('enemy'),al=g.islandCount('ally');
-  assert(en>=N.DIFFS[diff].enemyIslands[0]-2&&en<=N.DIFFS[diff].enemyIslands[1],`enemy islands ${en}`);assert.equal(al,N.DIFFS[diff].allyIslands,`ally islands diff ${diff}`);
-  assert(g.spawnColumns().length>=8,'open sea at the top');assert(g.island[0].every(v=>!v)&&g.island[ROWS-1].every(v=>!v),'top and bottom rows stay open');
-  if(diff===1)layouts.add(g.island.map(r=>r.map(Number).join('')).join('|'));}}
- assert(layouts.size>=28,'islands move every game');
- const a=new NavyGame({seed:9}),b=new NavyGame({seed:9});assert.deepEqual(a.island,b.island,'same seed, same sea');}
+{const layouts=new Set();for(let s=1;s<=20;s++)for(const stage of [0,1,2]){const g=new NavyGame({seed:s,stage});assert.equal(g.islandCount('ally'),STAGES[stage].allyIslands);assert(g.spawnColumns().length>=8);
+  assert.equal(g.ships.length,1);assert.equal(g.ships[0].type,'panok');assert.equal(g.people,PEOPLE);assert.equal(g.units.length,2);if(stage===1)layouts.add(JSON.stringify(g.island));}
+ assert(layouts.size>=18,'islands move every game');}
 
-// Placement: allied half only, not on islands or ships, never fully blocking the route, max 12 ships, costs rise.
-{const g=rich();assert(!g.buildShip(3,MID-1).ok,'enemy sea');assert.equal(g.buildShip(3,MID-1).reason,'area');
- g.island[10][5]=true;g.refreshFlow();assert.equal(g.buildShip(5,10).reason,'island');
- const c0=g.shipCost();assert(g.buildShip(2,10).ok);assert(g.shipCost()>c0,'each ship costs more');assert.equal(g.buildShip(2,10).reason,'ship');
- const w=clearIslands(new NavyGame({seed:4}));w.gold=1e6;w.island[12][12]=w.island[12][13]=true;w.refreshFlow();for(let c=0;c<COLS-3;c++)assert(w.buildShip(c,12).ok,`wall ${c}`);assert.equal(w.buildShip(COLS-3,12).reason,'block','last gap stays open');
- const m=rich();for(let i=0;i<MAX_SHIPS;i++)assert(m.buildShip(i%COLS,i<COLS?9:11).ok);assert.equal(m.buildShip(0,14).reason,'max');
- const poor=new NavyGame({seed:5});poor.gold=10;assert.equal(poor.buildShip(1,12).reason,'gold');}
+// Resources: three kinds; building a 사후선 costs wood+iron; kills drop one random kind.
+{const g=rich();const before={...g.res};const r=g.buildShip(2,10);assert(r.ok);const c=shipCost('sahu');assert.equal(g.res.wood,before.wood-c.wood);assert.equal(g.res.iron,before.iron-c.iron);
+ const poor=clear(new NavyGame({seed:2}));poor.res={wood:0,iron:0,coin:0};assert.equal(poor.buildShip(2,10).reason,'res');
+ const kinds=new Set();for(let s=1;s<=40;s++){const h=clear(new NavyGame({seed:s}));h.startWave();h.queue=[];h.spawn('scout');const e=h.enemies[0];e.y=5;h.hurt(e,1e9,0);const ev=h.drainEvents().find(x=>x.type==='kill');kinds.add(ev.res);assert(ev.n>0);}
+ assert.deepEqual([...kinds].sort(),['coin','iron','wood']);}
 
-// Ships block enemies: the route bends around a ship, and a preview path exists.
-{const g=rich();const before=g.dist[9][6];g.buildShip(6,10);assert(g.dist[9][6]>before,'detour around the ship');const p=g.previewPath(6);assert(p.length>ROWS&&p.at(-1)[1]===ROWS);
- assert(p.every(([x,y])=>y<0.6||y>=ROWS||!g.shipAt(Math.floor(x),Math.floor(y))),'path never crosses a ship');}
+// Placement and movement: our half only, islands block, the route can never be sealed, max 12 ships; drag moves; battle moves sail.
+{const g=rich();assert.equal(g.buildShip(3,MID-1).reason,'area');g.island[10][5]=true;g.refreshFlow();assert.equal(g.buildShip(5,10).reason,'island');
+ const m=rich();let n=1;for(let r=8;r<16&&n<MAX_SHIPS;r+=2)for(let c=0;c<COLS&&n<MAX_SHIPS;c+=3)if(m.buildShip(c,r).ok)n++;assert.equal(m.ships.length,MAX_SHIPS);assert.equal(m.buildShip(13,15).reason,'max');
+ const w=rich();w.ships=[];w.refreshFlow();w.island[12][12]=w.island[12][13]=true;w.refreshFlow();for(let c=0;c<11;c++)assert(w.buildShip(c,12).ok);assert.equal(w.buildShip(11,12).reason,'block');
+ const mv=rich();const s=mv.buildShip(2,10).ship;assert(mv.moveShip(s.id,4,11).ok);assert.deepEqual([s.c,s.r],[4,11]);assert(!s.sail,'build phase: instant');
+ mv.startWave();assert(mv.moveShip(s.id,1,12).ok);assert(s.sail&&s.sail.dur>0,'battle: sails with oar speed');run(mv,s.sail.dur+.1);assert(!s.sail);
+ const fort=rich();const f=fort.addShip('geobuk',4,12);fort.startWave();assert.equal(fort.moveShip(f.id,8,12).reason,'fixed','통제영 거북선 is a fixed fortress');}
 
-// Parts: four parts, levels 1..5, size grows 1 → 2 → 3 → 4 cells and damage jumps with size.
-assert.deepEqual(PARTS,['deck','cannon','archer','oar']);
-assert.deepEqual([4,6,7,10,11,15,16,20].map(sizeFor),[1,1,2,2,3,3,4,4]);
-{const g=rich();const s=g.buildShip(6,10).ship;const st0=g.shipStats(s);
- g.upgrade(s.id,'deck');const st1=g.shipStats(s);assert(st1.maxHp>st0.maxHp&&st1.def>st0.def,'deck = hp + defense');
- g.upgrade(s.id,'archer');const st2=g.shipStats(s);assert(st2.range>st1.range&&st2.arrowDmg>st1.arrowDmg,'archer = damage + range');
- assert.equal(s.size,1);g.upgrade(s.id,'oar');const st3=g.shipStats(s);assert.equal(s.size,2,'7 levels: 2 cells');assert(st3.arrowCd<st2.arrowCd,'oar = attack speed');assert(st3.arrowDmg>st2.arrowDmg*1.3,'bigger ship hits harder');
- g.upgrade(s.id,'cannon');const st4=g.shipStats(s);assert(st4.cannonDmg>st3.cannonDmg&&st4.splash>st3.splash,'cannon = splash');
- const sizes=[s.size];for(let k=0;k<20;k++)for(const p of PARTS){if(g.upgrade(s.id,p).ok)sizes.push(s.size);}
- assert.deepEqual([...new Set(sizes)],[2,3,4]);assert.equal(s.size,4);assert(PARTS.every(p=>s.parts[p]===5));assert.equal(g.upgrade(s.id,'deck').reason,'max');
- assert.equal(g.shipStats(s).cls,'귀선');for(let i=0;i<4;i++)assert(g.shipAt(6,s.r+i)===s,'4 cells tall');
- // growth needs room: a ship walled in by islands cannot grow
- const t=rich();t.island[11][2]=true;t.island[9][2]=true;t.refreshFlow();const b=t.buildShip(2,10).ship;t.upgrade(b.id,'deck');t.upgrade(b.id,'deck');assert.equal(t.upgrade(b.id,'oar').reason,'space');assert.equal(b.size,1);
- // grows toward the stern, slides the bow up when the stern is taken
- const u=rich();const top=u.buildShip(4,15).ship;for(const p of ['deck','deck','oar'])u.upgrade(top.id,p);assert.equal(top.size,2);assert.equal(top.r,14,'bow slides up at the bottom edge');}
+// Evolution: tech tree only, tier cap per stage, footprint grows and slides when blocked; parts per ship type.
+{const g=rich();const s=g.buildShip(5,11).ship;assert.equal(g.evolve(s.id,'panok').reason,'tree');
+ for(const [to,w,h] of [['hyeop',1,2],['somaeng',1,3],['daemaeng',2,2],['panok',2,3]]){assert(g.evolve(s.id,to).ok,to);assert.deepEqual(g.dims(s),[w,h]);}
+ for(let dy=0;dy<3;dy++)for(let dx=0;dx<2;dx++)assert.equal(g.shipAt(s.c+dx,s.r+dy),s);
+ const st=g.shipStats(s);assert(st.cannon>300&&st.maxHp>=1800);
+ const cap=clear(new NavyGame({seed:4,stage:0}));cap.res={wood:1e6,iron:1e6,coin:1e6};const t=cap.buildShip(3,10).ship;assert(cap.evolve(t.id,'bangpae').ok);assert.equal(cap.evolve(t.id,'chang').reason,'locked','1-1 stops at tier 2');
+ const room=rich();room.island[9][3]=room.island[11][3]=true;room.refreshFlow();const b=room.buildShip(3,10).ship;assert.equal(room.evolve(b.id,'hyeop').reason,'space');
+ const p=rich();const sh=p.buildShip(2,10).ship;assert(!p.partAvailable(sh,'cannon')&&!p.partAvailable(sh,'ram'),'사후선 has no cannon/ram');assert.equal(p.upgrade(sh.id,'cannon').reason,'nopart');
+ const a0=p.shipStats(sh).archer;assert(p.upgrade(sh.id,'archer').ok);assert(p.shipStats(sh).archer>a0);const sp0=p.shipStats(sh).speed;assert(p.upgrade(sh.id,'oar').ok);assert(p.shipStats(sh).speed>sp0,'노 = 이동 속도');
+ p.evolve(sh.id,'bangpae');p.evolve(sh.id,'chang');assert(p.partAvailable(sh,'ram'));const r0=p.shipStats(sh).ram;p.upgrade(sh.id,'ram');assert(p.shipStats(sh).ram>r0);}
 
-// Generals: draw, star weights, unique historic names, one per ship, bonuses.
-{const g=rich();assert.equal(g.generals.length,1,'one free officer');const s=g.buildShip(6,10).ship;const base=g.shipStats(s).arrowDmg;
- assert(g.assignGeneral(s.id,g.generals[0].uid).ok);assert(g.shipStats(s).arrowDmg>base);assert(g.shipStats(s).arrowCd<1/1.25,'drummer speeds up');
- const counts={};for(let seed=1;seed<=300;seed++){const h=new NavyGame({seed});h.gold=1e6;for(let i=0;i<11;i++){const r=h.drawGeneral();assert(r.ok);counts[GENERALS[r.general.id].star]=(counts[GENERALS[r.general.id].star]||0)+1;}
-  const ids=h.generals.map(x=>x.id).filter(id=>GENERALS[id].unique);assert.equal(new Set(ids).size,ids.length,'historic generals are unique');assert.equal(h.drawGeneral().reason,'max');}
- assert(counts[1]>counts[3]&&counts[3]>counts[5]&&counts[5]>0,`star weights ${JSON.stringify(counts)}`);
- const k=rich();const a=k.buildShip(3,10).ship,b=k.buildShip(9,10).ship;k.generals.push({uid:999,id:'yisunsin',ship:null});const before=k.shipStats(b).arrowDmg;k.assignGeneral(a.id,999);assert(k.shipStats(b).arrowDmg>before*1.15,'crane formation boosts every ship');
- k.assignGeneral(b.id,999);assert.equal(k.general(a),null,'a general boards one ship at a time');
- const poor=new NavyGame({seed:2});poor.gold=50;assert.equal(poor.drawGeneral().reason,'gold');}
+// Ram (충차) hits adjacent enemies up to the block count and stuns them.
+{const g=rich();const s=g.addShip('chang',6,10);g.startWave();g.queue=[];for(let i=0;i<4;i++){g.spawn('heavy');const e=g.enemies.at(-1);e.x=6.5+(i%2?.4:-.4);e.y=9.6;e.tc=6;e.tr=9;e.hp=e.maxHp=1e6;}
+ s.cd.r=0;s.cd.a=s.cd.c=99;run(g,.05);const hit=g.enemies.filter(e=>e.hp<1e6);assert.equal(hit.length,SHIPS.chang.block);assert(hit.every(e=>e.stun>0));}
 
-// Waves: enemies come from the top, ships shoot, kills pay, leaks hurt the base, cleared wave repairs and pays.
-{for(let w=1;w<=WAVES;w++){const list=waveDef(w);assert(list.length>=6);assert.equal(list.includes('boss'),w%5===0);if(w<2)assert(list.every(t=>t==='scout'));if(w<4)assert(!list.includes('heavy'));}
- const g=clearIslands(new NavyGame({seed:6}));assert(!g.startWave()||true);assert.equal(g.phase,'battle');assert.equal(g.wave,1);
- const ev=run(g,60);assert(g.baseHp<BASE_HP,'no ships: enemies leak');assert(ev.some(e=>e.type==='leak'));assert.equal(g.phase,'build','wave ends');assert(ev.some(e=>e.type==='waveClear'));
- const h=rich();for(const [c,r] of [[3,10],[6,10],[9,10],[12,10]]){const s=h.buildShip(c,r).ship;for(let i=0;i<8;i++)h.upgrade(s.id,PARTS[i%4]);}h.gold=0;h.startWave();const ev2=run(h,80);
- assert.equal(h.baseHp,BASE_HP,'strong line stops wave 1');assert(ev2.filter(e=>e.type==='kill').length===waveDef(1).length);assert(h.gold>0,'kills and clear pay');
- assert(!h.buildShip(1,14).ok||h.phase==='build');h.startWave();assert.equal(h.buildShip(1,14).reason,'phase','no building mid-battle');}
+// Barracks: recruit odds, 3 → next grade (80% same line), named generals once, board up to the crew cap, islands produce.
+{const counts=[0,0,0,0];const g=rich();for(let i=0;i<4000;i++){const r=g.recruit();counts[r.unit.grade]++;}
+ assert(counts[0]>2900&&counts[0]<3500&&counts[1]>500&&counts[1]<800&&counts[3]<20,`odds ${counts}`);
+ let same=0;for(let s=1;s<=200;s++){const h=rich({seed:s});h.units=[];for(let i=0;i<3;i++)h.addUnit('archer',0);const r=h.combine('archer',0);assert(r.ok&&r.unit.grade===1&&h.units.length===1);if(r.sameLine)same++;}
+ assert(same>140&&same<185,`same line ${same}/200`);
+ const k=rich();k.units=[];assert.equal(k.combine('spear',0).reason,'need');
+ for(const n of GENERALS.yisunsin.recipe){const u=N.UNIT_BY_NAME[n];k.addUnit(u.line,u.grade);}assert(k.recipeState('yisunsin').ready);const r=k.formGeneral('yisunsin');assert(r.ok&&k.units.length===1&&k.units[0].gen==='yisunsin');
+ for(const n of GENERALS.yisunsin.recipe){const u=N.UNIT_BY_NAME[n];k.addUnit(u.line,u.grade);}assert.equal(k.formGeneral('yisunsin').reason,'owned','named generals once');
+ const s=k.buildShip(2,10).ship;assert.equal(k.crewCap(s),1);const u1=k.addUnit('miner',0),u2=k.addUnit('miner',0);assert(k.board(u1.uid,s.id).ok);assert.equal(k.board(u2.uid,s.id).reason,'full');
+ const pan=k.ships[0];const c0=k.shipStats(pan).cannon;assert(k.board(r.unit.uid,pan.id).ok);assert(k.shipStats(pan).cannon>c0*1.25,'이순신 화포 +30%');
+ const gen2=k.addUnit('spear',4,'yieokgi');assert.equal(k.board(gen2.uid,pan.id).reason,'oneGeneral');assert.equal(k.placeOnIsland(gen2.uid,0,0).reason,'generalShip');
+ const isl=clear(new NavyGame({seed:5}));isl.island[3][4]=true;isl.refreshFlow();const wk=isl.units.find(u=>u.line==='wood');assert.equal(isl.placeOnIsland(wk.uid,5,5).reason,'notIsland');assert(isl.placeOnIsland(wk.uid,4,3).ok);
+ isl.startWave();isl.queue=['boss'];isl.spawnT=999;const w0=isl.res.wood;run(isl,20);assert(isl.res.wood>w0,'나무꾼 on an island makes wood');}
 
-// Enemies fire back: a ship can be knocked out, stays as a wreck, and is repaired after the wave.
-{const g=rich();const s=g.buildShip(6,8).ship;g.gold=0;g.startWave();g.queue=[];g.spawn('boss');const e=g.enemies[0];e.x=6.5;e.y=6.5;e.tc=6;e.tr=6;e.hp=e.maxHp=1e9;
- const ev=run(g,20);assert(ev.some(x=>x.type==='shipDown'),'ship knocked out');assert(s.down&&s.hp===0);assert(g.shipAt(6,8)===s,'wreck still blocks');
- g.enemies=[];run(g,.1);assert.equal(g.phase,'build');assert(!s.down&&s.hp===g.shipStats(s).maxHp,'repaired');}
+// People and losing: leaks cost 백성; 0 people or a fully knocked-out fleet loses.
+{const g=clear(new NavyGame({seed:6}));g.ships=[];g.refreshFlow();g.addShip('sahu',0,15);g.startWave();g.queue=['scout'];const ev=run(g,40);assert(ev.some(e=>e.type==='leak'));assert(g.people<PEOPLE);
+ const l=clear(new NavyGame({seed:7}));l.startWave();l.people=1;l.queue=['scout'];l.ships=[];l.refreshFlow();l.addShip('sahu',13,15);run(l,60);assert.equal(l.phase,'lost');assert.equal(l.lostBy,'people');
+ const f=clear(new NavyGame({seed:8}));f.startWave();for(const s of f.ships){s.hp=1;f.hurtShip(s,1e6);}run(f,.1);assert.equal(f.phase,'lost');assert.equal(f.lostBy,'fleet');}
 
-// Skills do what they say.
-{const mk=id=>{const g=rich();const s=g.buildShip(6,8).ship;g.generals.push({uid:500,id,ship:null});g.assignGeneral(s.id,500);g.startWave();g.queue=[];for(let i=0;i<3;i++){g.spawn('heavy');const e=g.enemies.at(-1);e.x=5.5+i;e.y=6.5;e.tc=Math.floor(e.x);e.tr=6;e.hp=e.maxHp=1e6;}s.cdS=0;run(g,.05);return{g,s};};
- assert(mk('eoyeongdam').g.enemies.every(e=>e.slow>0),'tide slows');
- assert(mk('gwonjun').g.zones.some(z=>z.kind==='fire'),'fire zone');
- assert(mk('yieokgi').g.shots.filter(x=>x.kind==='arrow').length>=5,'volley');
- const r=mk('nadaeyong');r.s.hp=10;r.s.cdS=0;run(r.g,.05);assert(r.s.hp>10,'repair heals');}
+// Skills: tier-5 ship actives and general actives do what they say.
+{const mk=(type,gen)=>{const g=rich();g.ships=[];g.refreshFlow();const s=g.addShip(type,6,9);if(gen)g.board(g.addUnit('spear',4,gen).uid,s.id);g.startWave();g.queue=[];for(let i=0;i<3;i++){g.spawn('heavy');const e=g.enemies.at(-1);e.x=6.2+i*.6;e.y=6.5;e.tc=6;e.tr=6;e.hp=e.maxHp=1e6;}s.cd.s=0;s.skillIx=-1;s.cd.a=s.cd.c=s.cd.r=99;return{g,s};};
+ {const {g}=mk('bigyeok');run(g,.05);assert(g.enemies.some(e=>e.stun>1),'비격진천뢰: stun');}
+ {const {g}=mk('myeongnyang');run(g,.05);assert(g.enemies.some(e=>e.bind>1),'철쇄: bind');}
+ {const {g,s}=mk('sahu','yisunsin');s.cd.s=0;s.skillIx=-1;run(g,.05);assert(g.buffs.crane>0,'학익진 buff');}
+ {const {g}=mk('sahu','gimwan');run(g,.05);assert(g.enemies.some(e=>e.hp<1e6),'focus hits');}
+ {const g=rich();g.ships=[];g.refreshFlow();const t=g.addShip('geobuk',4,12);g.startWave();g.queue=['boss'];g.spawnT=999;g.hurtShip(t,1e9);assert(!t.down&&t.revived===1,'불침 요새 revives once');}}
 
-// Loss and win.
-{const g=new NavyGame({seed:8});g.startWave();g.baseHp=1;run(g,60);assert.equal(g.phase,'lost');assert.equal(g.summary().won,false);const t=g.time;run(g,1);assert.equal(g.time,t,'lost freezes');
- const w=new NavyGame({seed:8});w.phase='build';w.wave=WAVES-1;w.startWave();w.queue=[];w.enemies=[];run(w,.1);assert.equal(w.phase,'won');assert(w.summary().won&&w.score>0);}
+// Wave flow, win and determinism.
+{for(let w=1;w<=20;w++){const l=waveDef(w);assert.equal(l.includes('boss'),w%5===0);}
+ const g=clear(new NavyGame({seed:9}));g.startWave();g.queue=[];g.enemies=[];const ev=run(g,.1);assert.equal(g.phase,'build');const clr=ev.find(e=>e.type==='waveClear');assert(clr.bonus.wood>0&&clr.bonus.iron>0&&clr.bonus.coin>0);
+ const w=clear(new NavyGame({seed:9,stage:0}));w.wave=9;w.startWave();w.queue=[];w.enemies=[];run(w,.1);assert.equal(w.phase,'won');assert(w.summary().won);
+ const play=seed=>{const g=new NavyGame({seed,stage:1});g.res={wood:1e4,iron:1e4,coin:1e4};g.buildShip(2,10);g.recruit();g.startWave();const out=[];for(let i=0;i<60*25;i++){g.step(1/60);out.push(g.enemies.map(e=>e.x.toFixed(2)+e.y.toFixed(2)).join());}return out.join('|')+JSON.stringify(g.res);};assert.equal(play(12),play(12));}
 
-// Determinism.
-{const play=seed=>{const g=new NavyGame({seed});g.gold=1e5;g.buildShip(5,10);g.buildShip(9,11);g.startWave();const out=[];for(let i=0;i<60*30;i++){g.step(1/60);out.push(g.enemies.map(e=>e.x.toFixed(2)+e.y.toFixed(2)).join());}return out.join('|')+g.gold;};assert.equal(play(12),play(12));}
-
-// Balance bots: idle loses early, a simple builder wins easy most of the time and reaches deep waves on normal.
-{const spots=[[6,11],[2,11],[10,11],[13,11],[4,9],[8,9],[12,9],[0,9],[6,13],[2,13],[10,13],[13,13]];for(let r=8;r<ROWS;r++)for(let c=0;c<COLS;c++)spots.push([c,r]);
- const bot=(seed,diff,idle)=>{const g=new NavyGame({seed,diff});let guard=0;
-  while(!['won','lost'].includes(g.phase)&&guard++<2e5){
-   if(g.phase==='build'){
-    if(!idle){
-     while(g.ships.length<MAX_SHIPS&&g.gold>=g.shipCost()&&(g.ships.length<3||g.gold>g.shipCost()*1.5)){if(!spots.some(([c,r])=>g.buildShip(c,r).ok))break;}
-     if(g.gold>=N.GENERAL_COST+60&&g.generals.length<g.ships.length)g.drawGeneral();
-     for(const x of g.generals)if(!x.ship){const s=g.ships.find(s=>!g.generals.some(y=>y.ship===s.id));if(s)g.assignGeneral(s.id,x.uid);}
-     for(;;){let best=null;for(const s of g.ships)for(const p of PARTS){const c=g.partCost(s,p);if(c!==null&&c<=g.gold&&(!best||c<best.c))best={s,p,c};}if(!best||!g.upgrade(best.s.id,best.p).ok)break;}
-    }
-    g.startWave();
+// Balance bots: idle (only the free 판옥선) falls early; a simple builder wins 1-1 and goes deep in 1-2 and 1-3.
+{const spots=[[3,11],[10,11],[1,10],[12,10],[5,9],[8,9],[0,13],[13,13],[3,14],[10,14],[6,10],[7,12]];for(let r=8;r<16;r++)for(let c=0;c<14;c++)spots.push([c,r]);
+ const path={sahu:'hyeop',hyeop:'somaeng',somaeng:'daemaeng',daemaeng:'panok'};
+ const bot=(seed,stage,idle)=>{const g=new NavyGame({seed,stage});let guard=0;
+  while(!['won','lost'].includes(g.phase)&&guard++<3e5){
+   if(g.phase==='build'&&!idle){
+    while(g.res.coin>=N.RECRUIT_COST+40&&g.units.length<14)g.recruit();
+    for(const c of g.combinable())g.combine(c.line,c.grade);
+    for(const u of g.freeUnits()){if(u.gen)continue;let done=false;for(let r=0;r<ROWS&&!done;r++)for(let c=0;c<COLS&&!done;c++)if(g.island[r][c]&&!g.unitOnIsland(c,r))done=g.placeOnIsland(u.uid,c,r).ok;}
+    while(g.ships.length<MAX_SHIPS&&g.canPay(g.buildCost())&&(g.ships.length<4||g.res.wood>200)){if(!spots.some(([c,r])=>g.buildShip(c,r).ok))break;}
+    for(let k=0;k<30;k++){let did=false;for(const s of g.ships){const to=path[s.type];if(to&&g.evolveOptions(s).includes(to)&&g.canPay(shipCost(to))&&g.evolve(s.id,to).ok)did=true;}
+     for(const s of g.ships)for(const p of PARTS){const c=g.partCost(s,p);if(c&&g.canPay(c)&&g.res.wood>150&&g.upgrade(s.id,p).ok)did=true;}if(!did)break;}
    }
-   g.step(1/30);g.drainEvents();}
+   if(g.phase==='build')g.startWave();g.step(1/30);g.drainEvents();}
   return g.summary();};
- for(const diff of [0,1,2])assert(bot(5,diff,true).wave<=4,'idle fleet loses early');
- const easy=[1,2,3,4,5,6].map(s=>bot(s*17,0));assert(easy.filter(r=>r.won).length>=3,`easy wins ${easy.map(r=>r.wave)}`);
- const normal=[1,2,3,4].map(s=>bot(s*17,1));assert(normal.every(r=>r.wave>=12),`normal reach ${normal.map(r=>r.wave)}`);
- const hard=[1,2,3].map(s=>bot(s*17,2));assert(hard.every(r=>r.wave>=5&&!r.won),`hard reach ${hard.map(r=>r.wave)}`);
+ for(const st of [0,1,2])assert(bot(3,st,true).wave<=9,'idle fleet falls early');
+ const s1=[1,2,3,4].map(s=>bot(s*13,0));assert(s1.filter(r=>r.won).length>=3,`1-1 wins ${s1.map(r=>r.wave)}`);
+ const s2=[1,2,3].map(s=>bot(s*13,1));assert(s2.every(r=>r.wave>=10),`1-2 reach ${s2.map(r=>r.wave)}`);
+ const s3=[1,2,3].map(s=>bot(s*13,2));assert(s3.every(r=>r.wave>=9),`1-3 reach ${s3.map(r=>r.wave)}`);
  assert(Object.keys(ETYPES).length===4);}
 
-console.log('PASS: board/islands per game & difficulty, placement rules & route kept open, detours, parts & ship growth 1→4 cells, room to grow, generals (draw/stars/unique/one per ship/crane), waves/kills/leaks/clear, enemy fire & repair, skills, win/loss, determinism, bot balance');
+console.log('PASS: sheet data (21 ships, 25 generals, 5 lines, 3 stages), start fleet, resources & loot, placement/drag/sail, evolution & tier cap & footprints, parts per type, ram & block, barracks odds/combine/named/board/islands, people & loss, skills, waves/win/determinism, bot balance');

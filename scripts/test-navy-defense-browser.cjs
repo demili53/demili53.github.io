@@ -1,5 +1,5 @@
 'use strict';
-// Browser test for 학익진 디펜스. Needs Playwright on NODE_PATH. Run: node scripts/test-navy-defense-browser.cjs
+// Browser test for 학익진 디펜스 v2. Needs Playwright on NODE_PATH. Run: node scripts/test-navy-defense-browser.cjs
 // UPDATE_SHARE_IMAGES=1 also regenerates assets/games/navy-defense/share.png.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{chromium,devices}=require('playwright');
 const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.NAVY_TEST_RESULTS||'test-results');fs.mkdirSync(results,{recursive:true});
@@ -8,87 +8,106 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.NA
   try{res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/arcade/navy-defense.html`;let browser;
  const prep=async ctx=>{await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());await ctx.route('**/scripts/firebase-client.js',r=>r.fulfill({contentType:'text/javascript',body:'export const app={},auth={currentUser:null},authReady=Promise.resolve();export function onAuthStateChanged(a,cb){queueMicrotask(()=>cb(null));return()=>{}}export async function signOut(){}'}));};
- // Click the centre of board cell (c,r).
- const cellPoint=async(page,c,r)=>{const b=await page.locator('#seaCanvas').boundingBox();return{x:b.x+(c+.5)*b.width/14,y:b.y+(r+.5)*b.height/16};};
- const clickCell=async(page,c,r)=>{const p=await cellPoint(page,c,r);await page.mouse.click(p.x,p.y);};
- const openCells=page=>page.evaluate(()=>{const g=navyUI.game,out=[];for(let r=9;r<16;r++)for(let c=0;c<14;c++)if(g.canPlace(c,r,1).ok)out.push([c,r]);return out;});
+ const cellPoint=async(page,x,y)=>{await page.evaluate(([x,y])=>{const r=document.getElementById('seaCanvas').getBoundingClientRect(),py=r.top+y*r.height/16;if(py<120||py>innerHeight-40)window.scrollBy(0,py-innerHeight/2);},[x,y]);const b=await page.locator('#seaCanvas').boundingBox();return{x:b.x+x*b.width/14,y:b.y+y*b.height/16};};
+ const clickCell=async(page,c,r)=>{const p=await cellPoint(page,c+.5,r+.5);await page.mouse.click(p.x,p.y);};
+ const openCells=(page,type='sahu')=>page.evaluate(t=>{const g=navyUI.game,out=[];for(let r=9;r<16;r++)for(let c=0;c<14;c++)if(g.canPlace(c,r,t).ok)out.push([c,r]);return out;},type);
  try{
   browser=await chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:undefined);
   const ctx=await browser.newContext({viewport:{width:1440,height:1000}});await prep(ctx);const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);await page.waitForFunction(()=>window.navyUI&&window.NavyCore&&window.NavyArt);
-  assert(await page.locator('#menuView').isVisible());await page.click('[data-diff="2"]');assert.match(await page.locator('#diffNote').textContent(),/섬 5칸/);await page.click('[data-diff="1"]');
+  // Menu: three 1장 stages, only 1-1 open at first.
+  assert(await page.locator('#menuView').isVisible());assert.equal(await page.locator('#stageList button').count(),3);
+  assert(await page.locator('[data-stage="1"]').isDisabled());assert(!(await page.locator('[data-stage="0"]').isDisabled()));
   await page.click('#startBtn');assert(await page.locator('#overlay').isHidden());
-  assert.equal(await page.evaluate(()=>[navyUI.game.phase,navyUI.game.wave,navyUI.game.islandCount('ally')].join()),'build,0,3');
+  assert.equal(await page.evaluate(()=>[navyUI.game.S.id,navyUI.game.phase,navyUI.game.ships.length,navyUI.game.ships[0].type].join()),'1-1,build,1,panok','starts with one 판옥선');
+  assert.equal(await page.locator('#hudPeople').textContent(),'100');assert.equal(await page.locator('#hudWave').textContent(),'0/10');
   {const col=await page.locator('.nd-col').boundingBox(),head=await page.evaluate(()=>document.querySelector('site-header').getBoundingClientRect().bottom);assert(col.y>=head-1&&col.y+col.height<=1002,`desktop column visible: ${JSON.stringify(col)}`);}
-  // Launch needs a ship. Build with the button, then a click on the sea.
-  await page.click('#waveBtn');assert.equal(await page.evaluate(()=>navyUI.game.phase),'build','no ships, no launch');
-  const cells=await openCells(page);const [c1,r1]=cells.find(([c,r])=>c>=5&&c<=8&&r>=10)||cells[0];
-  await page.click('#buildBtn');assert.equal(await page.evaluate(()=>navyUI.mode),'build');await page.waitForSelector('#buildBtn.on');
-  // clicking the enemy sea is refused
-  await clickCell(page,3,3);assert.equal(await page.evaluate(()=>navyUI.game.ships.length),0);
-  await clickCell(page,c1,r1);assert.equal(await page.evaluate(()=>navyUI.game.ships.length),1);
-  // the new ship's detail sheet opens
-  await page.waitForSelector('#shipSheet:not([hidden])');assert.match(await page.locator('#shipTitle').textContent(),/협선 · 1칸/);assert.equal(await page.locator('#partRows .part-row').count(),4);
-  // Key B + click another cell, keyboard 1..4 upgrades parts, ship grows to 2 cells.
-  await page.keyboard.press('Escape');await page.waitForSelector('#shipSheet',{state:'hidden'});
-  await page.keyboard.press('KeyB');const more=(await openCells(page)).filter(([c,r])=>Math.abs(c-c1)>=3&&r<=13);await clickCell(page,more[0][0],more[0][1]);assert.equal(await page.evaluate(()=>navyUI.game.ships.length),2);
-  await page.evaluate(()=>{navyUI.game.gold=5000;});const id=await page.evaluate(()=>navyUI.selected);
-  for(const k of ['Digit1','Digit3','Digit4'])await page.keyboard.press(k);
-  assert.equal(await page.evaluate(i=>navyUI.game.ships.find(s=>s.id===i).size,id),2,'7 part levels → 2 cells');await page.waitForFunction(()=>/중선 · 2칸/.test(document.getElementById('shipTitle').textContent));
-  await page.locator('#partRows button[data-part="cannon"]').click();assert.equal(await page.evaluate(i=>navyUI.game.ships.find(s=>s.id===i).parts.cannon,id),2);
-  // Recruit a general and put them on this ship from the sheet.
-  await page.click('#generalBtn');assert.equal(await page.evaluate(()=>navyUI.game.generals.length),2);assert.equal(await page.locator('#rosterList li').count(),2);
-  const uid=await page.evaluate(()=>navyUI.game.generals[1].uid);await page.selectOption('#genSelect',String(uid));
-  assert.equal(await page.evaluate(i=>navyUI.game.general(navyUI.game.ships.find(s=>s.id===i)).uid,id),uid);assert.match(await page.locator('#genDesc').textContent(),/공격력 \+\d+%/);
-  await page.screenshot({path:path.join(results,'navy-defense-sheet.png')});
-  // Grow two ships to the big classes for the screenshots, then launch wave 1 with Space.
-  await page.evaluate(()=>{const g=navyUI.game;for(const s of g.ships)for(let k=0;k<14;k++)g.upgrade(s.id,NavyCore.PARTS[k%4]);});
-  assert(await page.evaluate(()=>navyUI.game.ships.some(s=>s.size>=3)),'big ship');
-  await page.keyboard.press('Escape');await page.keyboard.press('Space');assert.equal(await page.evaluate(()=>navyUI.game.phase),'battle');await page.waitForSelector('#waveBtn:disabled');
-  await page.waitForSelector('#buildBtn:disabled');
-  await page.evaluate(()=>navyUI.step(60*8));await page.screenshot({path:path.join(results,'navy-defense-battle.png')});
-  // Opening a ship during battle freezes the fight until the sheet closes.
-  await page.evaluate(i=>{const s=navyUI.game.ships.find(x=>x.id===i);navyUI.tapCell(s.c,s.r);},id);await page.waitForSelector('#shipSheet:not([hidden])');
-  const t0=await page.evaluate(()=>navyUI.game.time);await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>navyUI.game.time),t0,'sheet pauses battle');await page.waitForSelector('#moveBtn:disabled');
-  await page.click('#shipClose');await page.waitForTimeout(300);assert(await page.evaluate(v=>navyUI.game.time>v,t0),'battle resumes');
-  // Speed toggle and pause.
+  // 조선소: build a 사후선 with the button and a click; it opens the sheet on the upgrade tab.
+  const cells=await openCells(page);const [c1,r1]=cells.find(([c,r])=>c<=3&&r>=9&&r<=12)||cells[0];
+  const wood0=await page.evaluate(()=>navyUI.game.res.wood);
+  await page.click('#buildBtn');await page.waitForSelector('#buildBtn.on');await clickCell(page,3,3);assert.equal(await page.evaluate(()=>navyUI.game.ships.length),1,'enemy sea refused');
+  await clickCell(page,c1,r1);assert.equal(await page.evaluate(()=>navyUI.game.ships.length),2);assert(await page.evaluate(w=>navyUI.game.res.wood<w,wood0),'costs wood');
+  await page.waitForSelector('#shipSheet:not([hidden])');assert.match(await page.locator('#shipTitle').textContent(),/사후선 · 1단계 1×1/);
+  assert.equal(await page.locator('#partRows .part-row').count(),5);assert.equal(await page.locator('#partRows .part-row.na').count(),2,'사후선 has no 포탑/충차');
+  // Keys 3 (궁수) and 5 (노) upgrade; evolve to 협선 (1x2).
+  await page.evaluate(()=>{navyUI.game.res={wood:5000,iron:5000,coin:5000};});const id=await page.evaluate(()=>navyUI.selected);
+  await page.keyboard.press('Digit3');await page.keyboard.press('Digit5');assert.equal(await page.evaluate(i=>{const s=navyUI.game.ships.find(x=>x.id===i);return s.parts.archer+','+s.parts.oar;},id),'2,2');
+  await page.locator('#evoList [data-evo="hyeop"]').click();assert.equal(await page.evaluate(i=>navyUI.game.ships.find(x=>x.id===i).type,id),'hyeop');await page.waitForFunction(()=>/협선 · 2단계 1×2/.test(document.getElementById('shipTitle').textContent));
+  assert(await page.locator('#evoList [data-evo="somaeng"]').isDisabled(),'tier 3 locked on 1-1');
+  await page.screenshot({path:path.join(results,'navy-defense-v2-pc-sheet.png')});
+  await page.click('#shipClose');
+  // Tap selects; a long press opens the menu (업그레이드 · 정보보기 · 장수변경).
+  const pan=await page.evaluate(()=>{const s=navyUI.game.ships.find(x=>x.type==='panok');return[s.id,s.c,s.r];});
+  await clickCell(page,pan[1],pan[2]);assert.equal(await page.evaluate(()=>navyUI.selected),pan[0]);assert(await page.locator('#shipSheet').isHidden(),'first tap only selects');
+  {const p=await cellPoint(page,pan[1]+1,pan[2]+1.5);await page.mouse.move(p.x,p.y);await page.mouse.down();await page.waitForTimeout(650);await page.mouse.up();}
+  await page.waitForSelector('#ctxMenu:not([hidden])');assert.equal(await page.locator('#ctxMenu button').count(),3);
+  await page.locator('#ctxMenu [data-tab="crew"]').click();await page.waitForSelector('#shipSheet:not([hidden])');assert(await page.locator('[data-pane="crew"]').isVisible());
+  // Board the starter 창병 from the crew tab.
+  await page.locator('#boardList .unit').first().click();assert.equal(await page.evaluate(i=>navyUI.game.crewOf(navyUI.game.ships.find(s=>s.id===i)).length,pan[0]),1);
+  await page.click('#shipClose');
+  // Drag the selected 협선 to another cell.
+  await page.evaluate(i=>{navyUI.selected=i;},id);const hy=await page.evaluate(i=>{const s=navyUI.game.ships.find(x=>x.id===i);return[s.c,s.r];},id);
+  const dest=await page.evaluate(i=>{const g=navyUI.game,s=g.ships.find(x=>x.id===i);for(let r=9;r<14;r++)for(let c=8;c<14;c++)if(g.canPlace(c,r,s.type,s.id).ok)return[c,r];},id);
+  {const a=await cellPoint(page,hy[0]+.5,hy[1]+1),b=await cellPoint(page,dest[0]+.5,dest[1]+1);await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(a.x+20,a.y+10,{steps:3});await page.mouse.move(b.x,b.y,{steps:6});await page.mouse.up();}
+  assert.deepEqual(await page.evaluate(i=>{const s=navyUI.game.ships.find(x=>x.id===i);return[s.c,s.r];},id),dest,'drag moves the ship');
+  // 군영: recruit, merge three, put a worker on an island.
+  await page.keyboard.press('KeyG');await page.waitForSelector('#barracks:not([hidden])');
+  await page.evaluate(()=>{const g=navyUI.game;g.res.coin=5000;for(let i=0;i<3;i++)g.addUnit('archer',0);g.island[2][2]=true;g.refreshFlow();});
+  const n0=await page.evaluate(()=>navyUI.game.units.length);await page.click('#recruitBtn');assert.equal(await page.evaluate(()=>navyUI.game.units.length),n0+1);
+  await page.waitForSelector('#combineList [data-combine="archer:0"]');await page.locator('#combineList [data-combine="archer:0"]').click();assert.equal(await page.evaluate(()=>navyUI.game.units.length),n0-1,'three became one');
+  assert.equal(await page.locator('#recipeList .recipe').count(),25);
+  await page.screenshot({path:path.join(results,'navy-defense-v2-pc-barracks.png')});
+  const wid=await page.evaluate(()=>navyUI.game.units.find(u=>!u.gen&&!u.ship&&!u.isl).uid);await page.locator(`#unitGrid [data-uid="${wid}"]`).click();await page.click('#toIslandBtn');
+  assert.equal(await page.evaluate(()=>navyUI.mode),'island');await clickCell(page,2,2);assert.deepEqual(await page.evaluate(w=>navyUI.game.units.find(u=>u.uid===w).isl,wid),[2,2]);
+  // Launch, sheet pauses battle, speed + pause, then clear the wave.
+  await page.keyboard.press('Space');assert.equal(await page.evaluate(()=>navyUI.game.phase),'battle');await page.waitForSelector('#waveBtn:disabled');
+  await page.evaluate(()=>navyUI.step(60*10));await page.screenshot({path:path.join(results,'navy-defense-v2-pc-battle.png')});
+  await page.evaluate(i=>{const s=navyUI.game.ships.find(x=>x.id===i);navyUI.selected=i;navyUI.tapCell(s.c,s.r);},pan[0]);await page.waitForSelector('#shipSheet:not([hidden])');
+  const t0=await page.evaluate(()=>navyUI.game.time);await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>navyUI.game.time),t0,'sheet pauses battle');await page.click('#shipClose');
   await page.keyboard.press('KeyF');assert.equal(await page.evaluate(()=>navyUI.speed),2);await page.keyboard.press('KeyF');
-  await page.keyboard.press('p');assert(await page.locator('#pauseView').isVisible());const t1=await page.evaluate(()=>navyUI.game.time);await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>navyUI.game.time),t1);await page.click('#resumeBtn');
-  // Finish the wave: back to build with reward, ships can move again.
+  await page.keyboard.press('p');assert(await page.locator('#pauseView').isVisible());await page.click('#resumeBtn');
   await page.evaluate(()=>{for(let i=0;i<200&&navyUI.game.phase==='battle';i++)navyUI.step(60);});assert.equal(await page.evaluate(()=>[navyUI.game.phase,navyUI.game.wave].join()),'build,1');
-  assert.match(await page.locator('#logList').textContent(),/1웨이브 격퇴/);assert.equal(await page.locator('#hudWave').textContent(),'1/20');
-  // Move a ship in the build phase.
-  await page.evaluate(i=>{const s=navyUI.game.ships.find(x=>x.id===i);navyUI.tapCell(s.c,s.r);},id);await page.click('#moveBtn');const dest=await page.evaluate(i=>{const g=navyUI.game,s=g.ships.find(x=>x.id===i);for(let r=9;r<16;r++)for(let c=0;c<14;c++)if((c!==s.c)&&g.canPlace(c,r,s.size,s.id).ok)return[c,r];},id);
-  await clickCell(page,dest[0],dest[1]);assert.deepEqual(await page.evaluate(i=>{const s=navyUI.game.ships.find(x=>x.id===i);return[s.c,s.r];},id),dest);
-  // Losing: the base falls, result screen shows, best score saved.
-  await page.keyboard.press('Escape');await page.evaluate(()=>{navyUI.game.baseHp=1;navyUI.game.startWave();for(const s of navyUI.game.ships)s.down=true;for(let i=0;i<120&&navyUI.game.phase==='battle';i++)navyUI.step(60);});
-  await page.waitForSelector('#resultView:not([hidden])');assert.match(await page.locator('#resultKicker').textContent(),/DEFEAT/);assert.equal(await page.locator('#resultStats>div').count(),6);
-  assert(Number(await page.evaluate(()=>localStorage.getItem('navyDefenseBest')))>0);await page.screenshot({path:path.join(results,'navy-defense-result.png')});
+  assert.match(await page.locator('#logList').textContent(),/1웨이브 격퇴/);
+  // Win 1-1 → 1-2 unlocks; then a defeat by 백성.
+  await page.evaluate(()=>{const g=navyUI.game;g.wave=9;g.startWave();g.queue=[];g.enemies=[];navyUI.step(5);});await page.waitForSelector('#resultView:not([hidden])');
+  assert.match(await page.locator('#resultKicker').textContent(),/VICTORY/);assert.equal(await page.evaluate(()=>localStorage.getItem('navyDefenseV2Cleared')),'1');assert(Number(await page.evaluate(()=>localStorage.getItem('navyDefenseV2Best')))>0);
+  await page.screenshot({path:path.join(results,'navy-defense-v2-pc-result.png')});
+  await page.click('#menuBtn');assert(!(await page.locator('[data-stage="1"]').isDisabled()),'1-2 unlocked');
+  await page.click('[data-stage="1"]');await page.click('#startBtn');assert.equal(await page.evaluate(()=>navyUI.game.S.id),'1-2');
+  await page.evaluate(()=>{const g=navyUI.game;g.people=1;g.startWave();g.spawn('scout');const e=g.enemies.at(-1);e.x=13.5;e.y=15.4;e.tc=13;e.tr=15;for(let i=0;i<200&&g.phase==='battle';i++)navyUI.step(60);});await page.waitForSelector('#resultView:not([hidden])');assert.match(await page.locator('#resultKicker').textContent(),/DEFEAT/);
   assert.deepEqual(errors,[]);await ctx.close();
 
-  // Phone: whole column under the header, no sideways scroll, taps build and open the sheet.
+  // Phone: column fits under the header, no sideways scroll, tap builds, long touch opens the menu.
   const phone=await browser.newContext({...devices['iPhone 13']});await prep(phone);const mp=await phone.newPage(),merr=[];mp.on('pageerror',e=>merr.push(e.message));
   await mp.goto(url);await mp.waitForFunction(()=>window.navyUI);assert(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await mp.locator('#startBtn').tap();await mp.waitForTimeout(100);
   const col=await mp.locator('.nd-col').boundingBox(),head=await mp.evaluate(()=>document.querySelector('site-header').getBoundingClientRect().bottom);
   assert(col.width<=390&&col.y>=head-1&&col.y+col.height<=mp.viewportSize().height+2,`whole column visible under the header: ${JSON.stringify(col)} head ${head}`);
-  const bb=await mp.locator('#buildBtn').boundingBox();assert(bb.height>=44,'thumb-sized buttons');
-  await mp.locator('#buildBtn').tap();const pc=(await openCells(mp)).find(([c,r])=>r>=10)||(await openCells(mp))[0];const pt=await cellPoint(mp,pc[0],pc[1]);await mp.touchscreen.tap(pt.x,pt.y);
-  assert.equal(await mp.evaluate(()=>navyUI.game.ships.length),1,'tap builds');await mp.waitForSelector('#shipSheet:not([hidden])');
+  assert((await mp.locator('#buildBtn').boundingBox()).height>=44,'thumb-sized buttons');
+  await mp.locator('#buildBtn').tap();const pc=(await openCells(mp)).find(([c,r])=>r>=9&&c<=4)||(await openCells(mp))[0];const pt=await cellPoint(mp,pc[0]+.5,pc[1]+.5);await mp.touchscreen.tap(pt.x,pt.y);
+  assert.equal(await mp.evaluate(()=>navyUI.game.ships.length),2,'tap builds');await mp.waitForSelector('#shipSheet:not([hidden])');
   const sheet=await mp.locator('#shipSheet').boundingBox(),stage=await mp.locator('#stage').boundingBox();assert(sheet.y>=stage.y-1&&sheet.y+sheet.height<=stage.y+stage.height+1,'sheet inside the board');
-  await mp.locator('#partRows button[data-part="archer"]').tap();assert.equal(await mp.evaluate(()=>navyUI.game.ships[0].parts.archer),2);
-  await mp.locator('#shipClose').tap();await mp.evaluate(()=>{const g=navyUI.game;g.gold=4000;for(const [c,r] of [[2,12],[11,12],[6,14]])g.buildShip(c,r);for(const s of g.ships)for(let k=0;k<4+s.id%9;k++)g.upgrade(s.id,NavyCore.PARTS[k%4]);});
-  await mp.locator('#waveBtn').tap();await mp.evaluate(()=>navyUI.step(60*10));await mp.screenshot({path:path.join(results,'navy-defense-phone.png')});
+  await mp.locator('#shipClose').tap();
+  const pp=await mp.evaluate(()=>{const s=navyUI.game.ships.find(x=>x.type==='panok');return[s.c+1,s.r+1.5];});const lp=await cellPoint(mp,pp[0],pp[1]);
+  const cdp=await phone.newCDPSession(mp);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:lp.x,y:lp.y}]});await mp.waitForTimeout(650);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await mp.waitForSelector('#ctxMenu:not([hidden])');
+  await mp.screenshot({path:path.join(results,'navy-defense-v2-phone-ctx.png')});
+  await mp.locator('#ctxMenu [data-tab="info"]').tap();await mp.waitForSelector('[data-pane="info"]:not([hidden])');await mp.locator('#shipClose').tap();
+  await mp.locator('#barracksBtn').tap();await mp.waitForSelector('#barracks:not([hidden])');await mp.screenshot({path:path.join(results,'navy-defense-v2-phone-barracks.png')});await mp.locator('#barrClose').tap();
+  await mp.locator('#waveBtn').tap();await mp.evaluate(()=>navyUI.step(60*10));await mp.screenshot({path:path.join(results,'navy-defense-v2-phone-battle.png')});
   assert.equal(await mp.evaluate(()=>navyUI.game.phase),'battle');assert.deepEqual(merr,[]);await phone.close();
 
   if(process.env.UPDATE_SHARE_IMAGES==='1'){
-   const sp=await browser.newPage({viewport:{width:1200,height:900}});await sp.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());await sp.goto(url);await sp.waitForFunction(()=>window.navyUI);await sp.click('#startBtn');
-   await sp.evaluate(()=>{const g=navyUI.game;g.gold=1e5;const spots=[[3,9],[6,10],[9,9],[12,11],[1,12],[7,13]];spots.forEach(([c,r],i)=>{const s=g.buildShip(c,r).ship;if(!s)return;for(let k=0;k<[16,12,9,6,3,14][i];k++)g.upgrade(s.id,NavyCore.PARTS[k%4]);});for(let i=0;i<4;i++)g.drawGeneral();g.generals.forEach((x,i)=>g.ships[i]&&g.assignGeneral(g.ships[i].id,x.uid));g.wave=4;g.startWave();navyUI.step(60*12);navyUI.paused=true;});
+   const sp=await browser.newPage({viewport:{width:1200,height:900}});await sp.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());await sp.addInitScript(()=>localStorage.setItem('navyDefenseV2Cleared','2'));await sp.goto(url);await sp.waitForFunction(()=>window.navyUI);await sp.click('[data-stage="2"]');await sp.click('#startBtn');
+   await sp.evaluate(()=>{const g=navyUI.game;g.res={wood:1e5,iron:1e5,coin:1e5};const spots=[[2,9],[5,10],[9,9],[11,11],[1,13]];const paths=[['hyeop','somaeng','daemaeng','panok'],['bangpae','chang','jungbang','gwiseon'],['hyeop','somaeng','nu','bigyeok'],['bangpae','pojak','byeong'],['hyeop','bigeodo']];
+    spots.forEach(([c,r],i)=>{const s=g.buildShip(c,r).ship;if(!s)return;for(const t of paths[i])g.evolve(s.id,t);for(let k=0;k<10;k++)g.upgrade(s.id,NavyCore.PARTS[k%5]);});g.board(g.addUnit('spear',4,'yisunsin').uid,g.ships[0].id);
+    for(let r=0;r<16;r++)for(let c=0;c<14;c++)if(g.island[r][c]&&Math.random()<.5)g.placeOnIsland(g.addUnit(['wood','miner','merchant','spear','archer'][(r+c)%5],(r*c)%3).uid,c,r);
+    g.wave=4;g.startWave();navyUI.step(60*12);navyUI.paused=true;});
    await sp.waitForTimeout(200);const shot=Buffer.from((await sp.evaluate(()=>document.getElementById('seaCanvas').toDataURL('image/png'))).split(',')[1],'base64');
    await sp.setViewportSize({width:1200,height:630});
-   await sp.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(120deg,#0b1626,#173450);display:flex;align-items:center;gap:56px;font-family:'Malgun Gothic',sans-serif;color:#fff;overflow:hidden"><img src="data:image/png;base64,${shot.toString('base64')}" style="height:630px;margin-left:110px;box-shadow:0 0 60px #0008"><div><div style="color:#ffd27a;letter-spacing:.2em;font-size:18px;font-weight:700">JOSEON NAVY DEFENSE</div><h1 style="font-size:60px;margin:16px 0;letter-spacing:-.03em">학익진 디펜스</h1><p style="font-size:28px;color:#b8c9dc;line-height:1.55;margin:0">판옥선을 키워 거북선으로<br>왜군 함대 20웨이브를 막아라</p></div></body>`);
+   await sp.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(120deg,#0b1626,#173450);display:flex;align-items:center;gap:56px;font-family:'Malgun Gothic',sans-serif;color:#fff;overflow:hidden"><img src="data:image/png;base64,${shot.toString('base64')}" style="height:630px;margin-left:110px;box-shadow:0 0 60px #0008"><div><div style="color:#ffd27a;letter-spacing:.2em;font-size:18px;font-weight:700">JOSEON NAVY DEFENSE</div><h1 style="font-size:60px;margin:16px 0;letter-spacing:-.03em">학익진 디펜스</h1><p style="font-size:28px;color:#b8c9dc;line-height:1.55;margin:0">병사를 뽑아 장수를 만들고<br>사후선을 거북선으로 진화시켜라</p></div></body>`);
    fs.mkdirSync(path.join(root,'assets/games/navy-defense'),{recursive:true});await sp.screenshot({path:path.join(root,'assets/games/navy-defense/share.png')});
   }
-  console.log('PASS: menu/difficulty, build button + sea click, enemy sea refused, ship sheet, key upgrades + growth to 2 cells, general recruit + board, launch, no build in battle, sheet pauses battle, speed, pause, wave clear, move ship, defeat/result/best, phone layout + tap build + sheet');
+  console.log('PASS: stage menu/locks, start 판옥선, 조선소 build, parts per type + keys, evolve + tier lock, tap select, long-press menu, crew boarding, drag move, barracks recruit/merge/island, launch, sheet pause, speed, pause, wave clear, win/unlock, defeat, phone layout + tap build + long touch');
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
