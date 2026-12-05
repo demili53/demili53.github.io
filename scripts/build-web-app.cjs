@@ -1,5 +1,7 @@
 // Builds the web app files: manifest.webmanifest, manifests/*.webmanifest and assets/app/*.png.
 // Run after adding or renaming a game: NODE_PATH must provide Playwright (icons are drawn in Chromium).
+//   --manifests-only  rewrite the manifests and leave icons and screenshots alone
+//   --screenshots     also take the install-dialog screenshots (assets/app/shots/*.jpg) from the live pages
 // Keep APPS in step with the `apps` table and menu icons in scripts/site-layout.js.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -21,6 +23,12 @@ const APPS = [
 
 const manifestPath = app => app.id === 'partygame' ? 'manifest.webmanifest' : `manifests/${app.id}.webmanifest`;
 const iconUrl = (app, kind) => `/assets/app/${app.id}-${kind}.png`;
+// Install-dialog screenshots: Chrome shows a larger app sheet when a manifest has them.
+const SHOTS = [
+  { kind: 'narrow', width: 390, height: 844, scale: 2 },
+  { kind: 'wide', width: 1280, height: 800, scale: 1 }
+];
+const shotUrl = (app, shot) => `/assets/app/shots/${app.id}-${shot.kind}.jpg`;
 
 function manifest(app) {
   const data = {
@@ -37,12 +45,19 @@ function manifest(app) {
     background_color: '#0c1117',
     theme_color: '#101722',
     categories: ['games', 'entertainment'],
+    launch_handler: { client_mode: ['focus-existing', 'auto'] }, // reopening the app returns to the running game instead of reloading it
+    prefer_related_applications: false,
     icons: [
       { src: iconUrl(app, '192'), sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: iconUrl(app, '512'), sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: iconUrl(app, 'maskable'), sizes: '512x512', type: 'image/png', purpose: 'maskable' }
     ]
   };
+  const shots = SHOTS.filter(shot => fs.existsSync(path.join(root, shotUrl(app, shot))));
+  if (shots.length) data.screenshots = shots.map(shot => ({
+    src: shotUrl(app, shot), sizes: `${shot.width * shot.scale}x${shot.height * shot.scale}`, type: 'image/jpeg',
+    form_factor: shot.kind, label: `${app.name} 게임 화면`
+  }));
   // Long-pressing the PartyGame icon lists the games.
   if (app.id === 'partygame') data.shortcuts = APPS.slice(1).map(game => ({
     name: game.name, short_name: game.short, description: game.description, url: game.url,
@@ -68,12 +83,48 @@ function iconHtml(app, size, kind) {
     </div></body></html>`;
 }
 
+// Opens each page from the working folder (ads and Firebase blocked) and saves a phone and a desktop screenshot.
+async function takeScreenshots(browser) {
+  const http = require('node:http');
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.mp3': 'audio/mpeg' };
+  const server = http.createServer((req, res) => {
+    let pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (pathname.endsWith('/')) pathname += 'index.html';
+    const file = path.join(root, pathname);
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end(); }
+    res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
+    res.end(fs.readFileSync(file));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  fs.mkdirSync(path.join(root, 'assets/app/shots'), { recursive: true });
+  try {
+    for (const shot of SHOTS) {
+      const context = await browser.newContext({ viewport: { width: shot.width, height: shot.height }, deviceScaleFactor: shot.scale, serviceWorkers: 'block' });
+      await context.route(/googlesyndication|googletagmanager|doubleclick|firebaseio|googleapis|gstatic\.com\/firebasejs/, route => route.abort());
+      await context.route('**/scripts/firebase-client.js', route => route.fulfill({ contentType: 'text/javascript', body: 'export const auth={currentUser:null};export const authReady=Promise.resolve();export function onAuthStateChanged(a,cb){cb(null);return()=>{}};export async function signOut(){}' }));
+      const page = await context.newPage();
+      for (const app of APPS) {
+        await page.goto(`http://127.0.0.1:${server.address().port}${app.url}`, { waitUntil: 'load' });
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: path.join(root, shotUrl(app, shot)), type: 'jpeg', quality: 72 });
+      }
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
 (async () => {
   fs.mkdirSync(path.join(root, 'manifests'), { recursive: true });
   fs.mkdirSync(path.join(root, 'assets/app'), { recursive: true });
-  for (const app of APPS) fs.writeFileSync(path.join(root, manifestPath(app)), manifest(app));
   const { chromium } = require('playwright');
-  const browser = await chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : undefined);
+  const launch = () => chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : undefined);
+  if (process.argv.includes('--screenshots')) await takeScreenshots(await launch());
+  for (const app of APPS) fs.writeFileSync(path.join(root, manifestPath(app)), manifest(app));
+  if (process.argv.includes('--manifests-only')) return console.log(`Built ${APPS.length} manifests`);
+  const browser = await launch();
   const page = await browser.newPage({ deviceScaleFactor: 1 });
   for (const app of APPS) {
     for (const [file, size, kind] of [['192', 192, 'any'], ['512', 512, 'any'], ['maskable', 512, 'full'], ['180', 180, 'full']]) {

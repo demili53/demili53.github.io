@@ -55,7 +55,14 @@
   headTag('meta', 'name', 'apple-mobile-web-app-title', { content: appName });
   headTag('meta', 'name', 'apple-mobile-web-app-status-bar-style', { content: 'black' });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
-    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}), { once: true });
+    // After registering, hand sw.js this page and the files it loaded, so a first visit is playable offline.
+    // Sent again later for images a game loads after start.
+    const saveVisit = () => navigator.serviceWorker.ready.then(registration => registration.active?.postMessage({
+      type: 'cache', urls: [location.href, ...performance.getEntriesByType('resource').map(entry => entry.name)]
+    })).catch(() => {});
+    addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').then(() => { saveVisit(); setTimeout(saveVisit, 15000); }).catch(() => {});
+    }, { once: true });
   }
   const ua = navigator.userAgent;
   const device = {
@@ -284,7 +291,9 @@
           <span class="sheet-note">카카오톡은 링크를 복사해 대화방에 붙여넣으면 게임 그림과 소개가 함께 보입니다.</span>`, shareButton);
         body.querySelector('[data-copy]').addEventListener('click', async () => {
           const copied = await copyText(url);
-          body.querySelector('.sheet-status').textContent = copied ? '링크를 복사했어요. 카카오톡이나 문자에 붙여넣으세요.' : '복사하지 못했어요. 위 주소를 길게 눌러 복사해 주세요.';
+          const status = body.querySelector('.sheet-status');
+          if (!status) return; // the sheet was closed while copying
+          status.textContent = copied ? '링크를 복사했어요. 카카오톡이나 문자에 붙여넣으세요.' : '복사하지 못했어요. 위 주소를 길게 눌러 복사해 주세요.';
           if (!copied) body.querySelector('#shareUrl').select();
         });
         body.querySelector('[data-native]')?.addEventListener('click', () => navigator.share(shareInfo()).catch(() => {}));

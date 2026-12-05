@@ -18,6 +18,13 @@
     "games",
     "entertainment"
   ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/assets/app/tarot-192.png",
@@ -36,6 +43,22 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/app/shots/tarot-narrow.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "무료 타로점 게임 화면"
+    },
+    {
+      "src": "/assets/app/shots/tarot-wide.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "무료 타로점 게임 화면"
     }
   ]
 }

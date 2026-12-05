@@ -1,7 +1,10 @@
 // PartyGame web app service worker: keeps visited pages and game files for offline play.
 // Pages, scripts and styles come from the network first so updates show at once;
 // images and sounds come from the cache first and refresh in the background.
-// Only same-origin GET requests are handled. Ads, analytics and Firebase pass straight through.
+// Same-origin GET requests are handled, plus two CDNs games need to start offline (Tailwind, Firebase SDK).
+// Ads, analytics and Firebase data calls pass straight through.
+// On the first visit the page loads before this worker runs, so the page posts its URL and loaded files
+// ({ type: 'cache', urls }) and the worker saves them: one visit is enough to play offline later.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
 const VERSION = '20261206a';
 const SHELL = `partygame-shell-${VERSION}`;
@@ -15,6 +18,8 @@ const PAGE_NAMES = {
   '/arcade/navy-defense.html': '학익진 디펜스', '/arcade/town-defense.html': '우리동네 디펜스',
   '/arcade/shadow-sniper.html': '윌리를 찾아 보자', '/fortune/tarot.html': '무료 타로점'
 };
+const CDN = [/^https:\/\/cdn\.tailwindcss\.com\//, /^https:\/\/www\.gstatic\.com\/firebasejs\//];
+const isCdn = url => CDN.some(pattern => pattern.test(url.href));
 const MEDIA = /\.(?:png|jpe?g|webp|gif|svg|ico|mp3|ogg|wav|m4a|woff2?)$/i;
 
 self.addEventListener('install', event => {
@@ -31,18 +36,50 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/__/') || url.pathname === '/sw.js') return;
+  if (isCdn(url)) return event.respondWith(cacheFirst(request, event));
+  if (!sameSite(url)) return;
   if (request.mode === 'navigate') event.respondWith(networkFirst(request, pageKey(url)));
   else if (MEDIA.test(url.pathname)) event.respondWith(cacheFirst(request, event));
   else event.respondWith(networkFirst(request, request));
 });
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'cache' && Array.isArray(event.data.urls)) event.waitUntil(saveVisit(event.data.urls).catch(() => {}));
+});
+
+function sameSite(url) {
+  return url.origin === self.location.origin && !url.pathname.startsWith('/__/') && url.pathname !== '/sw.js';
+}
+
+// Saves the page and files a visit loaded before this worker took over. Skips what is already saved.
+async function saveVisit(urls) {
+  const cache = await caches.open(RUNTIME);
+  const todo = new Map();
+  for (const [index, href] of urls.slice(0, 200).entries()) {
+    let url;
+    try { url = new URL(href, self.location.origin); } catch { continue; }
+    url.hash = '';
+    if (!(sameSite(url) || isCdn(url))) continue;
+    const key = index === 0 ? pageKey(url) : url.href; // the first URL is the page itself
+    if (!todo.has(key)) todo.set(key, url);
+  }
+  const save = async ([key, url]) => {
+    if (await cache.match(key)) return;
+    const response = await fetch(url.href, url.hostname === 'cdn.tailwindcss.com' ? { mode: 'no-cors' } : {});
+    if (cacheable(response)) await remember(key, response);
+  };
+  const entries = [...todo];
+  for (let i = 0; i < entries.length; i += 6) await Promise.allSettled(entries.slice(i, i + 6).map(save));
+}
 
 function pageKey(url) {
   return url.origin + url.pathname.replace(/index\.html$/, '');
 }
 
 function cacheable(response) {
-  return response && response.ok && response.type === 'basic' && !response.redirected;
+  if (!response) return false;
+  if (response.type === 'opaque') return true; // no-cors CDN script (Tailwind); its status cannot be read
+  return response.ok && (response.type === 'basic' || response.type === 'cors') && !response.redirected;
 }
 
 async function remember(key, response) {

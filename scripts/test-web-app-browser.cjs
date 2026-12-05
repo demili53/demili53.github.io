@@ -23,6 +23,14 @@ for (const [id, url] of Object.entries(pages)) {
   assert(manifest.icons.some(icon => icon.purpose === 'maskable'), `${file}: maskable icon`);
   for (const icon of manifest.icons) assert.equal(pngSize(path.join(root, icon.src)), icon.sizes, icon.src);
   assert.equal(pngSize(path.join(root, `assets/app/${id}-180.png`)), '180x180', `${id} apple icon`);
+  assert.deepEqual(manifest.launch_handler?.client_mode, ['focus-existing', 'auto'], `${file}: reopening keeps the running game`);
+  for (const kind of ['narrow', 'wide']) {
+    const shot = manifest.screenshots?.find(item => item.form_factor === kind);
+    assert(shot, `${file}: ${kind} screenshot`);
+    const b = fs.readFileSync(path.join(root, shot.src));
+    let i = 2; while (b[i + 1] !== 0xc0 && b[i + 1] !== 0xc2) i += 2 + b.readUInt16BE(i + 2); // JPEG SOF marker
+    assert.equal(`${b.readUInt16BE(i + 7)}x${b.readUInt16BE(i + 5)}`, shot.sizes, shot.src);
+  }
   const layout = fs.readFileSync(path.join(root, 'scripts/site-layout.js'), 'utf8');
   if (id !== 'partygame') assert(layout.includes(`'${url}': ['${id}', '${manifest.name}']`), `${id}: site-layout.js apps table matches manifest name`);
 }
@@ -46,7 +54,7 @@ for (const [id, url] of Object.entries(pages)) {
     await context.route('**/scripts/firebase-client.js', route => route.fulfill({ contentType: 'text/javascript', body: 'export const auth={currentUser:null};export const authReady=Promise.resolve();export function onAuthStateChanged(a,cb){cb(null);return()=>{}};export async function signOut(){}' }));
     const page = await context.newPage();
     page.setDefaultTimeout(6000);
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => errors.push(`${error.message} @ ${page.url()}`));
     await page.goto(origin + url);
     await page.waitForFunction(() => document.querySelector('site-header')?.shadowRoot?.querySelector('#shareButton'));
     return { context, page };
@@ -81,11 +89,11 @@ for (const [id, url] of Object.entries(pages)) {
     await page.locator('site-header #installButton').click();
     assert.equal(await page.evaluate(() => window.prompted), true);
     await page.screenshot({ path: path.join(root, 'test-results/web-app-pc.png') });
-    // Offline: the service worker serves the game page and its scripts after one visit.
-    await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.reload();
-    await page.waitForFunction(() => navigator.serviceWorker.controller);
-    await page.waitForTimeout(500);
+    // Offline: one visit is enough. The page loaded before sw.js ran, so it hands sw.js its own files to save.
+    await page.waitForFunction(async () => {
+      const cache = await caches.open('partygame-runtime');
+      return !!(await cache.match(location.href)) && !!(await cache.match(new URL('/scripts/site-layout.js', location.href).href));
+    }, null, { polling: 250 });
     await context.setOffline(true);
     await page.reload();
     await page.waitForFunction(() => document.querySelector('site-header')?.shadowRoot?.querySelector('#shareButton'));
