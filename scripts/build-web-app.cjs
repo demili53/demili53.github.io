@@ -8,10 +8,10 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 const APPS = [
-  { id: 'partygame', url: '/', name: 'PartyGame 무료 게임', short: 'PartyGame', description: '학익진 디펜스와 무료 브라우저 게임 모음', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'star' },
+  { id: 'partygame', url: '/', name: 'PartyGame 무료 게임', short: 'PartyGame', description: '1945EX와 무료 브라우저 게임 모음', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'star' },
+  { id: 'space-shooter', url: '/arcade/space-shooter.html', name: '1945EX', short: '1945EX', description: '세로 스크롤 비행기 슈팅', bg: ['#2c66b0', '#0e2244'], fg: '#d6ecff', paths: '<path d="m12 3 8 17-8-4-8 4 8-17Zm0 0v13"/>' },
   { id: 'navy-defense', url: '/arcade/navy-defense.html', name: '학익진 디펜스', short: '학익진 디펜스', description: '조선 수군 함대 디펜스', bg: ['#2f6f9a', '#0f2238'], fg: '#ffe2a8', paths: '<path d="M4 15h16l-2.5 4.5h-11L4 15Z"/><path d="M12 3v12M12 4l6 7h-6M12 6 7 11h5"/>' },
   { id: 'rift-blade', url: '/arcade/rift-blade.html', name: '던전엔드레곤', short: '던전엔드레곤', description: '횡스크롤 액션 로그라이트', bg: ['#7b2f45', '#2a1220'], fg: '#ffd1a9', paths: '<path d="m4 3 7 7m2 3 7 7M3 3l1 5 12 12 4-4L8 4 3 3Zm0 18 5-5m8-8 5-5m-5 0h5v5M3 16l5 5"/>' },
-  { id: 'space-shooter', url: '/arcade/space-shooter.html', name: '1945EX', short: '1945EX', description: '세로 스크롤 비행기 슈팅', bg: ['#2c66b0', '#0e2244'], fg: '#d6ecff', paths: '<path d="m12 3 8 17-8-4-8 4 8-17Zm0 0v13"/>' },
   { id: 'missile-rush', url: '/arcade/missile-rush.html', name: '구글광고에나오는게임', short: '구글광고에나오는게임', description: '연산 관문 함대 증식 슈팅', bg: ['#d0532f', '#5e1a10'], fg: '#ffe7bf', paths: '<path d="M12 2c2 2 3 5 3 9v6H9v-6c0-4 1-7 3-9Zm-3 11-3 3v4l3-2m6-5 3 3v4l-3-2m-5 2v4m4-4v4"/>' },
   { id: 'fog-front', url: '/arcade/fog-front.html', name: '운빨좆망겜', short: '운빨좆망겜', description: '안개 정찰 타워 디펜스', bg: ['#337383', '#0f262d'], fg: '#c4fff0', paths: '<path d="M3 10h18M3 15h18M7 5v14M17 5v14"/><path d="M4 7c2-2 4 0 6-1s3-2 5-1 3 1 5 0"/>' },
   { id: 'lantern-keeper', url: '/arcade/lantern-keeper.html', name: '뱀파이어 온라인', short: '뱀파이어 온라인', description: '10분 생존 로그라이트', bg: ['#5d3487', '#1c0f2e'], fg: '#ffd88a', paths: '<path d="M9 3h6M12 3v2M7 9a5 5 0 0 1 10 0v7a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V9Zm0 0h10M12 12c1.4 1.3 1.4 3 0 4-1.4-1-1.4-2.7 0-4ZM9 21h6"/>' },

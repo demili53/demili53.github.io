@@ -8,9 +8,9 @@ const root = path.join(__dirname, '..');
 const origin = 'https://partygame.pe.kr';
 
 const PAGES = [
-  { file: 'arcade/navy-defense.html', url: '/arcade/navy-defense.html', changefreq: 'weekly', priority: '1.0' }, // first game: / opens it
+  { file: 'arcade/space-shooter.html', url: '/arcade/space-shooter.html', changefreq: 'weekly', priority: '1.0' }, // first game: / opens it
   { file: 'exaone/index.html', url: '/exaone/', changefreq: 'weekly', priority: '0.9', image: false },
-  ...['random-defense', 'town-defense', 'exam-sneak', 'fog-front', 'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper', 'space-shooter']
+  ...['navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front', 'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper']
     .map(id => ({ file: `arcade/${id}.html`, url: `/arcade/${id}.html`, changefreq: 'monthly', priority: '0.8' })),
   { file: 'fortune/tarot.html', url: '/fortune/tarot.html', changefreq: 'monthly', priority: '0.8' },
   // 배틀쉽 온라인 lives on its own subdomain (another repository). Search engines may skip a URL on another host

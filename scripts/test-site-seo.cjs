@@ -20,9 +20,9 @@ for (const [file, url] of games) {
 assert.match(read('arcade/random-defense.html'), /<script id="gameLogic">/);
 assert.match(read('arcade/random-defense.html'), /id="gameGuide"/);
 assert.match(read('arcade/random-defense.html'), /<details>/);
-// The home page opens 학익진 디펜스, the first game.
-assert.match(read('index.html'), /http-equiv="refresh" content="0;url=\/arcade\/navy-defense.html"/);
-assert(read('index.html').includes(`rel="canonical" href="${origin}/arcade/navy-defense.html"`));
+// The home page opens 1945EX, the first game.
+assert.match(read('index.html'), /http-equiv="refresh" content="0;url=\/arcade\/space-shooter.html"/);
+assert(read('index.html').includes(`rel="canonical" href="${origin}/arcade/space-shooter.html"`));
 for (const file of ['arcade/index.html', 'arcade/dawn-bastion.html']) {
   assert.match(read(file), /http-equiv="refresh" content="0;url=\/arcade\/random-defense.html"/);
   assert(read(file).includes(`rel="canonical" href="${origin}/arcade/random-defense.html"`));

@@ -98,7 +98,7 @@ for (const [id, url] of Object.entries(pages)) {
     await page.reload();
     await page.waitForFunction(() => document.querySelector('site-header')?.shadowRoot?.querySelector('#shareButton'));
     assert.equal(await page.locator('main#mainContent').count(), 1, 'game page loads offline');
-    await page.goto(origin + '/arcade/space-shooter.html');
+    await page.goto(origin + '/arcade/shadow-sniper.html'); // not visited and not precached (1945EX, the first game, is)
     await page.getByText('인터넷에 연결되어 있지 않아요').waitFor();
     assert(await page.getByRole('link', { name: '운빨좆망겜' }).count(), 'offline page lists saved games');
     await context.close();

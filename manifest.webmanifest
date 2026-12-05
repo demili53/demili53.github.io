@@ -2,7 +2,7 @@
   "id": "/",
   "name": "PartyGame 무료 게임",
   "short_name": "PartyGame",
-  "description": "학익진 디펜스와 무료 브라우저 게임 모음",
+  "description": "1945EX와 무료 브라우저 게임 모음",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/",
@@ -63,6 +63,19 @@
   ],
   "shortcuts": [
     {
+      "name": "1945EX",
+      "short_name": "1945EX",
+      "description": "세로 스크롤 비행기 슈팅",
+      "url": "/arcade/space-shooter.html",
+      "icons": [
+        {
+          "src": "/assets/app/space-shooter-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "학익진 디펜스",
       "short_name": "학익진 디펜스",
       "description": "조선 수군 함대 디펜스",
@@ -83,19 +96,6 @@
       "icons": [
         {
           "src": "/assets/app/rift-blade-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "1945EX",
-      "short_name": "1945EX",
-      "description": "세로 스크롤 비행기 슈팅",
-      "url": "/arcade/space-shooter.html",
-      "icons": [
-        {
-          "src": "/assets/app/space-shooter-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
