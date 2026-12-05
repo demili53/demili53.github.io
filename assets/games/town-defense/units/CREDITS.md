@@ -1,37 +1,17 @@
-# 우리동네 디펜스 유닛 그림 출처
+# 우리동네 디펜스 유닛·이펙트 그림 출처
 
-이 폴더의 PNG는 모두 Microsoft **Fluent Emoji** 3D 그림에서 가져와 크기를 줄이거나 합성한 것입니다.
+2026-12-05 태민 요청으로 이 폴더의 그림 28장을 모두 FLUX.2 [dev]로 새로 만들었다(이전에는 Microsoft Fluent Emoji 3D를 썼다).
 
-- 출처: https://github.com/microsoft/fluentui-emoji (assets/*/3D, 사람은 assets/*/Default/3D)
-- 라이선스: MIT License, Copyright (c) Microsoft Corporation. (2026-12-05 저장소 LICENSE 확인)
-- 받은 날: 2026-12-05
+- 모델: FLUX.2 [dev] (`flux2_dev_fp8mixed.safetensors`) + Flux.2 Turbo LoRA, 8스텝, euler, guidance 4.0, 시드 7101. PC5080의 ComfyUI에서 생성.
+- 워크플로: `D:\compy\ComfyUI (1)\ComfyUI\user\default\workflows\town-characters.json`, `town-effects.json`. 같은 폴더의 `town-flux-gen.py`(프롬프트 전체와 일괄 생성), `town-flux-proc.py`(배경 지우기·크기 맞춤).
+- 라이선스: FLUX.2 [dev] Non-Commercial License는 모델 자체의 상업적 사용을 제한하지만 생성 결과물(Outputs)은 상업적으로 쓸 수 있다고 정한다. 모델 파일은 저장소에 넣지 않는다.
 
-| 파일 | 원본 | 바꾼 점 |
-|---|---|---|
-| bunsik.png | Woman cook | 크기만 줄임 |
-| hardware.png | Man mechanic | 크기만 줄임 |
-| conv.png | Man tipping hand | 크기만 줄임 |
-| taekwon.png | Martial arts uniform + Man beard | 도복 위에 얼굴을 합성 |
-| laundry.png | Lab coat + Old man | 가운 위에 얼굴을 합성 |
-| chicken.png | Man cook + Poultry leg | 닭다리를 합성 |
-| bag.png | Ghost | 크기만 줄임 |
-| flyer.png | Newspaper | 크기만 줄임 |
-| scrap.png | Page facing up | 크기만 줄임 |
-| bin.png | Wastebasket | 크기만 줄임 |
-| umbrella.png | Umbrella | 크기만 줄임 |
-| tire.png | Wheel | 어두운 회색으로 다시 칠함 |
-| wardrobe.png | Door | 크기만 줄임 |
-| fridge.png | File cabinet + Crown | 흰 하늘색으로 다시 칠하고 왕관을 합성 |
-| megaphone.png | Loudspeaker | 크기만 줄임 |
-| hydrant.png | Fire extinguisher | 크기만 줄임 |
-| delivery.png | Motor scooter | 크기만 줄임 |
+| 파일 | 내용 | 후처리 |
+| --- | --- | --- |
+| bunsik, hardware, conv, taekwon, laundry, chicken | 사장님 6명 | 단색 배경 제거, 192px |
+| bag, flyer, scrap, bin, umbrella, tire, wardrobe | 괴물 7종 | 단색 배경 제거, 192px |
+| fridge | 보스 폐냉장고 대왕 | 단색 배경 제거, 256px |
+| megaphone, hydrant, delivery | 동네 스킬 아이콘 | 단색 배경 제거, 192px |
+| fx_fire, fx_spike, fx_ice, fx_whirl, fx_steam, fx_hit, fx_wave, fx_water, fx_poof, fx_party, fx_boost | 공격·필살기·스킬·퇴치 이펙트 | 검은 배경을 밝기로 투명 처리, 256px(fx_spike는 가로 384px) |
 
-## MIT License
-
-Copyright (c) Microsoft Corporation.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+모든 파일은 용량을 줄이려고 256색으로 줄였다.

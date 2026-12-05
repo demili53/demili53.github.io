@@ -55,11 +55,11 @@
 - 5회 UI: HUD 알약 칩과 20칸 웨이브 눈금(반상회 파랑·보스 빨강), 인심 5 이하 경고, 가게 카드 업종 색, 능력치 타일, 필살기 상자, 처음 화면 로고·특징 칩, 옆 칸 ‘동네 스킬 · 필살기’ 안내.
 - 테스트 환경: Codex 런타임의 node·Playwright가 없어져서 시스템 node와 파이썬 playwright 패키지 안의 드라이버(`site-packages/playwright/driver/package`)를 `require('playwright')`로 이어 썼다.
 
-## 유닛 그림 (2026-12-05 태민 요청: 인터넷에서 찾아 교체)
-- `assets/games/town-defense/units/*.png` 17장. Microsoft Fluent Emoji 3D(https://github.com/microsoft/fluentui-emoji, MIT License)를 줄이거나 합성했다. 파일별 원본과 바꾼 점, 라이선스 전문은 같은 폴더 `CREDITS.md`. 그림을 바꾸거나 더하면 이 파일도 고친다.
-- 태권도 관장은 도복+얼굴, 세탁소 아저씨는 가운+얼굴, 치킨집 사장은 요리사+닭다리 합성. 폐타이어는 바퀴를 어둡게, 폐냉장고 대왕은 서류함을 흰 하늘색으로 칠하고 왕관을 얹었다(냉장고 그림이 없어서).
-- `town-art.js`의 `IMG`가 그림을 불러오고 `A.ready`가 끝을 알린다. 그림이 없거나 아직 안 왔으면 예전 코드 그림으로 그린다(`person`, 괴물 분기). 괴물 눈·입·발, 가게 건물, 단계 표시는 계속 코드로 얹는다.
-- 다시 만들 때 쓴 스크립트는 저장소에 없다(원본 256px PNG를 PIL로 줄이고 합성). 필요하면 CREDITS.md 표대로 다시 만든다.
+## 유닛·이펙트 그림 (2026-12-05 태민 요청: FLUX.2 dev로 고도화)
+- `assets/games/town-defense/units/*.png` 28장(사장님 6, 괴물 8, 스킬 아이콘 3, 이펙트 11). PC5080 ComfyUI의 FLUX.2 [dev] + Turbo LoRA로 만들었다. 같은 날 먼저 넣었던 Fluent Emoji 그림은 모두 교체했다. 출처·설정은 같은 폴더 `CREDITS.md`.
+- 워크플로와 스크립트: `D:\compy\ComfyUI (1)\ComfyUI\user\default\workflows\`의 `town-characters.json`, `town-effects.json`, `town-flux-gen.py`(프롬프트 전체, `python town-flux-gen.py <출력폴더> <시드> [이름…]`), `town-flux-proc.py`(`<원본폴더> <결과폴더>`, 캐릭터는 단색 배경 제거, 이펙트는 검은 배경을 투명으로). 학익진 스레드와 ComfyUI 대기열을 같이 쓴다.
+- `town-art.js`의 `IMG`가 그림을 불러오고 `A.ready`가 끝을 알린다. 그림이 없으면 예전 코드 그림으로 그린다. 괴물 그림에는 얼굴이 들어 있어 코드로 눈·입을 얹지 않는다.
+- 이펙트 그림은 `fxSprite`가 코드 이펙트 위에 겹쳐 그린다(분식 fx_fire, 철물 fx_hit/필살 fx_spike, 편의점 fx_ice, 태권도 fx_hit/필살 fx_whirl, 세탁 fx_steam, 퇴치 fx_poof, 치킨 파티 fx_party, 동네 방송 fx_wave, 소화전 fx_water, 야식 배달 fx_boost).
 
 ## 테스트
 - `node scripts/test-town-defense.cjs` — 수치를 바꾸면 봇 균형(단순 봇이 쉬움 6판 중 4판 이상 승리, 보통 평균 13웨이브 이상, 어려움 6판 중 승리 3판 이하, 아무것도 안 하면 3웨이브 안에 인심 절반 이하)이 유지되는지 확인한다.
