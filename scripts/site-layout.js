@@ -50,6 +50,8 @@
     document.head.append(element);
   };
   headTag('link', 'rel', 'manifest', { href: appId === 'partygame' ? '/manifest.webmanifest' : `/manifests/${appId}.webmanifest` });
+  // Tab icon: the gamepad (favicon.ico) for the site, each game's own icon on its page.
+  if (appId !== 'partygame') document.head.querySelectorAll('link[rel="icon"]').forEach(link => { link.type = 'image/png'; link.href = `/assets/app/${appId}-192.png`; });
   headTag('link', 'rel', 'apple-touch-icon', { href: `/assets/app/${appId}-180.png` });
   headTag('meta', 'name', 'apple-mobile-web-app-capable', { content: 'yes' });
   headTag('meta', 'name', 'mobile-web-app-capable', { content: 'yes' });
@@ -114,7 +116,7 @@
         .wrap{max-width:1280px;padding-left:28px;padding-right:28px}
         .top{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:64px;padding-top:10px;padding-bottom:10px}
         .brand{display:flex;align-items:center;flex-shrink:0;font-size:18px;font-weight:850;letter-spacing:.035em;white-space:nowrap}.brand>span:not(.brand-icon){color:#ffad66}
-        .brand-icon{display:grid;place-items:center;margin-right:11px;background:#ffad66;color:#231a14;width:32px;height:34px;border-radius:10px;font-size:23px}
+        .brand-icon{display:grid;place-items:center;margin-right:11px;background:#ffad66;color:#231a14;width:32px;height:34px;border-radius:10px;font-size:23px}.brand-icon svg{width:76%;height:76%}
         .brand small{font-size:9px;letter-spacing:.12em;font-weight:500;color:#9bacc5;max-width:100px;line-height:1.6;margin-left:18px;padding-left:18px;border-left:1px solid #354257;white-space:normal}
         .account{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}.identity{min-width:0;text-align:right}
         #name,#detail{display:block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#name{color:#d2dcee;font-size:12px;font-weight:600}#detail{color:#9bacc5;font-size:11px;margin-top:4px}
@@ -163,7 +165,7 @@
         @media(prefers-reduced-motion:reduce){nav a,.chevron{transition:none}.menu-panel.is-open{animation:none}}
       </style><header>
         <a class="skip" href="#mainContent">본문 바로가기</a>
-        <div class="wrap top"><a class="brand" href="/" aria-label="PartyGame 홈"><span class="brand-icon" aria-hidden="true">✦</span>PARTY<span>GAME</span><small>PLAY IN YOUR BROWSER</small></a>
+        <div class="wrap top"><a class="brand" href="/" aria-label="PartyGame 홈"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z"/><path fill="#ffad66" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/><circle cx="16.1" cy="13.1" r="1.15" fill="#ffad66"/><circle cx="18.4" cy="10.8" r="1.15" fill="#ffad66"/></svg></span>PARTY<span>GAME</span><small>PLAY IN YOUR BROWSER</small></a>
           <div class="account" aria-label="로그인 정보"><div class="identity" role="status" aria-live="polite"><span id="name">로그인 확인 중…</span><span id="detail">계정 상태를 확인하고 있습니다.</span></div>
             <button id="shareButton" class="app-action" type="button" aria-label="이 페이지 공유하기" title="공유하기">${icon(shareIcon)}<span>공유</span></button><button id="installButton" class="app-action" type="button" aria-label="휴대폰 홈 화면에 추가" title="홈 화면에 추가" hidden>${icon(homeIcon)}<span>홈 화면 추가</span></button>
             <a id="accountLink" href="/account.html">${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>')}<span id="accountLabel">회원 계정</span></a><button id="logout" type="button" hidden>로그아웃</button>

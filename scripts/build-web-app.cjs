@@ -1,6 +1,7 @@
 // Builds the web app files: manifest.webmanifest, manifests/*.webmanifest and assets/app/*.png.
 // Run after adding or renaming a game: NODE_PATH must provide Playwright (icons are drawn in Chromium).
 //   --manifests-only  rewrite the manifests and leave icons and screenshots alone
+//   --only=<id>       redraw only that app's icons (partygame also rewrites favicon.ico)
 //   --screenshots     also take the install-dialog screenshots (assets/app/shots/*.jpg) from the live pages
 // Keep APPS in step with the `apps` table and menu icons in scripts/site-layout.js.
 const fs = require('node:fs');
@@ -8,7 +9,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 const APPS = [
-  { id: 'partygame', url: '/', name: 'PartyGame 무료 게임', short: 'PartyGame', description: '1945EX와 무료 브라우저 게임 모음', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'star' },
+  { id: 'partygame', url: '/', name: 'PartyGame 무료 게임', short: 'PartyGame', description: '1945EX와 무료 브라우저 게임 모음', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'gamepad' },
   { id: 'space-shooter', url: '/arcade/space-shooter.html', name: '1945EX', short: '1945EX', description: '세로 스크롤 비행기 슈팅', bg: ['#2c66b0', '#0e2244'], fg: '#d6ecff', paths: '<path d="m12 3 8 17-8-4-8 4 8-17Zm0 0v13"/>' },
   { id: 'navy-defense', url: '/arcade/navy-defense.html', name: '학익진 디펜스', short: '학익진 디펜스', description: '조선 수군 함대 디펜스', bg: ['#2f6f9a', '#0f2238'], fg: '#ffe2a8', paths: '<path d="M4 15h16l-2.5 4.5h-11L4 15Z"/><path d="M12 3v12M12 4l6 7h-6M12 6 7 11h5"/>' },
   { id: 'rift-blade', url: '/arcade/rift-blade.html', name: '던전엔드레곤', short: '던전엔드레곤', description: '횡스크롤 액션 로그라이트', bg: ['#7b2f45', '#2a1220'], fg: '#ffd1a9', paths: '<path d="m4 3 7 7m2 3 7 7M3 3l1 5 12 12 4-4L8 4 3 3Zm0 18 5-5m8-8 5-5m-5 0h5v5M3 16l5 5"/>' },
@@ -67,14 +68,20 @@ function manifest(app) {
   return JSON.stringify(data, null, 2).replace(/\n/g, '\r\n') + '\r\n';
 }
 
-// kind: any = rounded tile with transparent corners, full = square tile (maskable, Apple).
+const GAMEPAD = 'M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z';
+
+// kind: any = rounded tile with transparent corners, favicon = the same with a bigger glyph, full = square tile (maskable, Apple).
 function iconHtml(app, size, kind) {
-  const glyphScale = kind === 'any' ? 0.56 : 0.48; // maskable keeps the glyph inside the 80% safe zone
-  const radius = kind === 'any' ? size * 0.22 : 0;
+  const tile = kind !== 'full';
+  const glyphScale = kind === 'favicon' ? 0.76 : kind === 'any' ? 0.56 : 0.48; // favicon reads at 16 px; maskable stays in the 80% safe zone
+  const radius = tile ? size * 0.22 : 0;
   const inset = kind === 'any' ? size * 0.04 : 0;
   const g = size * glyphScale;
-  const glyph = app.glyph === 'star'
-    ? `<svg viewBox="0 0 24 24" width="${g}" height="${g}"><path fill="${app.fg}" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>`
+  // PartyGame itself: a gamepad, the sign for "games". The D-pad and buttons are cut in the tile's dark colour.
+  const glyph = app.glyph === 'gamepad'
+    ? `<svg viewBox="0 0 24 24" width="${g}" height="${g}"><path fill="${app.fg}" d="${GAMEPAD}"/>
+        <path fill="${app.bg[1]}" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/>
+        <circle cx="16.1" cy="13.1" r="1.15" fill="${app.bg[1]}"/><circle cx="18.4" cy="10.8" r="1.15" fill="${app.bg[1]}"/></svg>`
     : `<svg viewBox="0 0 24 24" width="${g}" height="${g}" fill="none" stroke="${app.fg}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${app.paths}</svg>`;
   return `<!doctype html><html><body style="margin:0;width:${size}px;height:${size}px;background:transparent">
     <div style="position:absolute;inset:${inset}px;border-radius:${radius}px;overflow:hidden;display:grid;place-items:center;
@@ -127,14 +134,37 @@ async function takeScreenshots(browser) {
   if (process.argv.includes('--manifests-only')) return console.log(`Built ${APPS.length} manifests`);
   const browser = await launch();
   const page = await browser.newPage({ deviceScaleFactor: 1 });
-  for (const app of APPS) {
+  const only = (process.argv.find(arg => arg.startsWith('--only=')) || '').slice(7);
+  const drawn = only ? APPS.filter(app => app.id === only) : APPS;
+  if (!drawn.length) throw new Error(`--only: no app ${only}`);
+  for (const app of drawn) {
     for (const [file, size, kind] of [['192', 192, 'any'], ['512', 512, 'any'], ['maskable', 512, 'full'], ['180', 180, 'full']]) {
       await page.setViewportSize({ width: size, height: size });
       await page.setContent(iconHtml(app, size, kind));
       await page.screenshot({ path: path.join(root, `assets/app/${app.id}-${file}.png`), omitBackground: kind === 'any' });
     }
   }
+  // favicon.ico: PNG images in an ICO wrapper (16, 32, 48 and 256 px), drawn like the 192 px icon.
+  if (drawn.some(app => app.id === 'partygame')) {
+    const images = [];
+    for (const size of [16, 32, 48, 256]) {
+      await page.setViewportSize({ width: size, height: size });
+      await page.setContent(iconHtml(APPS[0], size, size > 48 ? 'any' : 'favicon'));
+      images.push({ size, png: await page.screenshot({ omitBackground: true }) });
+    }
+    const header = Buffer.alloc(6 + 16 * images.length);
+    header.writeUInt16LE(1, 2); header.writeUInt16LE(images.length, 4);
+    let offset = header.length;
+    images.forEach(({ size, png }, i) => {
+      const at = 6 + 16 * i;
+      header[at] = size % 256; header[at + 1] = size % 256;
+      header.writeUInt16LE(1, at + 4); header.writeUInt16LE(32, at + 6);
+      header.writeUInt32LE(png.length, at + 8); header.writeUInt32LE(offset, at + 12);
+      offset += png.length;
+    });
+    fs.writeFileSync(path.join(root, 'favicon.ico'), Buffer.concat([header, ...images.map(image => image.png)]));
+  }
   await browser.close();
-  console.log(`Built ${APPS.length} manifests and ${APPS.length * 4} icons`);
+  console.log(`Built ${APPS.length} manifests and ${drawn.length * 4} icons`);
 })().catch(error => { console.error(error); process.exit(1); });
 
