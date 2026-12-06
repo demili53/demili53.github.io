@@ -34,6 +34,7 @@
   }
   const SOUNDS = { shot: [700, .04, .012, 'square'], gem: [1250, .05, .03, 'sine'], hit: [95, .3, .1, 'sawtooth'], kill: [210, .1, .05, 'triangle'], power: [660, .2, .06, 'sine'], bomb: [70, .6, .12, 'sawtooth'], boss: [55, .9, .12, 'sawtooth'], pick: [520, .08, .04, 'sine'] };
   function sfx(kind) {
+    if (kind !== 'shot' && kind !== 'gem') rec('sfx', arguments);
     if (muted || !audio || audio.state !== 'running' || voices >= 8) return;
     const t = audio.currentTime;
     if (kind === 'shot') { if (t - lastShot < .09) return; lastShot = t; }
@@ -47,6 +48,18 @@
     osc.start(t); osc.stop(t + duration + .02);
   }
 
+  // ---------- 함께 하기(2인 협동): 기체마다 자기 몫(위치·무기·단계·봄)을 갖고, 규칙은 G.player 등을 바꿔 끼워 그대로 돌린다 ----------
+  let net = null;   // { conn, host, me, ev[], last, posT }
+  const PER = ['player', 'ship', 'weapon', 'level', 'sub', 'subT', 'optionT', 'muzzle', 'ghostT', 'beam', 'storm', 'bombs', 'shield'];
+  function swapTo(c) { const o = G.curPilot; if (o) for (const k of PER) o[k] = G[k]; G.curPilot = c; for (const k of PER) G[k] = c[k]; }
+  function asPilot(c, fn) { if (!G.pilots || !c || c === G.curPilot) return fn(); const prev = G.curPilot; swapTo(c); try { return fn(); } finally { swapTo(prev); } }
+  function eachPilot(fn) { if (!G.pilots) return fn(); for (const c of G.pilots) if (!c.gone) asPilot(c, fn); }
+  const myPid = () => net && !net.host ? net.me : 0;
+  const isLocal = () => !G.pilots || G.curPilot.pid === myPid();
+  function nearestShip(x, y) { if (!G.pilots) return G.player; let best = G.player, bd = Infinity; eachPilot(() => { const q = G.player; if (q.dead > 0) return; const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < bd) { bd = d; best = q; } }); return best; }
+  /** 손님 화면에서도 같은 효과가 나도록 방장 쪽 효과 호출을 적어 둔다. */
+  function rec(name, args) { if (net && net.host && net.ev.length < 260) net.ev.push([name, ...args]); }
+
   // ---------- 진행 ----------
   function newRun(ship) {
     return {
@@ -57,7 +70,7 @@
       boss: null, bossDeath: 0, plan: null, planT: 0, planI: 0, pause: 0, banner: '', bannerT: 0, shake: 0, flash: 0, hurt: 0, ended: false
     };
   }
-  function announce(text) { G.banner = text; G.bannerT = 2.2; }
+  function announce(text) { rec('announce', arguments); G.banner = text; G.bannerT = 2.2; }
   function startWave(number) {
     G.wave = number; G.plan = C.wavePlan(number); G.planT = 0; G.planI = 0; G.waveHits = 0;
     announce(G.plan.boss ? `WARNING · ${C.bossKindFor(number).name}` : `WAVE ${number}`);
@@ -72,11 +85,12 @@
     canvas.focus({ preventScroll: true });
   }
   function togglePause() {
+    if (net) return;
     if (state === 'playing') { state = 'paused'; showOverlay('pause'); }
     else if (state === 'paused') { state = 'playing'; showOverlay(null); canvas.focus({ preventScroll: true }); }
     syncControls();
   }
-  function toTitle() { state = 'title'; G = null; showOverlay('title'); syncControls(); }
+  function toTitle() { if (net) leaveNet(); state = 'title'; G = null; showOverlay('title'); syncControls(); }
   function endRun() {
     if (!G || G.ended) return;
     G.ended = true; state = 'over';
@@ -91,18 +105,20 @@
     if (x !== undefined) floatText(`+${earned.toLocaleString('en-US')}`, x, y, color || '#fde68a');
     return earned;
   }
-  function floatText(text, x, y, color) { if (G.texts.length >= 24) G.texts.shift(); G.texts.push({ text, x: clamp(x, 50, W - 50), y, color, life: .9 }); }
+  function floatText(text, x, y, color) { rec('floatText', arguments); if (G.texts.length >= 24) G.texts.shift(); G.texts.push({ text, x: clamp(x, 50, W - 50), y, color, life: .9 }); }
   function burst(x, y, color, count, speed = 200) {
+    rec('burst', arguments);
     const n = Math.min(reduced ? Math.min(count, 4) : count, 280 - G.particles.length);
     for (let i = 0; i < n; i += 1) { const a = rand(0, Math.PI * 2), s = rand(40, speed); G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(.3, .7), color, size: rand(2, 4) }); }
     if (count >= 10 && !reduced) { if (G.blasts.length >= 30) G.blasts.shift(); G.blasts.push({ x, y, color, r: Math.min(110, 16 + count * 1.3), life: .28 }); }
   }
   function debris(x, y, count) {
+    rec('debris', arguments);
     if (reduced) return;
     for (let i = 0; i < count && G.particles.length < 280; i += 1) { const a = rand(0, Math.PI * 2), s = rand(50, 170); G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(.5, .95), color: i % 2 ? '#94a3b8' : '#475569', size: rand(3, 6), shard: true, spin: rand(-9, 9) }); }
   }
-  function ring(x, y, max, color) { if (reduced) return; if (G.rings.length >= 24) G.rings.shift(); G.rings.push({ x, y, max, color, life: .35 }); }
-  function shake(amount) { if (!reduced) G.shake = Math.max(G.shake, amount); }
+  function ring(x, y, max, color) { rec('ring', arguments); if (reduced) return; if (G.rings.length >= 24) G.rings.shift(); G.rings.push({ x, y, max, color, life: .35 }); }
+  function shake(amount) { rec('shake', arguments); if (!reduced) G.shake = Math.max(G.shake, amount); }
   function dropItem(x, y, kind) {
     // 무기 상자는 지금 무기를 뺀 것 가운데 세 가지를 돌아가며 보여 준다.
     const pool = C.WEAPON_KEYS.filter(key => key !== G.weapon), cycle = [];
@@ -114,6 +130,7 @@
     for (let i = 0; i < count && G.particles.length < 280; i += 1) { const a = angle + rand(-spread, spread), v = rand(speed * .4, speed); G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(.12, .3), color, size: rand(1.5, 3) }); }
   }
   function arc(x1, y1, x2, y2, color) {
+    rec('arc', arguments);
     if (G.arcs.length >= 24) G.arcs.shift();
     const points = [[x1, y1]], d = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.round(d / 22));
     for (let i = 1; i < n; i += 1) { const t = i / n; points.push([x1 + (x2 - x1) * t + rand(-9, 9), y1 + (y2 - y1) * t + rand(-9, 9)]); }
@@ -161,10 +178,11 @@
     if (G.shield) { G.shield = false; p.invuln = 1.4; burst(p.x, p.y, '#67e8f9', 26); floatText('방어막 소멸', p.x, p.y - 40, '#a5f3fc'); return; }
     G.hits += 1; G.lives -= 1; G.chain = 0; if (!G.owned.keep) G.level = Math.max(1, G.level - 1); G.hurt = .45;
     burst(p.x, p.y, '#fca5a5', 34, 260); debris(p.x, p.y, 8); ring(p.x, p.y, 90, '#fecaca');
-    if (G.lives <= 0) { p.dead = 1.1; say('격추되었습니다'); } else { p.invuln = 2.2; say(`피격. 남은 라이프 ${G.lives}`); }
+    if (G.lives <= 0) { p.dead = 1.1; say(G.pilots ? '함께 쓰던 라이프가 모두 떨어졌습니다' : '격추되었습니다'); } else { p.invuln = 2.2; say(`피격. 남은 라이프 ${G.lives}`); }
     if (G.boss) G.boss.beam = null;
   }
   function useBomb() {
+    if (net && !net.host) { if (state === 'playing' && G && G.bombs > 0 && G.player.dead <= 0) net.conn.send({ t: 'bomb' }); return; }
     if (state !== 'playing' || !G || G.bombs <= 0 || G.player.dead > 0 || G.bossDeath > 0) return;
     const p = G.player, weapon = C.WEAPONS[G.weapon], color = weapon.color;
     G.bombs -= 1; p.invuln = Math.max(p.invuln, 1.8); G.flash = .35; shake(10); sfx('bomb');
@@ -234,13 +252,17 @@
   function openUpgrade() {
     state = 'upgrade';
     const choices = C.upgradeChoices(G.owned, G, Math.random);
+    G.upChoices = choices.map(c => c.id);
+    buildUpgradeCards(choices);
+  }
+  function buildUpgradeCards(choices) {
     upgradePanel.replaceChildren(...choices.map((choice, index) => {
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'upgrade-card';
       const name = document.createElement('strong'); name.textContent = `${index + 1}. ${choice.name}`;
       const note = document.createElement('span'); note.textContent = choice.note;
       button.append(name, note);
-      button.addEventListener('click', () => pickUpgrade(choice.id));
+      button.addEventListener('click', () => { if (net && !net.host) { net.conn.send({ t: 'pick', id: choice.id }); return; } pickUpgrade(choice.id); });
       return button;
     }));
     showOverlay('upgrade'); syncControls();
@@ -252,7 +274,7 @@
     if (id === 'life') G.lives = Math.min(6, G.lives + 1);
     else if (id === 'bomb') G.bombs = Math.min(5, G.bombs + 2);
     else if (id === 'shield') G.shield = true;
-    state = 'playing'; G.player.invuln = Math.max(G.player.invuln, 1.5); sfx('power');
+    state = 'playing'; eachPilot(() => { G.player.invuln = Math.max(G.player.invuln, 1.5); }); sfx('power');
     showOverlay(null); startWave(G.wave + 1); syncControls(); canvas.focus({ preventScroll: true });
   }
 
@@ -273,10 +295,14 @@
     G.texts = G.texts.filter(q => { q.y -= 26 * dt; return q.life > 0; });
     if (G.chainT > 0) { G.chainT -= dt; if (G.chainT <= 0) G.chain = 0; }
 
-    // 격추 연출이 끝나면 결과 화면으로
-    if (p.dead > 0) { p.dead -= dt; if (Math.random() < dt * 14) burst(p.x + rand(-18, 18), p.y + rand(-18, 18), '#fb923c', 10); if (p.dead <= 0) endRun(); return; }
-
-    // 이동: 키보드가 우선, 아니면 마우스 따라가기 / 터치는 끈 만큼
+    // 격추 연출이 끝나면 결과 화면으로 (협동은 라이프를 함께 쓰니 한 기체만 떨어져도 끝)
+    let dying = null; eachPilot(() => { if (G.player.dead > 0) dying = G.player; });
+    if (dying) { const q = dying; q.dead -= dt; if (Math.random() < dt * 14) burst(q.x + rand(-18, 18), q.y + rand(-18, 18), '#fb923c', 10); if (q.dead <= 0) endRun(); return; }
+    eachPilot(() => pilotStep(dt));
+    stepWorld(dt);
+  }
+  /** 이동: 키보드가 우선, 아니면 마우스 따라가기 / 터치는 끈 만큼. 이 화면의 기체만 움직인다. */
+  function moveLocal(p, ship, dt) {
     const focus = keys.ShiftLeft || keys.ShiftRight, speed = ship.speed * (focus ? .45 : 1), beforeX = p.x;
     const kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), ky = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
     if (kx || ky) { const n = kx && ky ? Math.SQRT1_2 : 1; p.x += kx * speed * n * dt; p.y += ky * speed * n * dt; pointer.active = false; }
@@ -287,6 +313,10 @@
     }
     p.x = clamp(p.x, 16, W - 16); p.y = clamp(p.y, 24, H - 24);
     p.tilt += (clamp((p.x - beforeX) / dt / 380, -1, 1) - p.tilt) * Math.min(1, dt * 11);
+  }
+  function pilotStep(dt) {
+    const p = G.player, ship = C.SHIPS[G.ship];
+    if (isLocal()) moveLocal(p, ship, dt);
     p.invuln = Math.max(0, p.invuln - dt);
     // EX 단계에서는 빠르게 움직일 때 잔상이 남는다.
     G.ghostT -= dt;
@@ -311,6 +341,8 @@
       G.optionT -= dt;
       if (G.optionT <= 0) { G.optionT += .2; for (const o of optionSpots()) launch(o.x, o.y - 10, { dx: 0, vx: 0, vy: -700, r: 3.5, dmg: .7, pierce: 0, kind: 'vulcan' }, 1); }
     }
+  }
+  function stepWorld(dt) {
 
     // 웨이브 편성표대로 등장
     if (G.plan && G.bossDeath <= 0) {
@@ -329,7 +361,7 @@
 
     // 아군 탄
     const targets = G.boss && !G.boss.entering && G.bossDeath <= 0 ? [...G.enemies, G.boss] : G.enemies;
-    stepBombs(dt, targets);
+    eachPilot(() => stepBombs(dt, targets));
     const fresh = [];
     for (const s of G.shots) {
       s.age += dt;
@@ -380,8 +412,8 @@
     for (const e of G.enemies) {
       e.flash = Math.max(0, (e.flash || 0) - dt);
       if (!reduced && e.maxHp >= 6 && e.hp < e.maxHp * .4 && Math.random() < dt * 9 && G.particles.length < 280) G.particles.push({ x: e.x + rand(-6, 6), y: e.y - 8, vx: rand(-14, 14), vy: -50, life: rand(.3, .55), color: Math.random() < .4 ? '#fb923c' : '#64748b', size: rand(2, 4) });
-      for (const b of C.stepEnemy(e, dt, p, G.wave)) if (G.bullets.length < 220) G.bullets.push(b);
-      if (e.hp > 0 && !e.gone && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < (e.r + 9) ** 2) { hitPlayer(); if (p.invuln > 0 || G.lives <= 0) e.hp = Math.min(e.hp, 0); }
+      for (const b of C.stepEnemy(e, dt, nearestShip(e.x, e.y), G.wave)) if (G.bullets.length < 220) G.bullets.push(b);
+      eachPilot(() => { const p = G.player; if (e.hp > 0 && !e.gone && p.dead <= 0 && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < (e.r + 9) ** 2) { hitPlayer(); if (p.invuln > 0 || G.lives <= 0) e.hp = Math.min(e.hp, 0); } });
     }
     const dead = G.enemies.filter(e => e.hp <= 0);
     G.enemies = G.enemies.filter(e => e.hp > 0 && !e.gone);
@@ -400,22 +432,28 @@
           dropItem(boss.x - 20, boss.y, 'power'); dropItem(boss.x + 20, boss.y, 'weapon'); G.boss = null; G.pause = 1.5;
         }
       } else {
-        for (const b of C.stepBoss(boss, dt, p, Math.random)) if (G.bullets.length < 220) G.bullets.push(b);
-        if (boss.beam?.phase === 'active' && p.y > boss.y + 20 && Math.abs(p.x - boss.beam.x) < boss.beam.width / 2 + 3) hitPlayer();
-        if (!boss.entering && Math.abs(p.x - boss.x) < 66 && Math.abs(p.y - boss.y) < 38) hitPlayer();
+        for (const b of C.stepBoss(boss, dt, G.pilots ? nearestShip(boss.x, boss.y + 300) : G.player, Math.random)) if (G.bullets.length < 220) G.bullets.push(b);
+        eachPilot(() => { const p = G.player; if (p.dead > 0) return;
+          if (boss.beam?.phase === 'active' && p.y > boss.y + 20 && Math.abs(p.x - boss.beam.x) < boss.beam.width / 2 + 3) hitPlayer();
+          if (!boss.entering && Math.abs(p.x - boss.x) < 66 && Math.abs(p.y - boss.y) < 38) hitPlayer(); });
         if (boss.hp <= 0) { G.bossDeath = 1.5; G.bullets = []; boss.beam = null; boss.wallGap = null; announce('TARGET DESTROYED'); say('보스 격파'); }
       }
     } else if (G.pause > 0) { G.pause -= dt; if (G.pause <= 0 && G.plan.boss) { openUpgrade(); return; } }
 
     // 적탄
     const extra = [];
+    let struck = false;
     for (const b of G.bullets) {
-      const spawned = C.stepBullet(b, dt, p);
+      const spawned = C.stepBullet(b, dt, G.pilots ? nearestShip(b.x, b.y) : G.player);
       if (spawned) extra.push(...spawned);
-      if (b.dead || p.invuln > 0) continue;
-      const d2 = (b.x - p.x) ** 2 + (b.y - p.y) ** 2;
-      if (d2 < (b.r * .7 + 3) ** 2) { hitPlayer(); break; }
-      if (!b.grazed && d2 < (b.r + 22) ** 2) { b.grazed = true; G.grazes += 1; G.score += 20; if (!reduced && G.particles.length < 280) G.particles.push({ x: p.x, y: p.y, vx: rand(-90, 90), vy: rand(-90, 90), life: .3, color: '#fbbf24', size: 2 }); }
+      if (b.dead || struck) continue;
+      eachPilot(() => {
+        const p = G.player; if (struck || p.invuln > 0 || p.dead > 0) return;
+        const d2 = (b.x - p.x) ** 2 + (b.y - p.y) ** 2;
+        if (d2 < (b.r * .7 + 3) ** 2) { hitPlayer(); struck = true; return; }
+        if (!b.grazed && d2 < (b.r + 22) ** 2) { b.grazed = true; G.grazes += 1; G.score += 20; if (!reduced && G.particles.length < 280) G.particles.push({ x: p.x, y: p.y, vx: rand(-90, 90), vy: rand(-90, 90), life: .3, color: '#fbbf24', size: 2 }); }
+      });
+      if (struck) break;
     }
     G.bullets = G.bullets.filter(b => !b.dead).concat(extra);
     for (const a of G.arcs) a.life -= dt; G.arcs = G.arcs.filter(a => a.life > 0);
@@ -432,9 +470,10 @@
     const reach = 80 * (G.owned.magnet ? 2 : 1);
     for (const item of G.items) {
       item.age += dt; item.y += 70 * dt;
+      const p = nearestShip(item.x, item.y), owner = G.pilots ? G.pilots.find(c => (c === G.curPilot ? G.player : c.player) === p) : null;
       const dx = p.x - item.x, dy = p.y - item.y, d = Math.hypot(dx, dy) || 1;
       if (d < reach) { item.x += dx / d * 300 * dt; item.y += dy / d * 300 * dt; }
-      if (d < 22) { item.dead = true; collect(item); } else if (item.y > H + 20) item.dead = true;
+      if (d < 22) { item.dead = true; asPilot(owner, () => collect(item)); } else if (item.y > H + 20) item.dead = true;
     }
     G.items = G.items.filter(item => !item.dead);
   }
@@ -564,7 +603,8 @@
       ctx.restore();
     }
     // 피격 판정은 기체 중심의 작은 점이다. 느린 이동 중에는 또렷하게 보여 준다.
-    if (keys.ShiftLeft || keys.ShiftRight) { glow(p.x, p.y, '#f8fafc', 9, .9); ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke(); }
+    if (G.pilots && !isLocal() && p.dead <= 0) { ctx.save(); ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#020617'; const label = G.curPilot.name || '동료'; ctx.strokeText(label, p.x, p.y + 42); ctx.fillStyle = '#a5f3fc'; ctx.fillText(label, p.x, p.y + 42); ctx.restore(); }
+    if (isLocal() && (keys.ShiftLeft || keys.ShiftRight)) { glow(p.x, p.y, '#f8fafc', 9, .9); ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke(); }
   }
   function drawEnemy(e) {
     const size = C.ENEMIES[e.type].size, pulse = reduced ? .5 : .5 + Math.sin(clock * 9 + e.x) * .5;
@@ -689,6 +729,7 @@
     for (let i = 0; i < C.MAX_LEVEL - 1; i += 1) { ctx.fillStyle = i < G.level ? weapon.color : 'rgba(148,163,184,.3)'; rounded(offset + i * 11, H - 22, 8, 8, 2); ctx.fill(); }
     if (G.sub) { const subWeapon = C.WEAPONS[G.sub]; ctx.fillStyle = rgba(subWeapon.color, .85); ctx.font = '11px system-ui, sans-serif'; ctx.fillText(`+ ${subWeapon.name}`, offset + 82, H - 23); ctx.font = 'bold 12px system-ui, sans-serif'; }
     const stars = masteryTier(G.weapon); if (stars) { ctx.fillStyle = '#fde68a'; ctx.fillText('★'.repeat(stars), 12, H - 40); }
+    if (G.pilots) for (const c of G.pilots) { if (c === G.curPilot || c.gone) continue; const w = C.WEAPONS[c.weapon]; ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.fillStyle = w.color; ctx.fillText(`${c.name || '동료'} · ${w.name} ${c.level >= C.MAX_LEVEL ? 'EX' : 'Lv' + c.level} · 💣${c.bombs}`, W - 12, H - 24); ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; }
     const ex = G.level >= C.MAX_LEVEL; if (ex) glow(offset + 67, H - 18, '#fef08a', 12, reduced ? .6 : .5 + Math.sin(clock * 6) * .3);
     ctx.fillStyle = ex ? '#fef08a' : 'rgba(148,163,184,.4)'; ctx.fillText('EX', offset + 58, H - 24);
     if (!G.plan.boss) { bar(12, H - 9, W - 24, 3, G.planI / Math.max(1, G.plan.events.length), '#0891b2', '#67e8f9'); }
@@ -722,19 +763,19 @@
     ctx.restore();
     G.items.forEach(drawItem);
     if (!reduced) { ctx.save(); ctx.globalAlpha = .3; ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter'; G.shots.forEach(s => { ctx.strokeStyle = s.color; ctx.lineWidth = Math.max(1.5, s.r * .7); ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * .035, s.y - s.vy * .035); ctx.stroke(); }); ctx.restore(); }
-    if (G.beam) {
+    eachPilot(() => { if (G.beam) {
       const p = G.player, fade = clamp(G.beam.t / .25, 0, 1), half = 34 * (reduced ? 1 : .9 + Math.sin(clock * 50) * .1);
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade;
       const core = ctx.createLinearGradient(p.x - half, 0, p.x + half, 0);
       core.addColorStop(0, 'rgba(134,239,172,0)'); core.addColorStop(.3, 'rgba(134,239,172,.8)'); core.addColorStop(.5, '#ffffff'); core.addColorStop(.7, 'rgba(134,239,172,.8)'); core.addColorStop(1, 'rgba(134,239,172,0)');
       ctx.fillStyle = core; ctx.fillRect(p.x - half, 0, half * 2, p.y - 20); ctx.restore();
       glow(p.x, p.y - 26, '#86efac', 46, fade);
-    }
+    } });
     G.shots.forEach(drawShot);
     G.enemies.forEach(drawEnemy);
     if (G.boss) drawBoss(G.boss);
     G.bullets.forEach(drawBullet);
-    drawPlayer();
+    eachPilot(drawPlayer);
     G.blasts.forEach(blast => { const span = blast.small ? .1 : .28, t = 1 - blast.life / span, radius = blast.r * (.45 + t * .7); glow(blast.x, blast.y, blast.color, radius, (1 - t) * .9); glow(blast.x, blast.y, '#ffffff', radius * .5, (1 - t) * (1 - t)); });
     ctx.save(); ctx.lineCap = 'round';
     G.particles.forEach(q => {
@@ -768,12 +809,17 @@
     shipPanel.classList.toggle('hidden', mode !== 'title' && mode !== 'over');
     upgradePanel.classList.toggle('hidden', mode !== 'upgrade');
     startBtn.classList.toggle('hidden', mode === 'upgrade');
-    quitBtn.classList.toggle('hidden', mode !== 'pause');
+    quitBtn.classList.toggle('hidden', mode !== 'pause' && !(net && mode === 'over'));
+    const coopP = el('coopPanel'), coopB = el('coopBtn');
+    if (coopP) { coopP.classList.toggle('hidden', mode !== 'coop'); coopB.classList.toggle('hidden', !!net || (mode !== 'title' && mode !== 'over')); }
+    if (mode === 'coop') { shipPanel.classList.add('hidden'); startBtn.classList.add('hidden'); overlayTitle.textContent = '함께 하기'; overlayText.textContent = `내 기체: ${C.SHIPS[selectedShip].name} — 바꾸려면 혼자 하기 화면에서 고르세요.`; return; }
+    if (mode !== 'over') { startBtn.disabled = false; quitBtn.textContent = '그만하기'; }
     if (mode === 'title') { overlayTitle.textContent = '1945EX'; overlayText.textContent = `기체를 고르고 출격하세요. 최고 ${best.toLocaleString('en-US')}점`; startBtn.textContent = '출격'; }
     else if (mode === 'pause') { overlayTitle.textContent = '일시정지'; overlayText.textContent = `점수 ${G.score.toLocaleString('en-US')} · 웨이브 ${G.wave}`; startBtn.textContent = '계속하기'; }
     else if (mode === 'upgrade') { overlayTitle.textContent = '보스 격파'; overlayText.textContent = '강화 하나를 고르세요.'; }
     else if (mode === 'over') {
-      overlayTitle.textContent = `게임 오버 · ${C.grade(G.score)}`; startBtn.textContent = '다시 출격';
+      overlayTitle.textContent = `게임 오버 · ${C.grade(G.score)}`; startBtn.textContent = net ? (net.host ? '같은 짝으로 다시 출격' : '방장을 기다리는 중') : '다시 출격'; startBtn.disabled = !!net && !net.host; quitBtn.textContent = net ? '방 나가기' : '그만하기';
+      if (net) shipPanel.classList.add('hidden');
       overlayText.textContent = `점수 ${G.score.toLocaleString('en-US')} · 최고 ${best.toLocaleString('en-US')} · 웨이브 ${G.wave} · 격추 ${G.kills} · 최대 ${G.bestChain} 연쇄`;
       say(`게임 오버. 점수 ${G.score}`);
     }
@@ -783,7 +829,7 @@
     const playing = state === 'playing';
     el('bombBtn').disabled = !playing || !G || G.bombs <= 0;
     el('bombBtn').textContent = `💣 봄 ${G ? G.bombs : 2}`;
-    el('pauseBtn').disabled = state !== 'playing' && state !== 'paused';
+    el('pauseBtn').disabled = !!net || (state !== 'playing' && state !== 'paused');
     el('pauseBtn').textContent = state === 'paused' ? '▶' : '⏸';
     el('pauseBtn').setAttribute('aria-label', state === 'paused' ? '계속하기' : '일시정지');
     el('soundBtn').textContent = muted ? '🔇' : '🔊';
@@ -806,7 +852,7 @@
       shipPanel.querySelectorAll('.ship-choice').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
     });
   });
-  startBtn.addEventListener('click', () => { if (state === 'paused') togglePause(); else if (state === 'title' || state === 'over') startGame(); });
+  startBtn.addEventListener('click', () => { if (net) { if (net.host && state === 'over') hostStart(net.conn); return; } if (state === 'paused') togglePause(); else if (state === 'title' || state === 'over') startGame(); });
   quitBtn.addEventListener('click', toTitle);
   el('bombBtn').addEventListener('click', () => { useBomb(); canvas.focus({ preventScroll: true }); });
   el('pauseBtn').addEventListener('click', togglePause);
@@ -826,7 +872,7 @@
     else if (event.code === 'KeyP' || event.code === 'Escape') togglePause();
     else if (event.code === 'KeyF') toggleFullscreen();
     else if (event.code === 'KeyM') toggleSound();
-    else if ((event.code === 'Space' || event.code === 'Enter') && (state === 'title' || state === 'over')) startGame();
+    else if ((event.code === 'Space' || event.code === 'Enter') && (state === 'title' || state === 'over') && !net && overlay.querySelector('#coopPanel')?.classList.contains('hidden') !== false) startGame();
   });
   document.addEventListener('keyup', event => { keys[event.code] = false; });
   function point(event) { const rect = canvas.getBoundingClientRect(); return { x: (event.clientX - rect.left) * W / rect.width, y: (event.clientY - rect.top) * H / rect.height }; }
@@ -846,16 +892,159 @@
   for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, event => { if (event.pointerId === pointer.id) { pointer.id = null; if (pointer.touch) pointer.active = false; } });
   canvas.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') pointer.active = false; });
   canvas.addEventListener('contextmenu', event => event.preventDefault());
-  function suspend() { Object.keys(keys).forEach(key => delete keys[key]); pointer.active = false; pointer.id = null; if (state === 'playing') togglePause(); }
+  function suspend() { Object.keys(keys).forEach(key => delete keys[key]); pointer.active = false; pointer.id = null; if (state === 'playing' && !net) togglePause(); }
   window.addEventListener('blur', suspend);
   document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+
+  // ---------- 함께 하기(2인 협동) 연결 ----------
+  // 방장 브라우저가 판을 돌리고 15번/초 화면 상태를 보낸다. 손님은 자기 기체만 직접 움직여 위치를 보내고, 나머지는 받은 대로 그린다.
+  const SNAP_MS = 66, PILOT_MAX = 2;
+  const coopPanel = document.createElement('div'); coopPanel.id = 'coopPanel'; coopPanel.className = 'hidden';
+  shipPanel.after(coopPanel);
+  const coopBtn = document.createElement('button'); coopBtn.type = 'button'; coopBtn.className = 'ghost-btn'; coopBtn.id = 'coopBtn'; coopBtn.textContent = '👥 친구와 함께 (2인 협동)';
+  startBtn.after(coopBtn);
+  let lobby = null;
+  coopBtn.addEventListener('click', () => {
+    if (!window.CoopNet) { overlayText.textContent = '함께 하기를 불러오지 못했습니다. 새로고침해 주세요.'; return; }
+    if (!lobby) lobby = CoopNet.lobby(coopPanel, { game: 'shooter', max: PILOT_MAX, btnClass: 'ghost-btn', primaryClass: 'primary-btn',
+      hint: '둘이 함께 출격합니다. 라이프는 함께 쓰고, 무기·강화 단계·봄은 기체마다 따로입니다.',
+      onJoin: wireConn, onStart: hostStart, onBack: () => showOverlay('title'),
+      onClose: () => { if (net) { net = null; state = 'title'; G = null; } showOverlay('coop'); syncControls(); } });
+    showOverlay('coop');
+  });
+  function makePilot(pid, ship, name, x) {
+    return { pid, name, ship, weapon: 'vulcan', level: 1, sub: null, subT: 0, optionT: 0, muzzle: 0, ghostT: 0, beam: null, storm: null, bombs: 2, shield: false,
+      player: { x, y: H - 90, invuln: 2, cooldown: 0, tilt: 0, dead: 0 } };
+  }
+  function coopRun(list) {
+    const run = newRun(list[0].ship);
+    run.pilots = list.map((q, i) => makePilot(q.pid, q.ship, q.name, W / 2 + (i ? 60 : -60)));
+    run.lives = Math.min(6, list.reduce((sum, q) => sum + C.SHIPS[q.ship].lives, 0) - 1);
+    run.curPilot = null; G = run; swapTo(run.pilots[0]);
+    return run;
+  }
+  function wireConn(c) {
+    const picks = {};
+    c.on('roster', () => { if (!c.isHost) c.send({ t: 'ship', ship: selectedShip }); });
+    c.on('guest', (slot, d) => {
+      if (d.t === 'ship') { picks[slot] = C.SHIPS[d.ship] ? d.ship : 'balanced'; return; }
+      if (!net || !net.host || net.conn !== c || !G?.pilots) return;
+      const pilot = G.pilots.find(q => q.slot === slot); if (!pilot || pilot.gone) return;
+      if (d.t === 'pos') { const q = pilot === G.curPilot ? G.player : pilot.player; if (q.dead > 0) return; q.x = clamp(Number(d.x) || q.x, 16, W - 16); q.y = clamp(Number(d.y) || q.y, 24, H - 24); q.tilt = clamp(Number(d.tilt) || 0, -1, 1); }
+      else if (d.t === 'bomb') asPilot(pilot, useBomb);
+      else if (d.t === 'pick' && state === 'upgrade' && G.upChoices?.includes(d.id)) pickUpgrade(d.id);
+    });
+    c.on('left', m => { if (net?.host && net.conn === c && G?.pilots) { const pilot = G.pilots.find(q => q.slot === m.slot); if (pilot) { pilot.gone = true; floatText(`${pilot.name || '동료'} 님이 나갔습니다`, W / 2, H * .4, '#fecaca'); } } });
+    c.on('start', m => beginGuest(c, m));
+    c.on('s', m => { if (net && !net.host && net.conn === c) applySnap(m); });
+    c.picks = picks;
+  }
+  function hostStart(c) {
+    ensureAudio(); audio?.resume?.();
+    const list = [{ pid: 0, slot: 0, ship: selectedShip, name: c.name(0) }];
+    for (const p of c.players.filter(p => p.slot > 0).slice(0, PILOT_MAX - 1)) list.push({ pid: list.length, slot: p.slot, ship: c.picks[p.slot] || 'balanced', name: p.name });
+    coopRun(list); G.pilots.forEach((q, i) => { q.slot = list[i].slot; });
+    net = { conn: c, host: true, ev: [], last: 0 };
+    c.send({ t: 'start', pilots: list });
+    state = 'playing'; pointer.active = false; Object.keys(keys).forEach(key => delete keys[key]);
+    startWave(1); showOverlay(null); syncControls(); canvas.focus({ preventScroll: true });
+  }
+  function beginGuest(c, m) {
+    const list = Array.isArray(m.pilots) ? m.pilots.slice(0, PILOT_MAX).map(q => ({ pid: q.pid | 0, slot: q.slot | 0, ship: C.SHIPS[q.ship] ? q.ship : 'balanced', name: String(q.name || '') })) : [];
+    const mine = list.find(q => q.slot === c.slot); if (!mine) return;
+    ensureAudio(); audio?.resume?.();
+    coopRun(list); swapTo(G.pilots[list.indexOf(mine)]);
+    G.plan = { boss: false, events: { length: 0 } };
+    net = { conn: c, host: false, me: mine.pid, posT: 0 };
+    state = 'playing'; pointer.active = false; Object.keys(keys).forEach(key => delete keys[key]);
+    showOverlay(null); syncControls(); canvas.focus({ preventScroll: true });
+  }
+  function leaveNet() { if (lobby) lobby.leave(); net = null; }
+  const round = (k, v) => k === 'hit' || k === 'curPilot' ? undefined : typeof v === 'number' ? Math.round(v * 10) / 10 : v;
+  let serial = 0;
+  function snapshot() {
+    const pilots = G.pilots.map(c => { const get = k => c === G.curPilot ? G[k] : c[k], q = get('player');
+      return { pid: c.pid, gone: !!c.gone, weapon: get('weapon'), level: get('level'), sub: get('sub'), bombs: get('bombs'), shield: get('shield'), beam: get('beam'), storm: get('storm'), muzzle: get('muzzle'),
+        p: { x: q.x, y: q.y, tilt: q.tilt, invuln: q.invuln, dead: q.dead } }; });
+    for (const e of G.enemies) e.nid ??= ++serial;
+    return { state, score: G.score, wave: G.wave, lives: G.lives, chain: G.chain, chainT: G.chainT, bestChain: G.bestChain, kills: G.kills, time: G.time, bossDeath: G.bossDeath, flash: G.flash, hurt: G.hurt,
+      pb: !!G.plan?.boss, pn: G.plan?.events.length || 0, pi: G.planI, up: state === 'upgrade' ? G.upChoices : null, owned: G.owned, mastery: G.mastery,
+      pilots, enemies: G.enemies.map(e => { const o = {}; for (const k in e) if (typeof e[k] !== 'object' || e[k] === null) o[k] = e[k]; return o; }), boss: G.boss,
+      bullets: G.bullets.map(b => [b.x, b.y, b.vx, b.vy, b.r, b.kind, b.color, b.fuse || 0]), items: G.items.map(i => ({ x: i.x, y: i.y, kind: i.kind, age: i.age, cycle: i.cycle })),
+      gems: G.gems.slice(0, 60).map(g => [g.x, g.y, g.vx, g.vy, g.age]) };
+  }
+  function netFrame(now) {
+    if (!net.host || !net.conn.connected || !G?.pilots || now - net.last < SNAP_MS) return;
+    net.last = now; net.conn.send(JSON.stringify({ t: 's', g: snapshot(), ev: net.ev }, round)); net.ev = [];
+  }
+  const REPLAY = { burst, debris, ring, floatText, arc, shake, announce, sfx };
+  function applySnap(m) {
+    const s = m.g; if (!s || !G?.pilots || !Array.isArray(s.pilots)) return;
+    for (const k of ['score', 'wave', 'lives', 'chain', 'chainT', 'bestChain', 'kills', 'time', 'bossDeath', 'flash', 'hurt']) if (typeof s[k] === 'number') G[k] = s[k];
+    G.plan = { boss: !!s.pb, events: { length: s.pn | 0 } }; G.planI = s.pi | 0; G.owned = s.owned || {}; G.mastery = s.mastery || {};
+    for (const q of s.pilots) {
+      const c = G.pilots.find(x => x.pid === q.pid); if (!c) continue; const own = c === G.curPilot, set = (k, v) => { c[k] = v; if (own) G[k] = v; };
+      for (const k of ['weapon', 'level', 'sub', 'bombs', 'shield', 'beam', 'storm', 'muzzle']) set(k, q[k] ?? null);
+      c.gone = q.gone; const p = own ? G.player : c.player; p.invuln = q.p.invuln; p.dead = q.p.dead;
+      if (!own) { p.tx = q.p.x; p.ty = q.p.y; p.tilt = q.p.tilt; if (p.x === undefined) { p.x = q.p.x; p.y = q.p.y; } }
+    }
+    if (el('bombBtn').textContent !== `💣 봄 ${G.bombs}`) syncControls();
+    const old = new Map(G.enemies.map(e => [e.nid, e]));
+    G.enemies = (s.enemies || []).map(e => { const o = old.get(e.nid); e.tx = e.x; e.ty = e.y; if (o) { e.x = o.x; e.y = o.y; } return e; });
+    if (s.boss) { const b = s.boss; b.tx = b.x; b.ty = b.y; if (G.boss) { b.x = G.boss.x; b.y = G.boss.y; } G.boss = b; } else G.boss = null;
+    G.bullets = (s.bullets || []).map(([x, y, vx, vy, r, kind, color, fuse]) => ({ x, y, vx, vy, r, kind, color, fuse, age: 0 }));
+    G.items = s.items || []; G.gems = (s.gems || []).map(([x, y, vx, vy, age]) => ({ x, y, vx, vy, age }));
+    if (Array.isArray(m.ev)) for (const [name, ...args] of m.ev) if (REPLAY[name]) try { REPLAY[name](...args); } catch {}
+    if (s.state !== state) {
+      if (s.state === 'upgrade') { state = 'upgrade'; buildUpgradeCards((s.up || []).map(id => C.UPGRADES.find(u => u.id === id)).filter(Boolean)); showOverlay('upgrade'); overlayText.textContent = '강화 하나를 고르세요. 누가 골라도 둘 다에게 적용됩니다.'; }
+      else if (s.state === 'playing') { state = 'playing'; showOverlay(null); canvas.focus({ preventScroll: true }); }
+      else if (s.state === 'over') { state = 'over'; G.ended = true; if (G.score > best) { best = G.score; store.set('spaceShooterBest', best); } showOverlay('over'); }
+      syncControls();
+    }
+  }
+  function guestStep(dt) {
+    clock += dt;
+    if (!reduced) stars.forEach(s => { s.y += s.speed * dt; if (s.y > H) { s.y = -2; s.x = Math.random() * W; } });
+    if (!G) return;
+    G.bannerT = Math.max(0, G.bannerT - dt); G.shake = Math.max(0, G.shake - dt * 30); G.flash = Math.max(0, G.flash - dt); G.hurt = Math.max(0, G.hurt - dt);
+    for (const list of [G.particles, G.blasts, G.rings, G.texts]) { for (const item of list) item.life -= dt; }
+    G.particles = G.particles.filter(q => { q.x += q.vx * dt; q.y += q.vy * dt; return q.life > 0; });
+    G.blasts = G.blasts.filter(q => q.life > 0); G.rings = G.rings.filter(q => q.life > 0);
+    G.texts = G.texts.filter(q => { q.y -= 26 * dt; return q.life > 0; });
+    for (const a of G.arcs) a.life -= dt; G.arcs = G.arcs.filter(a => a.life > 0);
+    for (const ghost of G.ghosts) ghost.life -= dt; G.ghosts = G.ghosts.filter(ghost => ghost.life > 0);
+    if (state !== 'playing') return;
+    const k = Math.min(1, dt * 16), ease = o => { if (o.tx === undefined) return; if (Math.abs(o.tx - o.x) > 120 || Math.abs(o.ty - o.y) > 120) { o.x = o.tx; o.y = o.ty; } else { o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; } };
+    // 내 기체는 바로 움직이고 위치를 방장에게 보낸다
+    const me = G.player;
+    if (me.dead <= 0) { moveLocal(me, C.SHIPS[G.ship], dt); me.invuln = Math.max(0, me.invuln - dt); net.posT -= dt; if (net.posT <= 0) { net.posT = .033; net.conn.send({ t: 'pos', x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, tilt: Math.round(me.tilt * 100) / 100 }); } }
+    for (const c of G.pilots) if (c !== G.curPilot) ease(c.player);
+    for (const e of G.enemies) ease(e); if (G.boss) ease(G.boss);
+    for (const b of G.bullets) { b.x += b.vx * dt; b.y += b.vy * dt; }
+    for (const item of G.items) { item.age += dt; item.y += 70 * dt; }
+    for (const gem of G.gems) { gem.age += dt; if (gem.age < .4) { gem.x += gem.vx * dt; gem.y += gem.vy * dt; } else { const dx = 46 - gem.x, dy = 20 - gem.y, d = Math.hypot(dx, dy) || 1, v = 260 + (gem.age - .4) * 1500; gem.x += dx / d * Math.min(d, v * dt); gem.y += dy / d * Math.min(d, v * dt); } }
+    // 아군 탄은 보내지 않고, 기체마다 같은 무기·단계로 그림만 쏜다(피해는 방장 쪽에서 계산)
+    eachPilot(() => {
+      const p = G.player; G.muzzle = Math.max(0, G.muzzle - dt); if (p.dead > 0 || G.bossDeath > 0) return;
+      p.cooldown -= dt;
+      if (p.cooldown <= 0) { p.cooldown += C.fireInterval(G.weapon, G.ship, G.owned.rate); for (const shot of C.shots(G.weapon, G.level)) if (G.shots.length < 300) G.shots.push({ x: p.x + shot.dx, y: p.y - 22, vx: shot.vx, vy: shot.vy, r: shot.r, kind: shot.kind, width: shot.width, pierce: shot.pierce, color: C.WEAPONS[shot.kind].color, age: 0, hit: [] }); G.muzzle = .06; if (isLocal()) sfx('shot'); }
+    });
+    const targets = G.boss ? [...G.enemies, G.boss] : G.enemies;
+    for (const s of G.shots) {
+      s.age += dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.y < -30 || s.y > H + 30 || s.x < -30 || s.x > W + 30) { s.dead = true; continue; }
+      if (s.pierce > 0 || s.width) continue;
+      for (const e of targets) { const r = e.type === 'boss' ? 60 : e.r; if (Math.abs(e.x - s.x) < r + s.r && Math.abs(e.y - s.y) < r + s.r) { s.dead = true; break; } }
+    }
+    G.shots = G.shots.filter(s => !s.dead);
+  }
 
   // ---------- 화면 크기와 반복 ----------
   function resize() { pixelScale = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.round(W * pixelScale); canvas.height = Math.round(H * pixelScale); }
   window.addEventListener('resize', resize); resize();
   let last = 0, running = true;
   function frame(now) {
-    if (running) { update(Math.min(.05, Math.max(0, (now - last) / 1000) || .016)); draw(); }
+    if (running) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000) || .016); if (net && !net.host) guestStep(dt); else update(dt); if (net) netFrame(now); draw(); }
     last = now; requestAnimationFrame(frame);
   }
   showOverlay('title'); syncControls();

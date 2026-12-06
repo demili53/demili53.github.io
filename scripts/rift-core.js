@@ -117,9 +117,35 @@ class RiftGame{
   this.region=0;this.fight=0;this.time=0;this.score=0;this.kills=0;this.combo=0;this.comboT=0;this.maxCombo=0;this.perfects=0;this.damageTaken=0;this.fightDamage=0;
   this.blessings={};this.offers=[];this.enemies=[];this.hazards=[];this.shots=[];this.blasts=[];this.rains=[];this.queue=[];this.events=[];
   this.hitstop=0;this.slow=0;this.clearT=0;this.serial=0;this.basicCount=0;
-  this.player={x:220,y:400,z:0,vz:0,vx:0,face:1,hp:h.hp,maxHp:h.hp,mp:h.mp,maxMp:h.mp,rift:0,inv:0,hurt:0,dash:0,dashCd:0,dashStart:-9,perfectUsed:true,riposte:false,skillCd:0,act:null,step:0,stepT:0,buffer:null,moving:false,dashHits:[]};
+  this.player=RiftGame.newPlayer(h);this.squad=null;this._cur=null;
   return true;
  }
+ static newPlayer(h){return{x:220,y:400,z:0,vz:0,vx:0,face:1,hp:h.hp,maxHp:h.hp,mp:h.mp,maxMp:h.mp,rift:0,inv:0,hurt:0,dash:0,dashCd:0,dashStart:-9,perfectUsed:true,riposte:false,skillCd:0,act:null,step:0,stepT:0,buffer:null,moving:false,dashHits:[],down:false};}
+
+ // ---------- co-op squad ----------
+ // Solo play keeps squad=null and nothing below changes it. In co-op every hero has its own context (player, hero,
+ // weapon, weapon level); the rules run unchanged with `this.player`/`this.hero`/... swapped to the acting hero.
+ addAlly(heroId,weaponId,name=''){
+  if(this.state!=='ready')return -1;
+  if(!this.squad){this.squad=[{pid:0,name:'',input:{},player:this.player,heroId:this.heroId,hero:this.hero,weapon:this.weapon,weaponId:this.weaponId,wlv:this.wlv,basicCount:this.basicCount}];this._cur=this.squad[0];}
+  const id=Object.hasOwn(RIFT_HEROES,heroId)?heroId:'blade',h=RIFT_HEROES[id],w=RIFT_WEAPONS[id].find(x=>x.id===weaponId)||RIFT_WEAPONS[id][0];
+  const c={pid:this.squad.length,name,input:{},player:RiftGame.newPlayer(h),heroId:id,hero:h,weapon:w,weaponId:w.id,wlv:1,basicCount:0};
+  this.squad.push(c);return c.pid;
+ }
+ _swap(c){const o=this._cur;if(o){o.wlv=this.wlv;o.basicCount=this.basicCount;}this._cur=c;this.player=c.player;this.heroId=c.heroId;this.hero=c.hero;this.weapon=c.weapon;this.weaponId=c.weaponId;this.wlv=c.wlv;this.basicCount=c.basicCount;}
+ as(c,fn){if(!this.squad||!c||c===this._cur)return fn();const prev=this._cur;this._swap(c);try{return fn();}finally{this._swap(prev);}}
+ ctxOf(pid){return this.squad?this.squad[pid]||this.squad[0]:null;}
+ get pid(){return this._cur?this._cur.pid:0;}
+ /** run fn once for every hero still standing, with that hero as `this.player` */
+ eachHero(fn){if(!this.squad)return fn();for(const c of this.squad)if(!c.player.down&&!c.gone)this.as(c,fn);}
+ eachAll(fn){if(!this.squad)return fn();for(const c of this.squad)this.as(c,fn);}
+ targetFor(e){let best=null,bd=1e9;for(const c of this.squad){const p=c.player;if(p.down||c.gone)continue;const d=Math.abs(p.x-e.x)+Math.abs(p.y-e.y)*1.6;if(d<bd){bd=d;best=c;}}return best||this.squad[0];}
+ /** a co-op partner's button press (attack/skill/ult/dash) */
+ actAs(pid,kind,face){const c=this.ctxOf(pid);if(!c||c.player.down||c.gone)return false;return this.as(c,()=>{if(kind==='dash'){if(face===1||face===-1)this.player.face=face;return this.dashMove();}return kind==='attack'?this.attack():kind==='skill'?this.skill():kind==='ult'?this.ultimate():false;});}
+ setAllyInput(pid,input){const c=this.ctxOf(pid);if(c&&pid>0)c.input=input||{};}
+ dropAlly(pid){const c=this.ctxOf(pid);if(!c||pid===0)return;c.gone=true;c.player.down=true;this.checkWipe();}
+ checkWipe(){if(this.state!=='playing')return;if(this.squad.every(c=>c.player.down||c.gone)){this.state='lost';this.emit('defeat',{});}}
+
  rank(id){return this.blessings[id]||0;}
  get damageMult(){return 1+.15*this.rank('edge');}
  get speed(){return this.hero.speed*(1+.12*this.rank('swift'));}
@@ -133,10 +159,10 @@ class RiftGame{
  get elemPower(){return this.wlv>=5?1.5:1;}
  get elem(){return this.weapon.elem;}
  get skillDef(){const m=this.weapon.skill;if(!m)return this.hero.skill;return{...this.hero.skill,hits:this.hero.skill.hits.map(h=>({...h,...m}))};}
- upgradeWeapon(){if(this.wlv>=RIFT_WEAPON_MAX)return false;this.wlv++;this.emit('forge',{lv:this.wlv,awaken:this.wlv===3,legend:this.wlv===RIFT_WEAPON_MAX,x:this.player.x,y:this.player.y});return true;}
+ upgradeWeapon(){if(this.wlv>=RIFT_WEAPON_MAX)return false;this.wlv++;this.emit('forge',{lv:this.wlv,awaken:this.wlv===3,legend:this.wlv===RIFT_WEAPON_MAX,x:this.player.x,y:this.player.y,pid:this.pid,weapon:this.weapon.id,elem:this.weapon.elem});return true;}
  get regionData(){return RIFT_REGIONS[this.region];}
  get isBossFight(){return this.fight===2;}
- get enemyScale(){return{hp:1+this.region*.66,dmg:1+this.region*.36};}
+ get enemyScale(){const n=this.squad?this.squad.length:1;return{hp:(1+this.region*.66)*(1+.65*(n-1)),dmg:1+this.region*.36};}
  get alive(){return this.enemies.filter(e=>!e.dead);}
  emit(type,data={}){this.events.push({type,...data});if(this.events.length>300)this.events.splice(0,this.events.length-300);}
  drainEvents(){const e=this.events;this.events=[];return e;}
@@ -146,9 +172,10 @@ class RiftGame{
  beginFight(){
   this.enemies=[];this.hazards=[];this.shots=[];this.blasts=[];this.rains=[];this.queue=[];this.clearT=0;this.fightDamage=0;
   const p=this.player;p.x=200;p.y=400;p.z=0;p.vz=0;p.act=null;p.buffer=null;
+  if(this.squad)this.squad.forEach((c,i)=>{const q=c.player;q.x=200-(i%2)*60;q.y=[400,340,460,370][i]||400;q.z=0;q.vz=0;q.act=null;q.buffer=null;q.dash=0;q.hurt=0;if(q.down&&!c.gone){q.down=false;q.hp=Math.round(q.maxHp*.4);q.inv=1.5;this.emit('revive',{x:q.x,y:q.y,pid:c.pid});}});
   if(this.isBossFight){
    const b=RIFT_BOSSES[this.region],s=this.enemyScale;
-   this.enemies.push(this.makeEnemy('boss',{x:780,y:390,hp:Math.round(b.hp*(1+this.region*.08)),boss:b,dmgMult:s.dmg}));
+   this.enemies.push(this.makeEnemy('boss',{x:780,y:390,hp:Math.round(b.hp*(1+this.region*.08)*(this.squad?1+.7*(this.squad.length-1):1)),boss:b,dmgMult:s.dmg}));
    this.emit('boss',{name:b.name});
   }else{
    const roster=this.regionData.fights[this.fight],list=[...roster,...roster.slice(0,Math.ceil(roster.length/2))];const eliteRate=this.region>=2?.1+.05*this.region:this.region===1&&this.fight===1?.12:0;let forced=this.region>=1&&this.fight===1?Math.floor(list.length*.6):-1;
@@ -180,17 +207,18 @@ class RiftGame{
   else{def=this.hero.ult;p.rift=0;p.inv=Math.max(p.inv,def.dur);}
   const target=this.nearestTarget(kind==='basic'?520:700);if(target&&Math.abs(target.x-p.x)>8)p.face=target.x>p.x?1:-1;
   p.act={kind,step:kind==='basic'?(p.step+2)%3:0,t:0,dur:def.dur,hits:def.hits||[def],fired:0,def};p.buffer=null;
-  this.emit('act',{kind,step:p.act.step,hero:this.heroId});
+  this.emit('act',{kind,step:p.act.step,hero:this.heroId,pid:this.pid});
   return true;
  }
  cancellable(next){const a=this.player.act;if(!a)return true;if(a.kind==='ult')return false;const last=a.hits[a.hits.length-1];return a.fired>=a.hits.length&&a.t>=last.at+.06&&(next!=='basic'||a.kind==='basic'||a.t>=a.dur*.85);}
  dashMove(){
   const p=this.player;if(this.state!=='playing'||p.dashCd>0||p.hurt>0&&p.hurt>.12||p.act?.kind==='ult')return false;
   p.act=null;p.dash=RIFT_DASH.time;p.dashCd=this.dashCooldown;p.inv=Math.max(p.inv,RIFT_DASH.inv);p.dashStart=this.time;p.perfectUsed=false;p.dashHits=[];p.hurt=0;
-  this.emit('dash',{x:p.x,y:p.y,face:p.face});return true;
+  this.emit('dash',{x:p.x,y:p.y,face:p.face,pid:this.pid});return true;
  }
  nearestTarget(maxD){const p=this.player;let best=null,bd=maxD;for(const e of this.alive){if(e.state==='enter'&&(e.x<0||e.x>960))continue;const d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)*1.6;if(d<bd){bd=d;best=e;}}return best;}
- fireHit(h){
+fireHit(h){const nb=this.blasts.length,nr=this.rains.length;this._fireHit(h);for(let i=nb;i<this.blasts.length;i++)this.blasts[i].pid??=this.pid;for(let i=nr;i<this.rains.length;i++)this.rains[i].pid??=this.pid;}
+ _fireHit(h){
   const p=this.player,w=this.weapon,aw=this.awakened,kind=p.act.kind,skill=kind!=='basic';
   const atk=this.hero.atk*this.damageMult*this.weaponMult,mult=h.mult*(skill?1+.2*this.rank('artistry'):1)*(kind==='ult'&&this.legendary?1.3:1);
   const wind=w.elem==='wind';
@@ -211,7 +239,7 @@ class RiftGame{
     const orb=aw&&w.id==='star'&&h.shot==='orb';
     this.addShot({x:p.x+p.face*30,vx:Math.cos(a)*h.speed*p.face,vy:Math.sin(a)*h.speed*.35,r:h.r,dmg:base.dmg,kb:base.kb,heavy:base.heavy,pierce:(h.pierce||1)+(wind?1:0),kind:h.shot,skill:kind,
      splash:orb?80:h.splash?h.splash*(aw&&w.id==='blaze'?1.5:1):0,splashMult:aw&&w.id==='blaze'?.8:.5,homing:orb});}
-   this.emit('shoot',{x:p.x,y:p.y,face:p.face,kind:h.shot,elem:w.elem});
+   this.emit('shoot',{x:p.x,y:p.y,face:p.face,kind:h.shot,elem:w.elem,pid:this.pid});
   }else if(h.kind==='zap'){
    const pts=[[p.x+p.face*30,p.y]],hit=[];let from=this.nearestTarget(h.range),dmg=base.dmg;
    const jumps=(h.jumps||0)+(aw?1:0);
@@ -226,7 +254,7 @@ class RiftGame{
    this.rains.push({x:p.x+p.face*(h.width/2+40),y:p.y,w:h.width,h:150,t:h.duration,max:h.duration,tick:0,interval:h.duration/h.ticks,dmg:base.dmg,elem:w.elem});this.emit('rain',{x:p.x,face:p.face});
   }
  }
- addShot(o){const s={id:++this.serial,friendly:true,y:this.player.y,z:48,life:1.1,launch:0,hit:[],pierce:1,elem:this.weapon.elem,...o};this.shots.push(s);return s;}
+ addShot(o){const s={id:++this.serial,pid:this.pid,friendly:true,y:this.player.y,z:48,life:1.1,launch:0,hit:[],pierce:1,elem:this.weapon.elem,...o};this.shots.push(s);return s;}
  applyStatus(e,o){
   const el=o.elem,pw=this.elemPower,atk=this.hero.atk*this.weaponMult;
   if(el==='fire'){e.burn={t:2.5,tick:e.burn?.tick??.5,dps:atk*.42*pw*(o.heavy?1.4:1)};}
@@ -289,13 +317,13 @@ class RiftGame{
  hitPlayer(dmg,src={}){
   const p=this.player;if(this.state!=='playing')return 0;
   if(p.inv>0){
-   if(p.dash>0&&!p.perfectUsed&&this.time-p.dashStart<=RIFT_DASH.perfect){p.perfectUsed=true;this.perfects++;this.slow=Math.max(this.slow,.55);p.rift=Math.min(100,p.rift+18);p.mp=Math.min(p.maxMp,p.mp+10);if(this.rank('riposte')){p.riposte=true;p.dashCd=0;}this.score+=150;this.emit('perfect',{x:p.x,y:p.y});}
+   if(p.dash>0&&!p.perfectUsed&&this.time-p.dashStart<=RIFT_DASH.perfect){p.perfectUsed=true;this.perfects++;this.slow=Math.max(this.slow,.55);p.rift=Math.min(100,p.rift+18);p.mp=Math.min(p.maxMp,p.mp+10);if(this.rank('riposte')){p.riposte=true;p.dashCd=0;}this.score+=150;this.emit('perfect',{x:p.x,y:p.y,pid:this.pid});}
    return 0;
   }
   const d=Math.max(1,Math.round(dmg*(1-this.guard)));p.hp=Math.max(0,p.hp-d);this.damageTaken+=d;this.fightDamage+=d;
   p.inv=.75;p.hurt=.26;p.act=null;p.buffer=null;p.vx=(src.dir||(src.x!=null?Math.sign(p.x-src.x):-p.face)||1)*260;this.combo=0;
-  this.emit('hurt',{x:p.x,y:p.y,dmg:d});
-  if(p.hp<=0){this.state='lost';this.emit('defeat',{});}
+  this.emit('hurt',{x:p.x,y:p.y,dmg:d,pid:this.pid});
+  if(p.hp<=0){if(this.squad){p.down=true;p.act=null;p.dash=0;this.emit('down',{x:p.x,y:p.y,pid:this.pid});this.checkWipe();}else{this.state='lost';this.emit('defeat',{});}}
   return d;
  }
 
@@ -304,8 +332,10 @@ class RiftGame{
   if(this.state!=='playing')return;rawDt=clampN(rawDt,0,.05);
   if(this.hitstop>0){this.hitstop=Math.max(0,this.hitstop-rawDt);return;}
   let dt=rawDt;if(this.slow>0){this.slow=Math.max(0,this.slow-rawDt);dt*=.35;}
-  this.time+=dt;this.updatePlayer(dt,input);this.updateQueue(dt);
-  for(const e of this.enemies)this.updateEnemy(e,dt);
+  this.time+=dt;
+  if(this.squad){for(const c of this.squad)if(!c.player.down&&!c.gone)this.as(c,()=>this.updatePlayer(dt,c.pid===0?input:c.input));}else this.updatePlayer(dt,input);
+  this.updateQueue(dt);
+  for(const e of this.enemies){if(this.squad&&!e.dead)this.as(this.targetFor(e),()=>this.updateEnemy(e,dt));else this.updateEnemy(e,dt);}
   this.updateHazards(dt);this.updateShots(dt);this.updateBlasts(dt);
   this.comboT-=dt;if(this.comboT<=0)this.combo=0;
   this.enemies=this.enemies.filter(e=>!e.dead||(e.deadT+=dt)<.9);
@@ -343,7 +373,7 @@ class RiftGame{
  updateQueue(dt){
   if(!this.queue.length)return;const active=this.alive.length;
   for(const q of this.queue)q.delay-=dt;
-  while(this.queue.length&&this.queue[0].delay<=0&&active+1<=6){const q=this.queue.shift();this.enemies.push(this.makeEnemy(q.type,{side:q.side,elite:q.elite}));if(this.alive.length>=6)break;}
+  const cap=this.squad?6+2*(this.squad.length-1):6;while(this.queue.length&&this.queue[0].delay<=0&&active+1<=cap){const q=this.queue.shift();this.enemies.push(this.makeEnemy(q.type,{side:q.side,elite:q.elite}));if(this.alive.length>=cap)break;}
  }
  updateEnemy(e,dt){
   if(e.dead)return;const p=this.player;
@@ -399,14 +429,13 @@ class RiftGame{
   return false;
  }
  updateHazards(dt){
-  const p=this.player;
   for(const h of this.hazards){
    if(h.wind>0){h.wind-=dt;if(h.wind>0)continue;}
    if(!h.done){h.done=true;const owner=this.enemies.find(e=>e.id===h.owner);
     if(h.shape==='aim'){const a=Math.atan2(h.y2-h.y1,h.x2-h.x1),sp=h.speed||560;this.shots.push({id:++this.serial,friendly:false,x:h.x1,y:h.y1,z:46,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:12,life:1.6,dmg:h.dmg,kind:['seed','shard','skull','fireball'].includes(h.kind)?h.kind:'arrow',hit:[],owner:h.owner});}
     else{if((h.kind==='dash'||h.kind==='pounce')&&owner&&!owner.dead){owner.state='dash';owner.dash={x:h.x2,y:h.y2,t:h.kind==='pounce'?.16:.18};}
      if(h.kind==='charge'&&owner&&!owner.dead){owner.state='dash';owner.dash={x:h.tx,y:owner.y,t:.3};}
-     if(this.inHazard(h,p.x,p.y)){const dealt=this.hitPlayer(h.dmg,{x:h.x??h.x1});if(dealt&&owner)this.vampHeal(owner,dealt);if(h.push&&dealt)p.vx=Math.sign(p.x-(owner?.x??480))*520;}
+     this.eachHero(()=>{const p=this.player;if(this.inHazard(h,p.x,p.y)){const dealt=this.hitPlayer(h.dmg,{x:h.x??h.x1});if(dealt&&owner)this.vampHeal(owner,dealt);if(h.push&&dealt)p.vx=Math.sign(p.x-(owner?.x??480))*520;}});
      this.emit('impact',{kind:h.kind,x:h.x??(h.x1+h.x2)/2,y:h.y??h.y1,shape:h.shape,h});}
    }
    h.life-=dt;
@@ -414,24 +443,26 @@ class RiftGame{
   this.hazards=this.hazards.filter(h=>h.wind>0||h.life>0);
  }
  updateShots(dt){
-  const p=this.player;
   for(const s of this.shots){
    s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
    if(s.y<RIFT_FLOOR.top-30||s.y>RIFT_FLOOR.bottom+20||s.x<-60||s.x>1020)s.life=0;
    if(s.life<=0)continue;
-   if(s.friendly){
-    if(s.homing){let best=null,bd=420;for(const e of this.alive){if(s.hit.includes(e.id))continue;const d=Math.hypot(e.x-s.x,e.y-s.y);if(d<bd&&(e.x-s.x)*Math.sign(s.vx)>-20){bd=d;best=e;}}if(best){const sp=Math.hypot(s.vx,s.vy),a=Math.atan2(s.vy,s.vx),want=Math.atan2(best.y-s.y,best.x-s.x);let da=want-a;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;const na=a+clampN(da,-4*dt,4*dt);s.vx=Math.cos(na)*sp;s.vy=Math.sin(na)*sp;}}
-    for(const e of this.alive){if(s.hit.includes(e.id))continue;const reach=s.r+(e.boss?55:22);if(Math.abs(e.x-s.x)<reach&&Math.abs(e.y-s.y)<reach*.9+(e.boss?20:8)){s.hit.push(e.id);this.damageEnemy(e,{dmg:s.dmg,kb:s.kb||45,heavy:s.heavy,kind:s.skill,dir:Math.sign(s.vx),elem:s.elem});
-     if(s.splash){for(const o of this.alive)if(o!==e&&((o.x-e.x)/s.splash)**2+((o.y-e.y)/(s.splash*.5))**2<=1)this.damageEnemy(o,{dmg:s.dmg*s.splashMult,kb:60,kind:s.skill,dir:Math.sign(o.x-e.x)||1,elem:s.elem});this.emit('blast',{x:e.x,y:e.y,r:s.splash,elem:s.elem,small:true});}
-     s.pierce--;if(s.pierce<=0){s.life=0;break;}}}}
-   else if(Math.abs(p.x-s.x)<s.r+16&&Math.abs(p.y-s.y)<s.r+18){const dealt=this.hitPlayer(s.dmg,{dir:Math.sign(s.vx)});if(dealt&&s.owner){const o=this.enemies.find(e=>e.id===s.owner);if(o)this.vampHeal(o,dealt);}if(dealt||p.dash<=0)s.life=0;}
+   if(s.friendly&&this.squad&&s.pid!==this.pid){this.as(this.ctxOf(s.pid),()=>this.friendlyShot(s,dt));continue;}
+   if(s.friendly){this.friendlyShot(s,dt);continue;}
+   this.eachHero(()=>{const p=this.player;if(s.life>0&&Math.abs(p.x-s.x)<s.r+16&&Math.abs(p.y-s.y)<s.r+18){const dealt=this.hitPlayer(s.dmg,{dir:Math.sign(s.vx)});if(dealt&&s.owner){const o=this.enemies.find(e=>e.id===s.owner);if(o)this.vampHeal(o,dealt);}if(dealt||p.dash<=0)s.life=0;}});
   }
   this.shots=this.shots.filter(s=>s.life>0);
  }
+ friendlyShot(s,dt){
+    if(s.homing){let best=null,bd=420;for(const e of this.alive){if(s.hit.includes(e.id))continue;const d=Math.hypot(e.x-s.x,e.y-s.y);if(d<bd&&(e.x-s.x)*Math.sign(s.vx)>-20){bd=d;best=e;}}if(best){const sp=Math.hypot(s.vx,s.vy),a=Math.atan2(s.vy,s.vx),want=Math.atan2(best.y-s.y,best.x-s.x);let da=want-a;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;const na=a+clampN(da,-4*dt,4*dt);s.vx=Math.cos(na)*sp;s.vy=Math.sin(na)*sp;}}
+    for(const e of this.alive){if(s.hit.includes(e.id))continue;const reach=s.r+(e.boss?55:22);if(Math.abs(e.x-s.x)<reach&&Math.abs(e.y-s.y)<reach*.9+(e.boss?20:8)){s.hit.push(e.id);this.damageEnemy(e,{dmg:s.dmg,kb:s.kb||45,heavy:s.heavy,kind:s.skill,dir:Math.sign(s.vx),elem:s.elem});
+     if(s.splash){for(const o of this.alive)if(o!==e&&((o.x-e.x)/s.splash)**2+((o.y-e.y)/(s.splash*.5))**2<=1)this.damageEnemy(o,{dmg:s.dmg*s.splashMult,kb:60,kind:s.skill,dir:Math.sign(o.x-e.x)||1,elem:s.elem});this.emit('blast',{x:e.x,y:e.y,r:s.splash,elem:s.elem,small:true});}
+     s.pierce--;if(s.pierce<=0){s.life=0;break;}}}
+ }
  updateBlasts(dt){
-  for(const b of this.blasts){b.t-=dt;if(b.t<=0&&!b.done){b.done=true;for(const e of this.alive)if(((e.x-b.x)/(b.r+(e.boss?40:0)))**2+((e.y-b.y)/(b.r*.5+(e.boss?20:0)))**2<=1)this.damageEnemy(e,{dmg:b.dmg,kb:120,launch:b.launch,heavy:true,kind:b.hitKind||'ult',dir:Math.sign(e.x-b.x)||1,elem:b.elem});this.emit('blast',{x:b.x,y:b.y,r:b.r,elem:b.elem,small:b.kind==='flame'});}}
+  for(const b of this.blasts){b.t-=dt;if(b.t<=0&&!b.done){b.done=true;this.as(this.ctxOf(b.pid),()=>{for(const e of this.alive)if(((e.x-b.x)/(b.r+(e.boss?40:0)))**2+((e.y-b.y)/(b.r*.5+(e.boss?20:0)))**2<=1)this.damageEnemy(e,{dmg:b.dmg,kb:120,launch:b.launch,heavy:true,kind:b.hitKind||'ult',dir:Math.sign(e.x-b.x)||1,elem:b.elem});});this.emit('blast',{x:b.x,y:b.y,r:b.r,elem:b.elem,small:b.kind==='flame'});}}
   this.blasts=this.blasts.filter(b=>!b.done||b.t>-.4);
-  for(const r of this.rains){r.t-=dt;r.tick-=dt;if(r.tick<=0&&r.t>0){r.tick=r.interval;for(const e of this.alive)if(Math.abs(e.x-r.x)<=r.w/2&&Math.abs(e.y-r.y)<=r.h)this.damageEnemy(e,{dmg:r.dmg,kb:10,kind:'dot',elem:r.elem});}}
+  for(const r of this.rains){r.t-=dt;r.tick-=dt;if(r.tick<=0&&r.t>0){r.tick=r.interval;this.as(this.ctxOf(r.pid),()=>{for(const e of this.alive)if(Math.abs(e.x-r.x)<=r.w/2&&Math.abs(e.y-r.y)<=r.h)this.damageEnemy(e,{dmg:r.dmg,kb:10,kind:'dot',elem:r.elem});});}}
   this.rains=this.rains.filter(r=>r.t>0);
  }
  // ---------- bosses ----------
@@ -476,16 +507,16 @@ class RiftGame{
   this.clearT+=dt;if(this.clearT<1.1)return;
   if(this.fightDamage===0)this.score+=500*(1+this.region);
   if(this.isBossFight&&this.region===RIFT_REGIONS.length-1){this.score+=Math.max(0,Math.round(20000-this.time*12));this.state='won';this.emit('victory',{});return;}
-  if(this.isBossFight){const p=this.player;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.4);this.upgradeWeapon();}
+  if(this.isBossFight)this.eachAll(()=>{const p=this.player;if(!p.down)p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.4);this.upgradeWeapon();});
   this.offers=this.rollOffers();this.state=this.offers.length?'choice':'playing';
   if(this.state==='playing')this.advance();
  }
  rollOffers(){const pool=RIFT_BLESSINGS.filter(b=>this.rank(b.id)<b.max),out=[];if(this.wlv<RIFT_WEAPON_MAX&&!this.isBossFight&&this.random()<.35)out.push('forge');while(pool.length&&out.length<3)out.push(pool.splice(Math.floor(this.random()*pool.length),1)[0].id);return out;}
  choose(id){
   if(this.state!=='choice'||!this.offers.includes(id))return false;
-  if(id==='forge'){if(!this.upgradeWeapon())return false;this.offers=[];this.state='playing';this.advance();return true;}
+  if(id==='forge'){let up=false;this.eachAll(()=>{if(this.upgradeWeapon())up=true;});if(!up)return false;this.offers=[];this.state='playing';this.advance();return true;}
   const b=RIFT_BLESSINGS.find(x=>x.id===id);if(this.rank(id)>=b.max)return false;
-  this.blessings[id]=this.rank(id)+1;if(id==='vigor'){this.player.maxHp+=25;this.player.hp=Math.min(this.player.maxHp,this.player.hp+25);}
+  this.blessings[id]=this.rank(id)+1;if(id==='vigor')this.eachAll(()=>{this.player.maxHp+=25;this.player.hp=Math.min(this.player.maxHp,this.player.hp+25);});
   this.offers=[];this.state='playing';this.advance();return true;
  }
  advance(){if(this.fight<2)this.fight++;else{this.fight=0;this.region++;}this.beginFight();}
