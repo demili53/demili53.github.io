@@ -47,7 +47,18 @@ function injectStyle(){if(styled)return;styled=true;const s=document.createEleme
 .coop-players li{padding:6px 12px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff22;color:#efeaff;font-size:13px;font-weight:800}
 .coop-players li.me{border-color:#ffc27a;color:#ffe2b0}
 .coop-msg{min-height:1.4em;font-size:13px;color:#b9b3d6;margin:0}
-.coop-msg.err{color:#ff9a9a}`;document.head.append(s);}
+.coop-msg.err{color:#ff9a9a}
+.coop-rooms{margin:12px auto 0;max-width:520px;text-align:left}
+.coop-rooms h3{font-size:13px;font-weight:900;color:#efeaff;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.coop-rooms h3 small{font-weight:700;color:#9a94b8;font-size:11px}
+.coop-rooms ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:190px;overflow:auto}
+.coop-rooms li button{width:100%;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff0d;color:#efeaff;font-size:13px;cursor:pointer;text-align:left}
+.coop-rooms li button:hover{border-color:#ffc27a;background:#ffffff18}
+.coop-rooms .g{font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px;background:#ffffff1c;white-space:nowrap}
+.coop-rooms .g.rift{color:#ffb38a}.coop-rooms .g.shooter{color:#7fe3ff}.coop-rooms .g.ship{color:#9fffb0}
+.coop-rooms .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.coop-rooms .n{font-size:12px;color:#b9b3d6;white-space:nowrap}
+.coop-rooms .empty{font-size:12px;color:#9a94b8;padding:6px 2px}`;document.head.append(s);}
 
 /** 방 만들기/참가 화면을 root에 그린다.
  *  opts: {game, max, btnClass, primaryClass, hint, onJoin(conn), onStart(conn), onBack(), onClose(info)} */
@@ -93,9 +104,46 @@ function lobby(root,opts){
  function leave(silent){if(conn){const c=conn;conn=null;c.close();}render();if(!silent)say('');}
  render();
  return{get conn(){return conn;},leave,render,say,
+  /** 방 목록에서 누른 방으로 바로 들어간다. */
+  joinCode(code){if(/^\d{4}$/.test(code))go('join',code);},
   /** 게임이 끝나 방 화면으로 돌아올 때(연결은 그대로). */
   show(){render();}};
 }
 
-window.CoopNet={connect,lobby,serverUrl,REASONS};
+const GAME_INFO={rift:{name:'던전엔드레곤',page:'/arcade/rift-blade.html'},shooter:{name:'1945EX',page:'/arcade/space-shooter.html'},ship:{name:'리그오브배틀쉽',page:'https://ship.partygame.pe.kr/'}};
+/** 열린 방 목록(던전엔드레곤·1945EX·리그오브배틀쉽). 같은 게임 방은 onJoin(code), 다른 게임 방은 그 게임 페이지로 보낸다. */
+function roomList(root,{game,onJoin}={}){
+ injectStyle();
+ const box=document.createElement('div');box.className='coop-rooms';box.setAttribute('aria-live','polite');
+ const head=document.createElement('h3');head.textContent='지금 열린 방';const note=document.createElement('small');head.append(note);
+ const ul=document.createElement('ul');box.append(head,ul);root.append(box);
+ const url=serverUrl().replace(/^ws/,'http')+'/rooms';let timer=0,busy=false;
+ function draw(rooms){
+  ul.replaceChildren();
+  if(!rooms.length){const li=document.createElement('li');li.className='empty';li.textContent='열린 방이 없습니다. 방을 만들어 친구를 불러 보세요.';ul.append(li);return;}
+  rooms.sort((a,b)=>(a.game===game?0:1)-(b.game===game?0:1));
+  for(const r of rooms){const info=GAME_INFO[r.game];if(!info)continue;
+   const li=document.createElement('li'),b=document.createElement('button');b.type='button';
+   const g=document.createElement('span');g.className='g '+r.game;g.textContent=info.name;
+   const t=document.createElement('span');t.className='t';t.textContent=(r.locked?'🔒 ':'')+(r.game==='ship'?r.host:`${r.host} 님의 방`);
+   const n=document.createElement('span');n.className='n';n.textContent=`${r.players}/${r.max}명${r.playing?' · 진행 중':''} 참가 →`;
+   b.append(g,t,n);b.onclick=()=>{
+    if(r.game===game&&onJoin)onJoin(String(r.code));
+    else if(r.game==='ship')location.href=info.page+'?room='+encodeURIComponent(r.code);
+    else location.href=info.page+'?join='+encodeURIComponent(r.code);};
+   li.append(b);ul.append(li);}
+ }
+ async function refresh(){
+  if(busy||document.hidden||!box.isConnected||!box.offsetParent)return;busy=true;
+  try{const res=await fetch(url,{cache:'no-store'});const j=await res.json();draw(Array.isArray(j.rooms)?j.rooms:[]);note.textContent='5초마다 새로 고침';}
+  catch{ul.replaceChildren();const li=document.createElement('li');li.className='empty';li.textContent='방 목록 서버에 연결할 수 없습니다.';ul.append(li);note.textContent='';}
+  finally{busy=false;}
+ }
+ refresh();timer=setInterval(refresh,5000);document.addEventListener('visibilitychange',refresh);
+ return{refresh,stop(){clearInterval(timer);}};
+}
+/** ?join=1234 로 들어오면 그 방 코드 */
+const joinParam=()=>{const c=new URLSearchParams(location.search).get('join');return c&&/^\d{4}$/.test(c)?c:null;};
+
+window.CoopNet={connect,lobby,roomList,joinParam,serverUrl,REASONS};
 })();

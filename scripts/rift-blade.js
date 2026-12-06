@@ -249,6 +249,9 @@ const coopView=document.createElement('section');coopView.id='coopView';coopView
 coopView.innerHTML='<div class="rb-kicker">CO-OP</div><h2>함께 하기</h2><p class="rb-desc" id="coopHero"></p><div id="coopLobby"></div>';
 $('menuView').after(coopView);
 {const b=document.createElement('button');b.className='rb-btn';b.id='coopBtn';b.type='button';b.textContent='👥 친구와 함께 하기 (협동 최대 3명)';b.style.marginLeft='8px';b.onclick=openCoop;$('startBtn').after(b);}
+const roomBox=document.createElement('div');$('menuView').append(roomBox);
+let roomsUI=null;if(window.CoopNet)roomsUI=CoopNet.roomList(roomBox,{game:'rift',onJoin:code=>{openCoop();lobby.joinCode(code);}});
+if(window.CoopNet&&CoopNet.joinParam())setTimeout(()=>{openCoop();lobby.joinCode(CoopNet.joinParam());history.replaceState(null,'',location.pathname);},0);
 function openCoop(){
  if(!window.CoopNet){$('heroDesc').textContent='함께 하기를 불러오지 못했습니다. 새로고침해 주세요.';return;}
  const w=RIFT_WEAPONS[heroId].find(x=>x.id===weaponOf(heroId));$('coopHero').textContent=`내 영웅: ${RIFT_HEROES[heroId].title} · ${w.name} — 바꾸려면 혼자 하기 화면에서 고르세요.`;

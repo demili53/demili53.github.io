@@ -811,6 +811,7 @@
     startBtn.classList.toggle('hidden', mode === 'upgrade');
     quitBtn.classList.toggle('hidden', mode !== 'pause' && !(net && mode === 'over'));
     const coopP = el('coopPanel'), coopB = el('coopBtn');
+    el('roomBox')?.classList.toggle('hidden', !!net || (mode !== 'title' && mode !== 'over'));
     if (coopP) { coopP.classList.toggle('hidden', mode !== 'coop'); coopB.classList.toggle('hidden', !!net || (mode !== 'title' && mode !== 'over')); }
     if (mode === 'coop') { shipPanel.classList.add('hidden'); startBtn.classList.add('hidden'); overlayTitle.textContent = '함께 하기'; overlayText.textContent = `내 기체: ${C.SHIPS[selectedShip].name} — 바꾸려면 혼자 하기 화면에서 고르세요.`; return; }
     if (mode !== 'over') { startBtn.disabled = false; quitBtn.textContent = '그만하기'; }
@@ -912,6 +913,10 @@
       onClose: () => { if (net) { net = null; state = 'title'; G = null; } showOverlay('coop'); syncControls(); } });
     showOverlay('coop');
   });
+  function openCoop() { coopBtn.click(); }
+  const roomBox = document.createElement('div'); roomBox.id = 'roomBox'; coopBtn.parentElement.after(roomBox);
+  if (window.CoopNet) CoopNet.roomList(roomBox, { game: 'shooter', onJoin: code => { openCoop(); lobby?.joinCode(code); } });
+  if (window.CoopNet && CoopNet.joinParam()) setTimeout(() => { const code = CoopNet.joinParam(); history.replaceState(null, '', location.pathname); openCoop(); lobby?.joinCode(code); }, 0);
   function makePilot(pid, ship, name, x) {
     return { pid, name, ship, weapon: 'vulcan', level: 1, sub: null, subT: 0, optionT: 0, muzzle: 0, ghostT: 0, beam: null, storm: null, bombs: 2, shield: false,
       player: { x, y: H - 90, invuln: 2, cooldown: 0, tilt: 0, dead: 0 } };
