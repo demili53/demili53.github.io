@@ -386,7 +386,7 @@
         footer{padding-top:22px!important;padding-bottom:24px!important}nav{display:flex;gap:12px 22px;flex-wrap:wrap}p{margin:16px 0 0;line-height:1.6}
 
         :host{margin-top:42px;background:#101722;border-color:#293448;color:#8396b2}footer{display:flex;justify-content:space-between;gap:24px;align-items:center;min-height:100px}nav{gap:10px 20px}nav a{font-size:11px;color:#a5b6cf}nav a:hover{color:#ffbf8a}p{font-size:10px;line-height:1.8;margin:0;max-width:245px;text-align:right}@media(max-width:650px){footer{align-items:start;flex-direction:column;gap:18px;padding-top:24px!important;padding-bottom:24px!important}p{text-align:left;max-width:none}nav{gap:10px 18px}}
-      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/account.html">회원 계정</a><a href="/arcade/space-shooter.html">1945EX</a><a href="/arcade/navy-defense.html">학익진 디펜스</a><a href="/arcade/random-defense.html">랜덤타워디펜스</a><a href="/arcade/shadow-sniper.html">윌리를 찾아 보자</a></nav><p>© ${new Date().getFullYear()} PartyGame. 1945EX · 무료 브라우저 게임.</p></footer>`;
+      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/account.html">회원 계정</a><a href="/arcade/space-shooter.html">1945EX</a><a href="/arcade/navy-defense.html">학익진 디펜스</a><a href="/arcade/random-defense.html">랜덤타워디펜스</a><a href="/arcade/shadow-sniper.html">윌리를 찾아 보자</a></nav><p>© ${new Date().getFullYear()} PartyGame. 무료 브라우저 게임 모음.</p></footer>`;
     }
   }
   customElements.define('site-header', SiteHeader);

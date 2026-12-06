@@ -20,9 +20,15 @@ for (const [file, url] of games) {
 assert.match(read('arcade/random-defense.html'), /<script id="gameLogic">/);
 assert.match(read('arcade/random-defense.html'), /id="gameGuide"/);
 assert.match(read('arcade/random-defense.html'), /<details>/);
-// The home page opens 1945EX, the first game.
-assert.match(read('index.html'), /http-equiv="refresh" content="0;url=\/arcade\/space-shooter.html"/);
-assert(read('index.html').includes(`rel="canonical" href="${origin}/arcade/space-shooter.html"`));
+// The home page is the game list with the open-room list (no redirect).
+{ const home = read('index.html');
+  assert(!home.includes('http-equiv="refresh"'), 'home does not redirect');
+  assert(home.includes(`rel="canonical" href="${origin}/"`));
+  assert.equal((home.match(/<h1\b/g) || []).length, 1);
+  assert.match(home, /<meta name="description" content="[^"]{30,}"/);
+  assert.match(home, /CoopNet\.roomList\(/, 'home shows open rooms');
+  for (const [, url] of games) assert(home.includes(`href="${url}"`), `home lists ${url}`);
+  assert(home.includes('href="https://ship.partygame.pe.kr/"') && home.includes('href="/fortune/tarot.html"')); }
 for (const file of ['arcade/index.html', 'arcade/dawn-bastion.html']) {
   assert.match(read(file), /http-equiv="refresh" content="0;url=\/arcade\/random-defense.html"/);
   assert(read(file).includes(`rel="canonical" href="${origin}/arcade/random-defense.html"`));
@@ -33,7 +39,7 @@ assert(tarot.includes(`rel="canonical" href="${origin}/fortune/tarot.html"`));
 assert.match(tarot, /<meta name="description" content="[^"]{30,}"/);
 assert.equal((tarot.match(/<h1\b/g) || []).length, 1);
 assert([...tarot.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; }).some(d => { return d['@type'] === 'WebApplication' && d.url === origin + '/fortune/tarot.html' && !d.aggregateRating; }));
-assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/exaone/', origin + '/fortune/tarot.html', 'https://ship.partygame.pe.kr/'].sort());
+assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/', origin + '/exaone/', origin + '/fortune/tarot.html', 'https://ship.partygame.pe.kr/'].sort());
 assert(!read('robots.txt').includes('blog'));
 assert.match(read('404.html'), /noindex, follow/);
 for (const dir of ['blog', 'ai-ranking', 'game-ranking', 'webtoon-ranking', 'downloads']) assert(!fs.existsSync(path.join(root, dir)), dir);
@@ -66,7 +72,7 @@ for (const [file, url] of [...games, ['fortune/tarot.html', '/fortune/tarot.html
   assert(main.image && main.publisher && main.offers, `${file}: schema image/publisher/offers`);
   assert(entities.some(d => d['@type'] === 'BreadcrumbList'), `${file}: breadcrumb`);
 }
-assert.equal((read('sitemap.xml').match(/<image:loc>/g) || []).length, games.length + 2); // + tarot + 리그오브배틀쉽
+assert.equal((read('sitemap.xml').match(/<image:loc>/g) || []).length, games.length + 3); // + home + tarot + 리그오브배틀쉽
 const shell = read('scripts/site-layout.js');
 assert(!/\/blog\/|\/ai-ranking\/|\/webtoon-ranking\//.test(shell));
-console.log('PASS: share images, og/twitter, schema, cross links, image sitemap, playable defense homepage, games and tarot sitemap, metadata/schema, legacy redirects, removed content, local links and 404');
+console.log('PASS: share images, og/twitter, schema, cross links, image sitemap, game-list homepage, games and tarot sitemap, metadata/schema, legacy redirects, removed content, local links and 404');

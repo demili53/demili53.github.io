@@ -9,7 +9,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 const APPS = [
-  { id: 'partygame', url: '/', name: 'PartyGame 무료 게임', short: 'PartyGame', description: '1945EX와 무료 브라우저 게임 모음', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'gamepad' },
+  { id: 'partygame', url: '/', name: 'PartyGame 무료 게임', short: 'PartyGame', description: '무료 브라우저 게임 모음과 함께 할 열린 방', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'gamepad' },
   { id: 'space-shooter', url: '/arcade/space-shooter.html', name: '1945EX', short: '1945EX', description: '세로 스크롤 비행기 슈팅', bg: ['#2c66b0', '#0e2244'], fg: '#d6ecff', paths: '<path d="m12 3 8 17-8-4-8 4 8-17Zm0 0v13"/>' },
   { id: 'navy-defense', url: '/arcade/navy-defense.html', name: '학익진 디펜스', short: '학익진 디펜스', description: '조선 수군 함대 디펜스', bg: ['#2f6f9a', '#0f2238'], fg: '#ffe2a8', paths: '<path d="M4 15h16l-2.5 4.5h-11L4 15Z"/><path d="M12 3v12M12 4l6 7h-6M12 6 7 11h5"/>' },
   { id: 'rift-blade', url: '/arcade/rift-blade.html', name: '던전엔드레곤', short: '던전엔드레곤', description: '횡스크롤 액션 로그라이트', bg: ['#7b2f45', '#2a1220'], fg: '#ffd1a9', paths: '<path d="m4 3 7 7m2 3 7 7M3 3l1 5 12 12 4-4L8 4 3 3Zm0 18 5-5m8-8 5-5m-5 0h5v5M3 16l5 5"/>' },

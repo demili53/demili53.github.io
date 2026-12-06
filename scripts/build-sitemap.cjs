@@ -8,7 +8,8 @@ const root = path.join(__dirname, '..');
 const origin = 'https://partygame.pe.kr';
 
 const PAGES = [
-  { file: 'arcade/space-shooter.html', url: '/arcade/space-shooter.html', changefreq: 'weekly', priority: '1.0' }, // first game: / opens it
+  { file: 'index.html', url: '/', changefreq: 'daily', priority: '1.0' }, // game list and open rooms
+  { file: 'arcade/space-shooter.html', url: '/arcade/space-shooter.html', changefreq: 'weekly', priority: '0.9' },
   { file: 'exaone/index.html', url: '/exaone/', changefreq: 'weekly', priority: '0.9', image: false },
   ...['navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front', 'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper']
     .map(id => ({ file: `arcade/${id}.html`, url: `/arcade/${id}.html`, changefreq: 'monthly', priority: '0.8' })),
