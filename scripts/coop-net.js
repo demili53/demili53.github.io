@@ -79,20 +79,29 @@ function lobby(root,opts){
  const rooms=el('div',{className:'coop-lobby-rooms'});
  const startBtn=btn('함께 시작 →',true,()=>{if(conn?.isHost&&conn.players.length>=2)opts.onStart?.(conn);});
  const leaveBtn=btn('방 나가기',false,()=>leave());
+ // 방 공유: 이 링크를 연 친구는 이 방 대기실로 바로 들어온다(?join=코드).
+ const shareBtn=btn('🔗 방 공유',false,()=>shareRoom());
+ async function shareRoom(){
+  if(!conn?.code)return;const url=location.origin+location.pathname+'?join='+conn.code;
+  const title=document.title.split(/[·|]/)[0].trim()||'PartyGame';
+  if(navigator.share){try{await navigator.share({title:`${title} 함께 하기`,text:`${conn.name(0)} 님의 ${title} 방에 들어와요`,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(url);say('방 링크를 복사했어요. 친구에게 보내 주세요.');}
+  catch{say('이 링크를 친구에게 보내 주세요: '+url);}
+ }
  pick.append(
   el('p',{className:'coop-msg',textContent:opts.hint||`친구와 최대 ${opts.max}명까지 함께 합니다.`}),
   el('div',{className:'coop-row'},[nameIn,btn('방 만들기',true,()=>go('create'))]),
   rooms,
   btn('← 혼자 하기로',false,()=>{leave();opts.onBack?.();}));
- room.append(roomTitle,list,wait,el('div',{className:'coop-row'},[startBtn,leaveBtn]));
+ room.append(roomTitle,list,wait,el('div',{className:'coop-row'},[startBtn,shareBtn,leaveBtn]));
  root.replaceChildren(pick,room,msg);
  let roomsView=null;
  function render(){
   const inRoom=!!conn&&conn.slot>=0;pick.hidden=inRoom;room.hidden=!inRoom;if(!inRoom)return;
   roomTitle.textContent=`대기실 · ${conn.players.length}/${opts.max}명`;
   list.replaceChildren(...conn.players.map(p=>el('li',{className:p.slot===conn.slot?'me':'',textContent:(p.slot===0?'👑 ':'')+p.name})));
-  startBtn.hidden=!conn.isHost;startBtn.disabled=conn.players.length<2;
-  wait.textContent=conn.isHost?(conn.players.length<2?'친구가 방 목록에서 이 방을 누르면 들어옵니다':`${conn.players.length}명 모였습니다. 시작을 누르세요`):'방장이 시작하길 기다리는 중…';
+  startBtn.hidden=!conn.isHost;startBtn.disabled=conn.players.length<2;shareBtn.hidden=conn.players.length>=opts.max;
+  wait.textContent=conn.isHost?(conn.players.length<2?'방을 공유하거나, 친구가 방 목록에서 이 방을 누르면 들어옵니다':`${conn.players.length}명 모였습니다. 시작을 누르세요`):'방장이 시작하길 기다리는 중…';
  }
  function go(mode,code){
   leave(true);const name=nameIn.value.trim().slice(0,12);try{localStorage.setItem('coopName',name);}catch{}
