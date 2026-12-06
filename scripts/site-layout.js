@@ -2,6 +2,7 @@
 (() => {
   const menus = [
     { url: '/arcade/space-shooter.html', label: '1945EX', description: '비행기 슈팅', group: 'games', paths: '<path d="m12 3 8 17-8-4-8 4 8-17Zm0 0v13"/>' },
+    { url: 'https://ship.partygame.pe.kr/', label: '리그오브배틀쉽', description: '해상 전투 팀 대전', group: 'games', paths: '<path d="M3 15h18l-3 5H6l-3-5Z"/><path d="M6 15v-4h9l3 4M9 11V7h4v4M13 9h6"/>' },
     { url: '/arcade/navy-defense.html', label: '학익진 디펜스', description: '수군 함대 디펜스', group: 'games', paths: '<path d="M4 15h16l-2.5 4.5h-11L4 15Z"/><path d="M12 3v12M12 4l6 7h-6M12 6 7 11h5"/>' },
     { url: '/arcade/random-defense.html', label: '랜덤타워디펜스', description: '타워 디펜스', group: 'games', paths: '<path d="M4 21V7h4V3h8v4h4v14M3 21h18M8 11h1m6 0h1M10 21v-6h4v6"/>' },
     { url: '/arcade/rift-blade.html', label: '던전엔드레곤 RPG', description: '액션 · 성장', group: 'games', paths: '<path d="m4 3 7 7m2 3 7 7M3 3l1 5 12 12 4-4L8 4 3 3Zm0 18 5-5m8-8 5-5m-5 0h5v5M3 16l5 5"/>' },
@@ -10,7 +11,6 @@
     { url: '/arcade/lantern-keeper.html', label: '뱀파이어 온라인', description: '10분 생존 액션', group: 'games', paths: '<path d="M9 3h6M12 3v2M7 9a5 5 0 0 1 10 0v7a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V9Zm0 0h10M12 12c1.4 1.3 1.4 3 0 4-1.4-1-1.4-2.7 0-4ZM9 21h6"/>' },
     { url: '/arcade/exam-sneak.html', label: '들키면 재수', description: 'AI 수능 컨닝', group: 'games', paths: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 12h6M9 15h3"/><circle cx="17" cy="17" r="3.2"/><path d="m19.3 19.3 2 2"/>' },
     { url: '/arcade/town-defense.html', label: '우리동네 디펜스', description: '골목 타워 디펜스', group: 'games', paths: '<path d="M3 10 12 3l9 7"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6M8 12h2m4 0h2"/>' },
-    { url: 'https://ship.partygame.pe.kr/', label: '배틀쉽 온라인', description: '해상 전투 팀 대전', group: 'games', paths: '<path d="M3 15h18l-3 5H6l-3-5Z"/><path d="M6 15v-4h9l3 4M9 11V7h4v4M13 9h6"/>' },
     { url: '/arcade/shadow-sniper.html', label: '윌리를 찾아 보자', description: '관찰 · 저격', group: 'games', paths: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>' },
     { url: '/fortune/tarot.html', label: '무료 타로점', description: '오늘의 카드', group: 'games', paths: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3L12 8Z"/>' },
     { url: '/exaone/', label: 'EXAONE Agent', description: '로컬 AI 도구', group: 'tools', paths: '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4M9 9h6v6H9z"/>' }

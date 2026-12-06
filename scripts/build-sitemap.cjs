@@ -13,7 +13,7 @@ const PAGES = [
   ...['navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front', 'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper']
     .map(id => ({ file: `arcade/${id}.html`, url: `/arcade/${id}.html`, changefreq: 'monthly', priority: '0.8' })),
   { file: 'fortune/tarot.html', url: '/fortune/tarot.html', changefreq: 'monthly', priority: '0.8' },
-  // 배틀쉽 온라인 lives on its own subdomain (another repository). Search engines may skip a URL on another host
+  // 리그오브배틀쉽 lives on its own subdomain (another repository). Search engines may skip a URL on another host
   // unless that host is verified in the same Search Console property; listed on request.
   { href: 'https://ship.partygame.pe.kr/', image: 'https://ship.partygame.pe.kr/og.png', changefreq: 'weekly', priority: '0.8' }
 ];
