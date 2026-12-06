@@ -42,7 +42,9 @@ function injectStyle(){if(styled)return;styled=true;const s=document.createEleme
 .coop-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;width:100%}
 .coop-box input{background:#0d0c18;border:1px solid #3b3558;color:#fff;border-radius:10px;min-height:40px;padding:6px 12px;font-size:15px;font-weight:700;width:150px;text-align:center}
 .coop-box input.coop-code{width:110px;letter-spacing:.2em;font-size:18px}
-.coop-code-big{font-size:34px;font-weight:900;letter-spacing:.25em;color:#ffe2b0;line-height:1.1}
+.coop-room-title{font-size:18px;font-weight:900;color:#ffe2b0;margin:0}
+.coop-lobby-rooms{width:100%}.coop-lobby-rooms .coop-rooms{margin:4px 0 0;max-width:none}
+.coop-rooms .g[hidden]{display:none}
 .coop-players{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .coop-players li{padding:6px 12px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff22;color:#efeaff;font-size:13px;font-weight:800}
 .coop-players li.me{border-color:#ffc27a;color:#ffe2b0}
@@ -69,29 +71,28 @@ function lobby(root,opts){
  const btn=(text,primary,onclick)=>el('button',{type:'button',className:(opts.btnClass||'')+(primary?' '+(opts.primaryClass||''):''),textContent:text,onclick});
  let savedName='';try{savedName=localStorage.getItem('coopName')||'';}catch{}
  const nameIn=el('input',{maxLength:12,placeholder:'내 이름',value:savedName,ariaLabel:'내 이름'});
- const codeIn=el('input',{className:'coop-code',maxLength:4,inputMode:'numeric',placeholder:'코드',ariaLabel:'방 코드'});
- codeIn.oninput=()=>{codeIn.value=codeIn.value.replace(/\D/g,'').slice(0,4);};
  const msg=el('p',{className:'coop-msg',role:'status'});
  const say=(t,err)=>{msg.textContent=t;msg.classList.toggle('err',!!err);};
  const pick=el('div',{className:'coop-box'});
  const room=el('div',{className:'coop-box',hidden:true});
- const codeBig=el('div',{className:'coop-code-big'}),list=el('ul',{className:'coop-players'}),wait=el('p',{className:'coop-msg'});
+ const roomTitle=el('h3',{className:'coop-room-title'}),list=el('ul',{className:'coop-players'}),wait=el('p',{className:'coop-msg'});
+ const rooms=el('div',{className:'coop-lobby-rooms'});
  const startBtn=btn('함께 시작 →',true,()=>{if(conn?.isHost&&conn.players.length>=2)opts.onStart?.(conn);});
  const leaveBtn=btn('방 나가기',false,()=>leave());
  pick.append(
-  el('p',{className:'coop-msg',textContent:opts.hint||`친구와 최대 ${opts.max}명까지 함께 합니다. 방을 만들고 코드를 알려 주세요.`}),
-  el('div',{className:'coop-row'},[nameIn]),
-  el('div',{className:'coop-row'},[btn('방 만들기',true,()=>go('create')),btn('빠른 참가',false,()=>go('quick'))]),
-  el('div',{className:'coop-row'},[codeIn,btn('코드로 참가',false,()=>{if(codeIn.value.length!==4){say('방 코드 4자리를 넣어 주세요',true);codeIn.focus();return;}go('join',codeIn.value);})]),
+  el('p',{className:'coop-msg',textContent:opts.hint||`친구와 최대 ${opts.max}명까지 함께 합니다.`}),
+  el('div',{className:'coop-row'},[nameIn,btn('방 만들기',true,()=>go('create'))]),
+  rooms,
   btn('← 혼자 하기로',false,()=>{leave();opts.onBack?.();}));
- room.append(el('small',{textContent:'방 코드',style:'color:#b9b3d6;font-weight:800'}),codeBig,list,wait,el('div',{className:'coop-row'},[startBtn,leaveBtn]));
+ room.append(roomTitle,list,wait,el('div',{className:'coop-row'},[startBtn,leaveBtn]));
  root.replaceChildren(pick,room,msg);
+ let roomsView=null;
  function render(){
   const inRoom=!!conn&&conn.slot>=0;pick.hidden=inRoom;room.hidden=!inRoom;if(!inRoom)return;
-  codeBig.textContent=conn.code;
+  roomTitle.textContent=`대기실 · ${conn.players.length}/${opts.max}명`;
   list.replaceChildren(...conn.players.map(p=>el('li',{className:p.slot===conn.slot?'me':'',textContent:(p.slot===0?'👑 ':'')+p.name})));
   startBtn.hidden=!conn.isHost;startBtn.disabled=conn.players.length<2;
-  wait.textContent=conn.isHost?(conn.players.length<2?'친구가 들어오길 기다리는 중… 코드를 알려 주세요':`${conn.players.length}명 모였습니다. 시작을 누르세요`):'방장이 시작하길 기다리는 중…';
+  wait.textContent=conn.isHost?(conn.players.length<2?'친구가 방 목록에서 이 방을 누르면 들어옵니다':`${conn.players.length}명 모였습니다. 시작을 누르세요`):'방장이 시작하길 기다리는 중…';
  }
  function go(mode,code){
   leave(true);const name=nameIn.value.trim().slice(0,12);try{localStorage.setItem('coopName',name);}catch{}
@@ -101,8 +102,9 @@ function lobby(root,opts){
   c.on('close',info=>{if(conn!==c)return;conn=null;render();if(!info.byMe){say(info.text,true);opts.onClose?.(info);}});
   opts.onJoin?.(c);
  }
- function leave(silent){if(conn){const c=conn;conn=null;c.close();}render();if(!silent)say('');}
+ function leave(silent){if(conn){const c=conn;conn=null;c.close();}render();if(!silent)say('');roomsView?.refresh();}
  render();
+ roomsView=roomList(rooms,{game:opts.game,only:true,onJoin:code=>go('join',code)});
  return{get conn(){return conn;},leave,render,say,
   /** 방 목록에서 누른 방으로 바로 들어간다. */
   joinCode(code){if(/^\d{4}$/.test(code))go('join',code);},
@@ -112,20 +114,20 @@ function lobby(root,opts){
 
 const GAME_INFO={rift:{name:'던전엔드레곤',page:'/arcade/rift-blade.html'},shooter:{name:'1945EX',page:'/arcade/space-shooter.html'},ship:{name:'리그오브배틀쉽',page:'https://ship.partygame.pe.kr/'}};
 /** 열린 방 목록(던전엔드레곤·1945EX·리그오브배틀쉽). 같은 게임 방은 onJoin(code), 다른 게임 방은 그 게임 페이지로 보낸다. */
-function roomList(root,{game,onJoin}={}){
+function roomList(root,{game,onJoin,only}={}){
  injectStyle();
  const box=document.createElement('div');box.className='coop-rooms';box.setAttribute('aria-live','polite');
  const head=document.createElement('h3');head.textContent='지금 열린 방';const note=document.createElement('small');head.append(note);
  const ul=document.createElement('ul');box.append(head,ul);root.append(box);
  const url=serverUrl().replace(/^ws/,'http')+'/rooms';let timer=0,busy=false;
  function draw(rooms){
-  ul.replaceChildren();
-  if(!rooms.length){const li=document.createElement('li');li.className='empty';li.textContent='열린 방이 없습니다. 방을 만들어 친구를 불러 보세요.';ul.append(li);return;}
+  ul.replaceChildren();if(only)rooms=rooms.filter(r=>r.game===game);
+  if(!rooms.length){const li=document.createElement('li');li.className='empty';li.textContent=only?'열린 방이 없습니다. 방을 만들면 친구 화면의 방 목록에 나타납니다.':'열린 방이 없습니다. 방을 만들어 친구를 불러 보세요.';ul.append(li);return;}
   rooms.sort((a,b)=>(a.game===game?0:1)-(b.game===game?0:1));
   for(const r of rooms){const info=GAME_INFO[r.game];if(!info)continue;
    const li=document.createElement('li'),b=document.createElement('button');b.type='button';
    const g=document.createElement('span');g.className='g '+r.game;g.textContent=info.name;
-   const t=document.createElement('span');t.className='t';t.textContent=(r.locked?'🔒 ':'')+(r.game==='ship'?r.host:`${r.host} 님의 방`);
+   const t=document.createElement('span');t.className='t';t.textContent=(r.locked?'🔒 ':'')+(r.game==='ship'?r.host:`${r.host} 님의 방`);if(only)g.hidden=true;
    const n=document.createElement('span');n.className='n';n.textContent=`${r.players}/${r.max}명${r.playing?' · 진행 중':''} 참가 →`;
    b.append(g,t,n);b.onclick=()=>{
     if(r.game===game&&onJoin)onJoin(String(r.code));

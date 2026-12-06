@@ -274,7 +274,7 @@ function wireConn(c){
  });
  c.on('left',m=>{if(net&&net.host&&net.conn===c){const pid=net.pidOf[m.slot];if(pid!=null){game.dropAlly(pid);const n=game.squad[pid]?.name||'동료';addText(480,200,`${n} 님이 나갔습니다`,'#ffb0b0',20,2);}}});
  c.on('start',m=>beginGuest(c,m));
- c.on('s',m=>{if(net&&!net.host&&net.conn===c)applySnap(m);});
+ c.on('s',m=>{if(net&&!net.host&&net.conn===c){net.lastSnap=performance.now();applySnap(m);}});
  c.picks=picks;
 }
 function hostStart(c){
@@ -293,7 +293,7 @@ function beginGuest(c,m){
  for(const q of list.filter(q=>q.pid>0).sort((a,b)=>a.pid-b.pid))game.addAlly(q.hero,q.weapon,String(q.name||''));
  if(!game.squad)game.addAlly('blade');game.squad[0].name=String(first.name||'');
  game.start();game.drainEvents();game._swap(game.squad[mine.pid]||game.squad[0]);
- net={conn:c,host:false,me:mine.pid,lastIn:0,inKey:''};
+ net={conn:c,host:false,me:mine.pid,lastIn:0,inKey:'',lastSnap:performance.now()};
  prevState='playing';fx=[];texts=[];hpTrail=1;show(null);canvas.focus();
 }
 function leaveNet(){if(lobby)lobby.leave();net=null;}
@@ -317,11 +317,13 @@ function applySnap(m){
 function guestFrame(dt){
  const g=game,k=Math.min(1,dt*14);
  const ease=o=>{if(o.tx===undefined)return;if(Math.abs(o.tx-o.x)>160||Math.abs(o.ty-o.y)>120){o.x=o.tx;o.y=o.ty;}else{o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;}};
- for(const c of g.squad){const p=c.player;ease(p);p.dx=p.x;p.dy=p.y;}
+ // my own hero leads toward where my stick is taking it, so moving does not wait for the host's reply
+ const mv=moveVector(),mine=g.squad[net.me];
+ for(const c of g.squad){const p=c.player;if(c===mine&&p.tx!==undefined&&!p.down&&!p.act){const sp=(RIFT_HEROES[c.heroId]?.speed||230)*.12,tx=p.tx,ty=p.ty;p.tx+=mv.x*sp;p.ty+=mv.y*sp*.6;if(Math.abs(mv.x)>.2)p.face=mv.x>0?1:-1;ease(p);p.tx=tx;p.ty=ty;}else ease(p);p.dx=p.x;p.dy=p.y;}
  for(const e of g.enemies){ease(e);if(e.dead)e.deadT=(e.deadT||0)+dt;}
  if(g.state==='playing'){for(const s of g.shots){s.x+=s.vx*dt;s.y+=s.vy*dt;}for(const h of g.hazards){if(h.wind>0)h.wind-=dt;else h.life-=dt;}for(const b of g.blasts)b.t-=dt;}
  // send my stick/keys to the host (on change, and at least 5 times a second)
- const mv=moveVector(),key=`${mv.x.toFixed(2)},${mv.y.toFixed(2)},${attackHeld?1:0}`,now=performance.now();
+ const key=`${mv.x.toFixed(2)},${mv.y.toFixed(2)},${attackHeld?1:0}`,now=performance.now();
  if(key!==net.inKey||now-net.lastIn>200){net.inKey=key;net.lastIn=now;net.conn.send({t:'in',x:+mv.x.toFixed(2),y:+mv.y.toFixed(2),a:attackHeld?1:0});}
 }
 function netFrame(ms){
@@ -342,7 +344,9 @@ function frame(ms){
  $('pauseBtn').disabled=!!net||!['playing','paused'].includes(game.state);$('pauseBtn').textContent=game.state==='paused'?'계속하기':'일시정지';
  $('riftStatus').textContent=game.state==='ready'?'영웅을 고르고 출정하세요':`${net?`함께 하기 ${game.squad?.length||1}명 · `:''}${RIFT_REGIONS[Math.min(game.region,4)].name} · ${game.fight===2?'수문장':`전투 ${game.fight+1}`} · 처치 ${game.kills}`;
  if(game.state==='ready'&&!overlay.hidden){const c=document.querySelector(`[data-hero="${heroId}"] canvas`);if(c&&!reduced)drawPortrait(c,heroId,t);}
- render(t);requestAnimationFrame(frame);
+ render(t);
+ if(net&&!net.host&&['playing','choice'].includes(game.state)&&performance.now()-net.lastSnap>2500){const g=ctx;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='rgba(6,6,14,.72)';g.fillRect(0,H/2-46,W,92);txt(g,'방장 화면이 멈췄어요',W/2,H/2-6,26,'#ffe2b0','center',900);txt(g,'방장이 다른 앱이나 탭으로 가면 게임이 멈춥니다. 돌아오면 이어집니다.',W/2,H/2+24,15,'#c8d0e0','center',700);}
+ requestAnimationFrame(frame);
 }
 buildHeroCards();updateBest();show('menuView');requestAnimationFrame(frame);
 })();
