@@ -1,0 +1,193 @@
+# arcade/random-defense.html
+
+무료 랜덤 합성 디펜스 게임 | 랜덤타워디펜스 · PartyGame
+Free Random Merge Defense Game | Random Tower Defense · PartyGame
+
+설치 없이 PC·모바일에서 즐기는 무료 랜덤 합성 디펜스 게임 랜덤타워디펜스. 타워를 소환하고 같은 타워끼리 합쳐 등급을 올리며 끝없이 몰려오는 적과 군주를 막아보세요.
+Random Tower Defense is a free random merge defense game for PC and mobile with nothing to install. Summon towers, merge matching towers to raise their tier, and hold off endless enemies and lords.
+
+랜덤 디펜스,합성 디펜스,타워 디펜스,머지 게임,브라우저 게임,무료 게임
+random defense,merge defense,tower defense,merge game,browser game,free game
+
+랜덤타워디펜스 타워 디펜스 게임 전투 화면
+Random Tower Defense battle screen
+
+PartyGame · 랜덤타워디펜스
+PartyGame · Random Tower Defense
+
+합성 디펜스
+Merge Defense
+
+게임 화면
+Game screen
+
+에테르
+Ether
+
+새벽 수정
+Dawn Crystal
+
+적 10
+Enemies 10
+
+랜덤타워디펜스 전장. 타워를 끌어 같은 타워 위에 놓으면 합성됩니다.
+Random Tower Defense battlefield. Drag a tower onto a matching tower to merge.
+
+전장을 준비하고 있습니다.
+Preparing the battlefield.
+
+마지막 불빛을 지켜라
+Guard the Last Light
+
+적은 길을 따라 한 바퀴 돌아 새벽 수정으로 향합니다. 타워를 소환하고, 같은 타워끼리 합쳐 더 강하게 키우세요.
+Enemies loop once around the path toward the Dawn Crystal. Summon towers and merge matching ones to make them stronger.
+
+전장 준비 중…
+Preparing battlefield…
+
+✦ 소환
+✦ Summon
+
+20 에테르
+20 ether
+
+▲ 화력 강화
+▲ Firepower
+
+120 에테르
+120 ether
+
+✺ 새벽 섬광
+✺ Dawn Flash
+
+단련
+Temper
+
+판매
+Sell
+
+⚗ 연구
+⚗ Research
+
+전투 속도
+Battle speed
+
+이펙트 줄이기
+Reduce effects
+
+합성·사거리 표시
+Show merges and range
+
+게임 방법
+How to play
+
+소환
+Summon
+
+하면 무작위 타워가 빈 칸에 나타납니다.
+ to make a random tower appear on an empty tile.
+
+같은 종류·같은 등급 타워를 끌어 겹치면 한 등급 높은
+Drag two towers of the same kind and tier together to get a
+
+무작위
+random
+
+타워가 됩니다.
+tower one tier higher.
+
+적은 길을 한 바퀴 돌아 수정으로 갑니다. 닿으면 내구도가 깎입니다.
+Enemies loop once around the path to the crystal. Each one that reaches it costs durability.
+
+빨간
+A red
+
+표시는 길에 닿지 않는 타워입니다. 바깥 칸으로 옮기세요.
+mark means the tower cannot reach the path. Move it to an outer tile.
+
+연구
+Research
+
+로 타워 종류를,
+ boosts a tower type, and
+
+으로 고른 타워 하나를 강화합니다.
+ boosts one chosen tower.
+
+전설 등급부터 타워마다
+From Legendary tier, each tower unlocks an
+
+능력이 열립니다.
+ability.
+
+5웨이브마다 군주가 나타나고, 물리치면 강화 카드를 고릅니다.
+A lord appears every 5 waves; defeat it to pick a boost card.
+
+타워
+Towers
+
+랜덤타워디펜스, 무료 랜덤 합성 디펜스 게임
+Random Tower Defense, a free random merge defense game
+
+랜덤타워디펜스는 차원문에서 쏟아져 나온 괴물이 길을 따라 새벽 수정에 닿지 못하게 막는 싱글 플레이 브라우저 게임입니다. 설치나 다운로드 없이 PC와 모바일 브라우저에서 한 손으로 플레이할 수 있으며, 로그인 없이도 이 브라우저의 최고 기록이 저장됩니다.
+Random Tower Defense is a single-player browser game where you stop monsters pouring out of a rift from reaching the Dawn Crystal along the path. You can play one-handed in PC and mobile browsers with nothing to install or download, and your best record in this browser is saved even without logging in.
+
+소환하고 합치세요
+Summon and merge
+
+에테르로 소환하면 연사탑·폭발탑·냉기탑·번개탑·광선탑·맹독탑·화염탑·저격탑·중력탑·지휘탑·별빛탑·가시탑 12종 중 하나가 25개 칸 가운데 빈 칸에 무작위로 나타납니다. 같은 종류, 같은 등급의 타워 두 개를 겹치면 한 등급 높은 무작위 타워로 합성됩니다. 등급은 일반·고급·희귀·영웅·전설·신화 6단계이며 한 등급 오를 때마다 공격력이 약 2.15배가 됩니다. 소환할 때 낮은 확률로 고급이나 희귀 타워가 바로 나오기도 합니다.
+Summoning with ether places one of 12 towers (Rapid, Blast, Frost, Lightning, Beam, Venom, Flame, Sniper, Gravity, Command, Starlight and Thorn) on a random empty tile of the 25. Stack two towers of the same kind and tier to merge them into a random tower one tier higher. There are six tiers (Common, Uncommon, Rare, Hero, Legendary and Mythic), and each tier multiplies damage by about 2.15. A summon sometimes gives an Uncommon or Rare tower right away.
+
+자리가 중요합니다
+Placement matters
+
+적은 광장을 둘러싼 길을 한 바퀴 돌아 수정으로 향합니다. 칸은 가로세로 다섯 줄, 모두 25개입니다. 바깥 고리 16칸은 길과 가까워 모든 타워가 닿고, 안쪽 고리 8칸은 사거리가 짧은 냉기탑·화염탑·가시탑이 닿지 않으며, 한가운데 칸은 저격탑과 별빛탑만 닿습니다. 지휘탑은 어디에 두어도 이웃 타워를 강화합니다. 길에 닿지 않는 타워에는 빨간 느낌표가 붙으니 끌어서 자리를 바꾸세요. 화염탑으로 불붙인 적을 냉기탑으로 늦추면 열충격으로 피해가 25% 늘어납니다.
+Enemies loop once around the path circling the square toward the crystal. The board is five by five, 25 tiles in all. Every tower reaches the path from the 16 outer tiles; from the 8 inner tiles the short-range Frost, Flame and Thorn towers do not reach, and from the center tile only the Sniper and Starlight towers do. The Command Tower boosts its neighbors wherever it stands. A tower that cannot reach the path gets a red exclamation mark, so drag it somewhere else. Slowing a burning enemy with the Frost Tower causes Thermal Shock for 25% more damage.
+
+연구, 단련, 각성
+Research, tempering and awakening
+
+연구는 타워 종류마다 5단계까지 올릴 수 있고 단계마다 공격력이 12% 오릅니다. 3단계와 5단계에서는 연사탑의 치명타와 관통, 냉기탑의 빙결, 저격탑의 처형 같은 특수 능력이 열립니다. 단련은 고른 타워 하나에 별을 3개까지 붙여 별마다 공격력을 25% 올리며, 합성하면 높은 쪽 별을 물려받습니다. 전설 등급 이상의 타워는 삼연사, 집속탄, 쌍광선, 유성우처럼 종류마다 다른 각성 능력을 씁니다.
+Research raises each tower type up to level 5, with 12% more damage per level. Levels 3 and 5 unlock special abilities such as the Rapid Tower's critical hits and pierce, the Frost Tower's freeze and the Sniper Tower's execute. Tempering adds up to 3 stars to one chosen tower, 25% more damage per star, and a merge keeps the higher star count. Legendary and higher towers use an awakening that differs by type, such as Triple Shot, Cluster Bomb, Twin Beam and Meteor Shower.
+
+타워 조합
+Tower combos
+
+지휘탑은 공격하지 않는 대신 이웃한 타워의 공격력을 올려 주므로 안쪽 칸에 두기 좋습니다. 중독된 적에게 번개가 닿으면 감전, 느려진 적에게 폭발이 닿으면 파쇄, 중독된 적이 불에 닿으면 인화, 느려지거나 멈춘 적을 저격하면 급소 반응이 일어나 피해가 늘어납니다.
+The Command Tower does not attack but boosts its neighbors' damage, so it fits well on an inner tile. Lightning on a poisoned enemy causes Shock, a blast on a slowed enemy causes Shatter, fire on a poisoned enemy causes Ignite, and sniping a slowed or stopped enemy hits a Weak Spot, each adding damage.
+
+웨이브와 군주
+Waves and lords
+
+웨이브는 끝없이 이어지고 적 체력은 웨이브마다 13%씩 늘어납니다. 질주자, 중갑병, 재생술사, 분열체, 광전사, 망령, 방벽 수호병, 치유 사제, 은신 추적자가 차례로 합류합니다. 5웨이브마다 병사를 부르는 소환 군주, 보호막을 재생하는 철벽 군주, 타워를 마비시키는 교란 군주가 번갈아 나타납니다. 군주를 물리치면 강화 카드 3장 중 하나를 고르고 전장이 숲·협곡·빙하·습지·화산·유적 순서로 바뀝니다. 수정 내구도는 20이며 보통 적은 1~2, 군주는 10을 깎습니다.
+Waves never end, and enemy HP grows 13% each wave. Runners, Heavy Troopers, Regenerators, Splitters, Berserkers, Wraiths, Bulwark Guards, Healing Priests and Stalkers join in turn. Every 5 waves a lord appears, rotating between the Summoner Lord who calls soldiers, the Ironwall Lord who regenerates a shield and the Disruptor Lord who stuns towers. Defeat a lord to pick one of three boost cards, and the field changes in order: forest, canyon, glacier, marsh, volcano, ruins. The crystal has 20 durability; normal enemies take 1–2 and lords take 10.
+
+타워를 끌어서 다른 칸에 놓으면 합성·이동·자리 바꾸기가 됩니다. 타워를 누른 뒤 같은 타워나 빈 칸을 눌러도 됩니다. PC에서는 Space로 소환, A로 화력 강화, Q로 새벽 섬광, X로 선택한 타워 판매, T로 단련, R로 연구, F로 배속, P 또는 Esc로 일시정지를 할 수 있습니다. 새벽 섬광은 30초마다 쓸 수 있고 모든 적에게 최대 체력의 12% 피해를 주며 잠시 늦춥니다.
+Drag a tower onto another tile to merge, move or swap. You can also tap a tower, then tap a matching tower or an empty tile. On PC: Space summons, A buys Firepower, Q fires Dawn Flash, X sells the selected tower, T tempers, R researches, F changes speed, and P or Esc pauses. Dawn Flash is usable every 30 seconds; it deals 12% of max HP to every enemy and briefly slows them.
+
+자주 묻는 질문
+FAQ
+
+무료로 플레이할 수 있나요?
+Is it free to play?
+
+네. 게임은 무료이며 별도 프로그램 설치나 다운로드가 필요하지 않습니다. 인터넷 연결과 JavaScript를 지원하는 브라우저가 필요합니다.
+Yes. The game is free and needs no program to install or download. You need an internet connection and a browser with JavaScript.
+
+휴대폰에서도 할 수 있나요?
+Can I play on my phone?
+
+모바일 브라우저에서 타워를 손가락으로 끌어 합성하고 화면 아래 버튼으로 소환과 강화를 할 수 있습니다.
+In a mobile browser you drag towers with your finger to merge them and use the buttons at the bottom to summon and boost.
+
+회원가입이 꼭 필요한가요?
+Do I need an account?
+
+가입 없이 플레이할 수 있습니다. 최고 점수와 최고 웨이브는 이 브라우저에 저장되고, 로그인한 회원은 최고 점수를 온라인 순위에 저장할 수 있습니다.
+You can play without one. Your best score and best wave are saved in this browser, and logged-in members can save their best score to the online ranking.
+
+칸이 가득 찼는데 합칠 타워가 없으면요?
+What if the board is full and nothing can merge?
+
+타워를 선택해 판매하면 칸이 비고 에테르 일부를 돌려받습니다. 남는 에테르는 화력 강화에 쓰면 모든 타워의 공격력이 6%씩 오릅니다.
+Select a tower and sell it to free the tile and get some ether back. Spend spare ether on Firepower to raise every tower's damage by 6% each time.

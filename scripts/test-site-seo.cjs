@@ -39,7 +39,8 @@ assert(tarot.includes(`rel="canonical" href="${origin}/fortune/tarot.html"`));
 assert.match(tarot, /<meta name="description" content="[^"]{30,}"/);
 assert.equal((tarot.match(/<h1\b/g) || []).length, 1);
 assert([...tarot.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; }).some(d => { return d['@type'] === 'WebApplication' && d.url === origin + '/fortune/tarot.html' && !d.aggregateRating; }));
-assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/', origin + '/exaone/', origin + '/fortune/tarot.html', 'https://ship.partygame.pe.kr/'].sort());
+const english = [...games.map(([, url]) => url), '/'];
+assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/', origin + '/exaone/', origin + '/fortune/tarot.html', 'https://ship.partygame.pe.kr/', ...english.map(url => origin + '/en' + url)].sort());
 assert(!read('robots.txt').includes('blog'));
 assert.match(read('404.html'), /noindex, follow/);
 for (const dir of ['blog', 'ai-ranking', 'game-ranking', 'webtoon-ranking', 'downloads']) assert(!fs.existsSync(path.join(root, dir)), dir);
@@ -72,7 +73,27 @@ for (const [file, url] of [...games, ['fortune/tarot.html', '/fortune/tarot.html
   assert(main.image && main.publisher && main.offers, `${file}: schema image/publisher/offers`);
   assert(entities.some(d => d['@type'] === 'BreadcrumbList'), `${file}: breadcrumb`);
 }
-assert.equal((read('sitemap.xml').match(/<image:loc>/g) || []).length, games.length + 3); // + home + tarot + 리그오브배틀쉽
+assert.equal((read('sitemap.xml').match(/<image:loc>/g) || []).length, (games.length + 1) * 2 + 2); // games and home in both languages + tarot + 리그오브배틀쉽
+// English copies (scripts/build-en.cjs): same page at /en/<path>, linked both ways with hreflang, no Korean left outside scripts.
+for (const [file, url] of [...games, ['index.html', '/'], ['account.html', '/account.html'], ['contact.html', '/contact.html'], ['privacy.html', '/privacy.html'], ['terms.html', '/terms.html']]) {
+  const ko = read(file), en = read('en/' + file);
+  for (const html of [ko, en]) {
+    assert(html.includes(`<link rel="alternate" hreflang="ko" href="${origin}${url}">`), file);
+    assert(html.includes(`<link rel="alternate" hreflang="en" href="${origin}/en${url}">`), file);
+    assert(html.includes(`<link rel="alternate" hreflang="x-default" href="${origin}${url}">`), file);
+  }
+  assert.match(en, /<html lang="en"/, file);
+  assert.equal(en.includes('GTM-T2KDKBN8'), ko.includes('GTM-T2KDKBN8'), `en/${file}: same tag manager as the Korean page`);
+  if (ko.includes('rel="canonical"')) assert(en.includes(`rel="canonical" href="${origin}/en${url}"`), `en/${file}: canonical`);
+  if (ko.includes('property="og:locale" content')) assert.match(en, /<meta property="og:locale" content="en_US">/, `en/${file}`);
+  for (const m of en.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
+  const visible = en.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+  assert(!/[가-힣]/.test(visible), `en/${file}: Korean left (run node scripts/build-en.cjs --check)`);
+  for (const match of en.matchAll(/(?:href|src)="(\/[^"#?]*)[^"]*"/g)) {
+    const target = path.join(root, match[1].endsWith('/') ? match[1] + 'index.html' : match[1]);
+    assert(fs.existsSync(target), `en/${file}: broken local link ${match[1]}`);
+  }
+}
 const shell = read('scripts/site-layout.js');
 assert(!/\/blog\/|\/ai-ranking\/|\/webtoon-ranking\//.test(shell));
 console.log('PASS: share images, og/twitter, schema, cross links, image sitemap, game-list homepage, games and tarot sitemap, metadata/schema, legacy redirects, removed content, local links and 404');

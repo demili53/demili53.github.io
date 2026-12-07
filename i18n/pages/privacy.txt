@@ -1,0 +1,34 @@
+# privacy.html
+
+개인정보처리방침 | PartyGame
+Privacy Policy | PartyGame
+
+랜덤타워디펜스와 1945EX의 로그인, 점수 저장 및 쿠키 처리 안내.
+How Random Tower Defense and 1945EX handle logins, saved scores and cookies.
+
+처리하는 정보와 목적
+What we process and why
+
+회원가입과 로그인에는 이메일 주소, 닉네임, Firebase 사용자 식별자와 인증 관련 정보가 사용됩니다. 비밀번호 인증은 Firebase Authentication에서 처리합니다. 로그인한 회원의 게임 최고 기록에는 닉네임, 사용자 식별자, 게임 구분, 점수, 웨이브, 갱신 시각이 저장되며 온라인 순위에서 닉네임과 점수가 공개됩니다.
+Signing up and logging in use your email address, nickname, Firebase user ID and authentication data. Password sign-in is handled by Firebase Authentication. A logged-in member's best game records store the nickname, user ID, game, score, wave and update time, and the nickname and score are shown publicly in the online rankings.
+
+브라우저 저장 정보
+Data stored in your browser
+
+로그인 유지와 기기별 최고 기록에 브라우저 저장소를 사용합니다. 브라우저 데이터를 삭제하면 로그인 상태와 이 브라우저의 최고 기록이 초기화될 수 있습니다.
+Browser storage keeps you logged in and holds your best records on each device. Clearing your browser data may log you out and reset the best records in this browser.
+
+분석과 광고
+Analytics and ads
+
+사이트는 Google Tag Manager, Google Analytics 및 Google AdSense를 사용합니다. 이용 통계와 광고 제공 과정에서 쿠키와 기기·접속 정보가 처리될 수 있습니다. 관련 서비스의 처리 방식은 각 서비스의 개인정보 안내에서 확인할 수 있습니다.
+This site uses Google Tag Manager, Google Analytics and Google AdSense. Cookies and device and connection data may be processed for usage statistics and ads. See each service's privacy notice for how it handles data.
+
+정보 확인 및 삭제 문의
+Viewing and deleting your data
+
+계정과 게임 기록의 확인·삭제 요청은
+To view or delete your account and game records, write to
+
+으로 보내주세요. 본인 확인을 위해 필요한 사항을 안내할 수 있습니다.
+. We may ask for details to confirm it is you.

@@ -1,0 +1,124 @@
+# arcade/rift-blade.html
+
+던전엔드레곤 | 횡스크롤 액션 로그라이트 · PartyGame
+Dungeon & Dragon | Side-Scrolling Action Roguelite · PartyGame
+
+검사·마법사·궁수 중 한 명을 골라 괴물이 들끓는 다섯 지역을 지나 던전 끝의 용을 쓰러뜨리는 무료 횡스크롤 액션 게임. 연속 베기와 완벽 회피, 균열 해방 필살기, 무기 9종과 강화, 전투마다 고르는 축복으로 나만의 원정을 완성하세요.
+A free side-scrolling action game: pick a Swordsman, Mage or Archer, cross five monster-filled regions and slay the dragon at the dungeon's end. Combo slashes, perfect dodges, rift-release ultimates, 9 weapons with upgrades and a blessing after every battle make each run your own.
+
+액션 게임,횡스크롤,벨트스크롤,로그라이트,보스전,브라우저 게임,무료 게임,던전엔드레곤
+action game,side scroller,beat em up,roguelite,boss fights,browser game,free game,dungeon and dragon
+
+던전엔드레곤 | 횡스크롤 액션 로그라이트
+Dungeon & Dragon | Side-Scrolling Action Roguelite
+
+세 영웅, 아홉 무기, 다섯 수문장. 던전 끝에 잠든 심연의 용을 쓰러뜨리세요.
+Three heroes, nine weapons, five gatekeepers. Slay the Abyssal Dragon sleeping at the dungeon's end.
+
+던전엔드레곤 횡스크롤 액션 게임 화면
+Dungeon & Dragon side-scrolling action game screen
+
+던전 끝의 용을 향한 횡스크롤 액션 로그라이트
+A side-scrolling action roguelite to the dragon at the dungeon's end
+
+검사·마법사·궁수 중 한 명으로 다섯 지역과 다섯 수문장을 돌파해 던전 끝의 용을 쓰러뜨리는 횡스크롤 액션 로그라이트. 연속 공격, 완벽 회피, 균열 해방 필살기와 전투마다 고르는 축복으로 성장합니다.
+A side-scrolling action roguelite: as a Swordsman, Mage or Archer, break through five regions and five gatekeepers to slay the dragon at the dungeon's end. Grow with combos, perfect dodges, rift-release ultimates and a blessing after every battle.
+
+던전 가장 깊은 곳에 잠든 용을 향해. 세 영웅과 아홉 무기로 다섯 지역을 돌파하세요.
+To the dragon sleeping deepest in the dungeon. Break through five regions with three heroes and nine weapons.
+
+던전엔드레곤 게임
+Dungeon & Dragon game
+
+던전엔드레곤 전장. 방향키나 WASD로 이동, J 공격, K 기술, L 균열 해방, Space 대시, P 일시정지
+Dungeon & Dragon battlefield. Arrow keys or WASD to move, J attack, K skill, L rift release, Space dash, P pause
+
+영웅을 고르세요
+Choose your hero
+
+무기 선택
+Choose weapon
+
+출정하기 →
+Set out →
+
+이동 ·
+Move ·
+
+공격 ·
+Attack ·
+
+기술 ·
+Skill ·
+
+균열 해방 ·
+Rift release ·
+
+대시 ·
+Dash ·
+
+정지
+Pause
+
+축복을 하나 고르세요
+Choose one blessing
+
+축복 선택
+Blessing choice
+
+잠시 숨을 고르세요
+Catch your breath
+
+전투가 멈췄습니다.
+The battle is paused.
+
+영웅 선택으로
+Back to heroes
+
+영웅 바꾸기
+Change hero
+
+터치 조작
+Touch controls
+
+이동 스틱
+Move stick
+
+기술
+Skill
+
+균열 해방
+Rift release
+
+던전엔드레곤 안내
+About Dungeon & Dragon
+
+베고, 피하고, 해방하라
+Slash, dodge, release
+
+J를 연타하면 3연속 공격이 이어지고 세 번째 공격은 적을 띄웁니다. K는 마력을 쓰는 직업 기술, 공격으로 모은 균열 게이지가 가득 차면 L로 필살기를 씁니다.
+Tap J for a three-hit combo; the third hit launches enemies. K is your class skill and costs mana. When attacks fill the rift gauge, press L for your ultimate.
+
+붉은 예고와 완벽 회피
+Red warnings and perfect dodges
+
+적의 공격은 바닥에 붉은 범위로 먼저 보입니다. 범위가 차오르기 직전에 Space로 대시하면 완벽 회피가 발동해 시간이 느려지고 균열 게이지와 마력을 돌려받습니다.
+Enemy attacks show first as red areas on the ground. Dash with Space just before the area fills for a perfect dodge: time slows and you get rift gauge and mana back.
+
+던전의 괴물들
+Dungeon monsters
+
+병사와 궁수 말고도 폭탄을 던지는 불씨 임프, 아군에게 보호막을 거는 해골 주술사, 쓰러지면 둘로 갈라지는 균열 점액, 주위를 맴돌다 덮치는 그림자 사냥개가 나옵니다. 금빛 테두리의 정예는 신속·강철·폭발·흡혈 중 하나의 능력을 지니고, 처치하면 체력을 조금 돌려받습니다. 수문장은 격노하면 새 패턴을 꺼내고, 던전 끝에는 심연의 용이 기다립니다.
+Besides soldiers and archers there are bomb-throwing Ember Imps, Skeleton Shamans that shield their allies, Rift Slimes that split in two when they fall and Shadow Hounds that circle and pounce. Gold-rimmed elites have one of Swift, Steel, Explosive or Vampiric, and killing one gives back a little HP. Enraged gatekeepers bring out new patterns, and the Abyssal Dragon waits at the end.
+
+무기 아홉 자루와 강화
+Nine weapons and upgrades
+
+영웅마다 무기를 세 자루 중 하나 골라 출정합니다. 무기마다 기본 공격과 속성이 다릅니다. 화염은 불태우고, 냉기는 쌓이면 얼리고, 번개는 옆의 적에게 튀고, 맹독은 중첩됩니다. 수문장을 쓰러뜨리거나 대장간 카드를 고르면 무기가 강화되고, +2에서 각성 능력이, +5에서 전설의 힘이 깨어납니다.
+Each hero sets out with one of three weapons, each with its own basic attack and element. Fire burns, frost freezes when it stacks, lightning jumps to nearby enemies and poison stacks. Beating a gatekeeper or picking the forge card upgrades your weapon: +2 awakens its ability, +5 its legendary power.
+
+축복과 다섯 수문장
+Blessings and five gatekeepers
+
+지역마다 두 번의 전투와 수문장이 기다립니다. 전투를 마칠 때마다 축복 세 개 중 하나를 고르세요. 수문장은 체력이 절반 이하가 되면 격노하고, 큰 피해를 연달아 주면 잠시 무력화됩니다.
+Each region has two battles and a gatekeeper. After every battle, pick one of three blessings. Gatekeepers enrage below half HP, and heavy damage in a row staggers them briefly.

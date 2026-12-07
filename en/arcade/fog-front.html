@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><script src="/scripts/i18n.js?v=3c8e68fc"></script><script src="/scripts/i18n/en/common.js?v=004552fb"></script><script src="/scripts/i18n/en/fog-front.js?v=17ca3a87"></script><link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/fog-front.html"><link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/fog-front.html"><link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/fog-front.html"><meta property="og:locale:alternate" content="ko_KR">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dumb Luck Defense | Scouting Tower Defense · PartyGame</title>
+<meta name="description" content="A free scouting tower defense: scout a fog-covered board with heroes to find resources and allies, and hold off monster waves that take turns rushing up and down. Guard your base longer than the AI rival.">
+<meta name="keywords" content="tower defense,defense game,scouting,fog of war,strategy game,browser game,free game,dumb luck defense"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0c1117">
+<link rel="canonical" href="https://partygame.pe.kr/en/arcade/fog-front.html"><link rel="icon" href="/favicon.ico">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PartyGame"><meta property="og:locale" content="en_US"><meta property="og:title" content="Dumb Luck Defense | Scouting Tower Defense"><meta property="og:description" content="Clear the fog to find resources and allies, and guard your base from swarming monsters."><meta property="og:url" content="https://partygame.pe.kr/en/arcade/fog-front.html"><meta property="og:image" content="https://partygame.pe.kr/assets/games/fog-front/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dumb Luck Defense scouting tower defense screen">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Dumb Luck Defense"><meta name="twitter:description" content="A scouting tower defense that clears the fog"><meta name="twitter:image" content="https://partygame.pe.kr/assets/games/fog-front/share.png">
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-T2KDKBN8');</script>
+<meta name="google-adsense-account" content="ca-pub-1087435977438565"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1087435977438565" crossorigin="anonymous"></script>
+<script src="/scripts/site-layout.js" defer></script><script src="/scripts/game-ui.js?v=20261207" defer></script><link rel="stylesheet" href="/styles/site-design.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Dumb Luck Defense","url":"https://partygame.pe.kr/en/arcade/fog-front.html","description":"A scouting tower defense: scout a fog-covered board with heroes to find resources and allies, and hold off alternating monster waves and bosses. You guard your base side by side with an AI rival.","inLanguage":"en","genre":["Tower defense","Strategy"],"gamePlatform":["PC web browser","Mobile web browser"],"playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"operatingSystem":"Web browser","applicationCategory":"GameApplication","image":"https://partygame.pe.kr/assets/games/fog-front/share.png","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/en/"},"author":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PartyGame","item":"https://partygame.pe.kr/en/"},{"@type":"ListItem","position":2,"name":"Dumb Luck Defense","item":"https://partygame.pe.kr/en/arcade/fog-front.html"}]}]}</script>
+<style>
+body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed}[hidden]{display:none!important}
+.ff-shell{max-width:1120px;margin:auto;padding:24px 24px 0}
+.ff-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 0 16px}.ff-heading h1{font-size:clamp(26px,4vw,38px);margin:0 0 6px;color:#eef6ff;font-weight:900}.ff-heading h1 span{font-size:12px;letter-spacing:.3em;color:#8fd0ff;margin-left:10px;font-weight:700;vertical-align:middle}.ff-heading p{font-size:13px;color:#9fb0c2;line-height:1.7;margin:0}
+.ff-best{font-size:12px;color:#9fb0c2;text-align:right;white-space:nowrap}.ff-best b{display:block;font-size:18px;color:#ffd28a}
+.ff-game{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.ff-col{background:#0f161e;border:1px solid #243243;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px #0008;justify-self:center;width:min(100%,600px,calc((100svh - 190px)/1.3))}
+.ff-hud{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;gap:4px;padding:8px 10px;background:linear-gradient(180deg,#17222e,#111a23);border-bottom:1px solid #243243;align-items:center}
+.ff-hud>div{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;color:#9fb0c2}.ff-hud b{font-size:15px;color:#f2f7ff;font-variant-numeric:tabular-nums}.ff-hud canvas{width:24px;height:24px;flex:none}
+.ff-hud .hud-stage{flex-direction:column;align-items:flex-start;gap:0}.ff-hud .hud-stage small{font-size:10px}
+.hud-boss{gap:6px}.hud-boss canvas{width:34px!important;height:34px!important;border-radius:8px;background:#1d1420;border:1px solid #4a2c3a}.hud-boss span{display:flex;flex-direction:column;font-size:10px;line-height:1.3;min-width:0}.hud-boss span b{font-size:12px;color:#ffb0b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ff-stage{position:relative;aspect-ratio:600/780;width:100%;background:#0b1015;user-select:none;-webkit-user-select:none}
+.ff-stage>canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+.ff-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#0b1219c0,#05080bee);text-align:center;padding:18px;overflow:auto}
+.ff-overlay>section{width:100%;max-width:420px}
+.ff-kicker{font-size:10px;letter-spacing:.3em;color:#8fd0ff;font-weight:800}.ff-overlay h2{font-size:clamp(22px,5vw,30px);color:#fff;margin:6px 0 8px;font-weight:900}.ff-overlay p{font-size:13px;line-height:1.7;color:#b4c3d4;margin:0 0 14px}
+.ff-btn{border:1px solid #3a4c60;background:#1a2633;color:#eaf3ff;border-radius:10px;min-height:42px;padding:8px 16px;font-size:14px;font-weight:800}.ff-btn:hover:not(:disabled){background:#22334a}.ff-btn:disabled{opacity:.42}
+.ff-btn.primary{background:linear-gradient(180deg,#8fd6ff,#3f9ee8);border-color:#8fd6ff;color:#06121f;min-width:170px}.ff-btn.primary:hover{filter:brightness(1.08)}
+.ff-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ff-seg{display:inline-flex;border:1px solid #3a4c60;border-radius:10px;overflow:hidden;margin:0 0 14px}.ff-seg button{border:0;background:#141e29;color:#9fb0c2;padding:8px 14px;font-size:13px;font-weight:700}.ff-seg button[aria-pressed=true]{background:#2a4562;color:#fff}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px auto}.result-stats div{padding:8px;border-radius:10px;background:#16212c;border:1px solid #243243}.result-stats small{display:block;font-size:11px;color:#8597aa}.result-stats b{display:block;font-size:16px;color:#ffe2b0;margin-top:2px}
+.ff-rps{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,330px);background:#121c26f2;border:1px solid #ffcf5a;border-radius:14px;padding:14px;text-align:center;box-shadow:0 20px 50px #000a;animation:pop .25s both}
+.ff-rps h3{margin:0 0 4px;color:#ffe7a6;font-size:17px}.ff-rps p{margin:0 0 10px;font-size:12px;color:#b4c3d4}.ff-rps .ff-row button{width:76px;height:64px;font-size:26px;border-radius:12px;border:1px solid #3a4c60;background:#1a2633;color:#fff}.ff-rps .ff-row button:hover{border-color:#ffcf5a;background:#24364a}.ff-rps .ff-row button small{display:block;font-size:11px;color:#b4c3d4}
+.ff-rps .rps-timer{height:4px;border-radius:2px;background:#ffcf5a;margin-top:10px;transform-origin:left}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-44%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%)}}
+.ff-skills{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 10px;border-top:1px solid #243243;background:#111a23}
+.skill{position:relative;aspect-ratio:1;border-radius:50%;border:2px solid #2e4257;background:radial-gradient(circle at 50% 35%,#2f5c96,#1b3354);padding:0;overflow:hidden;display:grid;place-items:center;color:#fff}
+.skill canvas{width:86%;height:86%;pointer-events:none}.skill .cd{position:absolute;inset:0;background:conic-gradient(#000a var(--p,0turn),#0000 0);pointer-events:none}.skill .cdn{position:absolute;font-size:13px;font-weight:900;text-shadow:0 1px 3px #000;pointer-events:none}
+.skill.ready{border-color:#ffd56a;box-shadow:0 0 12px #ffd56a88;animation:ready 1.4s infinite}.skill.locked{filter:grayscale(.85) brightness(.55)}
+@keyframes ready{50%{box-shadow:0 0 20px #ffd56acc}}
+.ff-actions{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px;padding:0 10px 10px;background:#111a23}
+.ff-actions .ff-btn{min-height:44px;padding:4px 6px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}.ff-actions small{font-size:10px;color:#9fb0c2;font-weight:600}
+#summonBtn{background:linear-gradient(180deg,#2a5d8f,#1b3c5e);border-color:#4f8cc4}
+.ff-side{display:flex;flex-direction:column;gap:12px}
+.ff-card{background:#0f161e;border:1px solid #243243;border-radius:14px;padding:14px}.ff-card h2{font-size:13px;color:#8fd0ff;margin:0 0 8px;letter-spacing:.05em}
+.ff-card p,.ff-card li{font-size:12px;color:#a7b6c6;line-height:1.7;margin:0}
+#infoBox b{color:#fff}#infoBox .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;background:#22334a;color:#bfe3ff;margin-right:4px}
+#logList{list-style:none;padding:0;margin:0;max-height:220px;overflow:auto}#logList li{border-bottom:1px solid #1b2733;padding:3px 0}
+.ff-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ff-bar label{font-size:12px;color:#c3d0de;display:flex;gap:6px;align-items:center}
+.ff-guide{margin-top:24px;padding:22px;border-radius:14px;border:1px solid #243243;background:#0e151c}.ff-guide h2{font-size:18px;color:#eef6ff;margin:0 0 14px}.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.ff-guide h3{font-size:13px;color:#ffd28a;margin:0 0 6px}.ff-guide p{font-size:12px;color:#9fb0c2;line-height:1.9;margin:0}
+@media(max-width:900px){.ff-game{grid-template-columns:1fr}.ff-col{width:min(100%,600px,calc((100svh - 180px)/1.3))}.ff-side{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.ff-shell{padding:12px 6px 0}.ff-heading{align-items:flex-start;flex-direction:column;gap:4px}.ff-heading p{font-size:12px}.ff-best{text-align:left}.ff-hud{grid-template-columns:repeat(5,auto);padding:6px;gap:2px;justify-content:space-between}.ff-hud>div{font-size:10px;gap:3px}.ff-hud b{font-size:13px}.ff-hud canvas{width:18px;height:18px}.hud-boss canvas{width:28px!important;height:28px!important}.hud-boss span{display:none}.ff-hud .lbl{display:none}.ff-skills{gap:4px;padding:6px}.ff-actions{gap:4px;padding:0 6px 6px}.ff-actions .ff-btn{font-size:12px}.ff-side{grid-template-columns:1fr}.guide-grid{grid-template-columns:1fr;gap:14px}}
+</style>
+</head><body><site-header></site-header><noscript><p>Please turn on JavaScript to play.</p><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T2KDKBN8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<main class="ff-shell" id="mainContent" tabindex="-1">
+<header class="ff-heading"><div><h1>Dumb Luck Defense<span>LUCK DEFENSE</span></h1><p>Clear the fog to find resources and allies, and guard your base from swarming monsters.</p></div></header>
+<section class="ff-game" aria-label="Dumb Luck Defense game">
+<div class="ff-col">
+ <div class="ff-hud" id="hud">
+  <div title="Population"><canvas id="icoPop" width="48" height="48"></canvas><b id="hudPop">0/20</b></div>
+  <div class="hud-stage"><small id="hudWeather">Stage</small><b id="hudStage">1</b></div>
+  <div class="hud-boss" title="Boss info"><canvas id="bossPortrait" width="68" height="68"></canvas><span><small id="bossWhen">Stage 5</small><b id="bossName">Mud Giant</b></span></div>
+  <div title="Resource 1 (crystal)"><canvas id="icoCrystal" width="48" height="48"></canvas><b id="hudCrystal">100</b></div>
+  <div title="Resource 2 (ore)"><canvas id="icoOre" width="48" height="48"></canvas><b id="hudOre">50</b></div>
+ </div>
+ <div class="ff-stage" id="stage"><canvas id="fogCanvas" width="600" height="780" tabindex="0" aria-label="Dumb Luck Defense battlefield. Your board is at the bottom, your rival's at the top. Drag a hero onto a fog tile to scout it."></canvas>
+  <div class="ff-rps" id="rpsBox" hidden role="dialog" aria-label="Rock, paper, scissors with an ally"><h3>You met an ally!</h3><p id="rpsText">Win rock, paper, scissors and the hero joins you.</p><div class="ff-row"><button data-rps="1" aria-label="Scissors">✌️<small>Scissors</small></button><button data-rps="0" aria-label="Rock">✊<small>Rock</small></button><button data-rps="2" aria-label="Paper">✋<small>Paper</small></button></div><div class="rps-timer" id="rpsTimer"></div></div>
+  <div class="ff-overlay" id="overlay">
+   <section id="menuView"><div class="ff-kicker">SCOUT · DEFEND · OUTLAST</div><h2>Dumb Luck Defense</h2><p>Drag heroes onto fog tiles to scout, and place them next to the monster path. Odd-stage monsters head up to your rival's base, even-stage monsters to yours.</p><div class="ff-seg" role="group" aria-label="Rival level"><button data-level="0" aria-pressed="false">Easy rival</button><button data-level="1" aria-pressed="true">Normal</button><button data-level="2" aria-pressed="false">Strong rival</button></div><div><button class="ff-btn primary" id="startBtn">To the front →</button></div></section>
+   <section id="pauseView" hidden><div class="ff-kicker">PAUSED</div><h2>Pause</h2><p>Monsters and scouting are paused.</p><div class="ff-row"><button class="ff-btn primary" id="resumeBtn">Resume</button><button class="ff-btn" id="quitBtn">Home</button></div></section>
+   <section id="resultView" hidden><div class="ff-kicker" id="resultKicker"></div><h2 id="resultTitle"></h2><div class="result-stats" id="resultStats"></div><p id="resultBest"></p><div class="ff-row"><button class="ff-btn primary" id="retryBtn">Try again</button><button class="ff-btn" id="menuBtn">Home</button></div></section>
+  </div>
+ </div>
+ <div class="ff-skills" id="skillBar" role="group" aria-label="Hero skills"></div>
+ <div class="ff-actions">
+  <button class="ff-btn" id="summonBtn">Summon hero<small id="summonCost">Crystal 45</small></button>
+  <button class="ff-btn" id="upgradeBtn">Upgrade<small id="upgradeCost">Ore 40</small></button>
+  <button class="ff-btn" id="repairBtn">Repair<small>Ore 55</small></button>
+  <button class="ff-btn" id="nextBtn">Start now<small id="prepLeft">15s</small></button>
+ </div>
+</div>
+<aside class="ff-side">
+ <game-menu class="gm-boxed gm-side" game="fog-front" name="Dumb Luck Defense" pause="pauseBtn" speed="speedBtn" sound="soundToggle"><button id="pauseBtn" disabled>Pause</button><button id="speedBtn" aria-pressed="false">Speed ×1</button><input id="soundToggle" type="checkbox" aria-label="Sound"></game-menu>
+ <game-rank><b id="bestScore">No record yet</b></game-rank>
+ <div class="ff-card"><h2>Selection</h2><div id="infoBox"><p>Tap a hero to see its info. Drag onto fog to scout, onto an empty tile to move.</p></div></div>
+ <div class="ff-card"><h2>Battle log</h2><ul id="logList" aria-live="polite"></ul></div>
+</aside>
+</section>
+<section class="ff-guide"><h2>About Dumb Luck Defense</h2><div class="guide-grid">
+<div><h3>Drag to scout</h3><p>Drag a hero onto a fog tile that touches a revealed tile to start scouting. Pop-1 heroes take 10s, pop-2 8s, pop-3 5s and pop-4 4s, and they cannot fight while scouting. The fog hides crystal, ore, treasure and allies.</p></div>
+<div><h3>Nests and allies</h3><p>A scout who finds a monster nest in the fog falls, and the nest is revealed. Heroes in range attack it automatically, and destroying it gives a big reward. When you meet an ally, win rock, paper, scissors for the hero to join.</p></div>
+<div><h3>Alternating waves</h3><p>Monsters spawn between the two boards and head up to your rival's base on odd stages and down to yours on even stages. Once the rival's base falls, its monsters come down the left path to your base. A boss comes every 5 stages, and you win by holding out for 20 stages.</p></div>
+</div></section>
+<section class="pg-more" aria-labelledby="pgMoreTitle"><style>.pg-more{max-width:1180px;margin:36px auto 0;padding:0 24px;box-sizing:border-box}.pg-more h2{font-size:17px;color:#e8eefa;margin:0 0 12px}.pg-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.pg-more a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid #2a374b;border-radius:10px;background:#131b28;color:#dfe8f6;text-decoration:none}.pg-more a:hover{border-color:#ffad5c}.pg-more b{font-size:14px}.pg-more span{font-size:12px;color:#93a5bd}</style><h2 id="pgMoreTitle">More free games</h2><ul><li><a href="/en/arcade/random-defense.html"><b>Random Tower Defense</b><span>Random merge tower defense</span></a></li><li><a href="https://ship.partygame.pe.kr/"><b>League of Battleship</b><span>Real-time naval team battles</span></a></li><li><a href="/en/arcade/missile-rush.html"><b>That Game From the Ads</b><span>Math-gate army-growing shooter</span></a></li><li><a href="/en/arcade/lantern-keeper.html"><b>Vampire Online</b><span>10-minute survival roguelite</span></a></li><li><a href="/en/arcade/rift-blade.html"><b>Dungeon &amp; Dragon</b><span>Side-scrolling action roguelite</span></a></li><li><a href="/en/arcade/shadow-sniper.html"><b>Let's Find Willy</b><span>Spot and snipe the target in the crowd</span></a></li><li><a href="/en/arcade/space-shooter.html"><b>1945EX</b><span>Vertical-scrolling plane shooter</span></a></li><li><a href="/en/arcade/exam-sneak.html"><b>Don't Get Caught</b><span>AI exam cheating game</span></a></li><li><a href="/en/arcade/navy-defense.html"><b>Crane Wing Defense</b><span>Joseon navy fleet defense</span></a></li><li><a href="/en/arcade/town-defense.html"><b>Neighborhood Defense</b><span>Alley tower defense</span></a></li><li><a href="/fortune/tarot.html"><b>Free Tarot Reading</b><span>Free readings with all 78 tarot cards</span></a></li></ul></section></main><site-footer></site-footer>
+<script src="/scripts/fog-core.js?v=20261120a"></script><script src="/scripts/fog-art.js?v=20261120a"></script><script src="/scripts/fog-front.js?v=20261207b"></script>
+</body></html>

@@ -1,0 +1,133 @@
+# arcade/fog-front.html
+
+운빨좆망겜 | 정찰 타워 디펜스 · PartyGame
+Dumb Luck Defense | Scouting Tower Defense · PartyGame
+
+안개에 덮인 보드를 영웅으로 정찰해 자원과 동료를 찾고, 위아래로 번갈아 몰려오는 몬스터 웨이브를 막아내는 무료 정찰 타워 디펜스. AI 상대보다 오래 본부를 지키세요.
+A free scouting tower defense: scout a fog-covered board with heroes to find resources and allies, and hold off monster waves that take turns rushing up and down. Guard your base longer than the AI rival.
+
+타워 디펜스,디펜스 게임,정찰,안개,전략 게임,브라우저 게임,무료 게임,운빨좆망겜
+tower defense,defense game,scouting,fog of war,strategy game,browser game,free game,dumb luck defense
+
+운빨좆망겜 | 정찰 타워 디펜스
+Dumb Luck Defense | Scouting Tower Defense
+
+안개를 걷어 자원과 동료를 찾고, 몰려오는 몬스터로부터 본부를 지키세요.
+Clear the fog to find resources and allies, and guard your base from swarming monsters.
+
+운빨좆망겜 정찰 타워 디펜스 게임 화면
+Dumb Luck Defense scouting tower defense screen
+
+안개를 걷는 정찰 타워 디펜스
+A scouting tower defense that clears the fog
+
+안개에 덮인 보드를 영웅으로 정찰해 자원과 동료를 찾고, 번갈아 몰려오는 몬스터 웨이브와 보스를 막아내는 정찰 타워 디펜스. AI 상대와 나란히 본부를 지킵니다.
+A scouting tower defense: scout a fog-covered board with heroes to find resources and allies, and hold off alternating monster waves and bosses. You guard your base side by side with an AI rival.
+
+운빨좆망겜 게임
+Dumb Luck Defense game
+
+인구수
+Population
+
+보스 정보
+Boss info
+
+5 스테이지
+Stage 5
+
+자원 1 (수정)
+Resource 1 (crystal)
+
+자원 2 (광석)
+Resource 2 (ore)
+
+운빨좆망겜 전장. 아래가 내 보드, 위가 상대 보드입니다. 영웅을 끌어 안개 칸에 놓으면 정찰합니다.
+Dumb Luck Defense battlefield. Your board is at the bottom, your rival's at the top. Drag a hero onto a fog tile to scout it.
+
+동료와 가위바위보
+Rock, paper, scissors with an ally
+
+동료를 만났습니다!
+You met an ally!
+
+가위바위보에서 이기면 영웅이 합류합니다.
+Win rock, paper, scissors and the hero joins you.
+
+영웅을 안개 칸으로 끌어 정찰하고, 몬스터가 지나는 길가에 배치하세요. 홀수 스테이지 몬스터는 위쪽 상대 본부로, 짝수 스테이지는 내 본부로 향합니다.
+Drag heroes onto fog tiles to scout, and place them next to the monster path. Odd-stage monsters head up to your rival's base, even-stage monsters to yours.
+
+상대 수준
+Rival level
+
+쉬운 상대
+Easy rival
+
+강한 상대
+Strong rival
+
+전선으로 →
+To the front →
+
+몬스터와 정찰 시간이 멈췄습니다.
+Monsters and scouting are paused.
+
+영웅별 스킬
+Hero skills
+
+영웅 소환
+Summon hero
+
+수정 45
+Crystal 45
+
+강화
+Upgrade
+
+광석 40
+Ore 40
+
+수리
+Repair
+
+광석 55
+Ore 55
+
+바로 시작
+Start now
+
+15초
+15s
+
+속도 ×1
+Speed ×1
+
+선택 정보
+Selection
+
+영웅을 누르면 정보가 보입니다. 끌어서 안개 칸에 놓으면 정찰, 빈 칸에 놓으면 이동합니다.
+Tap a hero to see its info. Drag onto fog to scout, onto an empty tile to move.
+
+전황
+Battle log
+
+운빨좆망겜 안내
+About Dumb Luck Defense
+
+끌어서 정찰
+Drag to scout
+
+영웅을 이미 밝혀진 칸과 맞닿은 안개 칸으로 끌어다 놓으면 정찰을 시작합니다. 인구 1 영웅은 10초, 2는 8초, 3은 5초, 4는 4초가 걸리고, 정찰 중에는 싸우지 못합니다. 안개 속에서는 수정·광석·보물·동료를 찾을 수 있습니다.
+Drag a hero onto a fog tile that touches a revealed tile to start scouting. Pop-1 heroes take 10s, pop-2 8s, pop-3 5s and pop-4 4s, and they cannot fight while scouting. The fog hides crystal, ore, treasure and allies.
+
+둥지와 동료
+Nests and allies
+
+안개 속 몬스터 둥지를 만나면 정찰병은 쓰러지고 둥지 위치가 드러납니다. 사거리가 닿는 영웅들이 자동으로 둥지를 공격해 무너뜨리면 큰 보상을 줍니다. 동료를 만나면 가위바위보로 이겨야 영웅이 합류합니다.
+A scout who finds a monster nest in the fog falls, and the nest is revealed. Heroes in range attack it automatically, and destroying it gives a big reward. When you meet an ally, win rock, paper, scissors for the hero to join.
+
+번갈아 오는 웨이브
+Alternating waves
+
+몬스터는 두 보드 사이 출현 지점에서 나와 홀수 스테이지에는 위쪽 상대 본부로, 짝수 스테이지에는 아래 내 본부로 향합니다. 상대 본부가 무너지면 그쪽 몬스터는 왼쪽 길을 따라 내 본부까지 내려옵니다. 5스테이지마다 보스가 나오고 20스테이지를 버티면 승리합니다.
+Monsters spawn between the two boards and head up to your rival's base on odd stages and down to yours on even stages. Once the rival's base falls, its monsters come down the left path to your base. A boss comes every 5 stages, and you win by holding out for 20 stages.

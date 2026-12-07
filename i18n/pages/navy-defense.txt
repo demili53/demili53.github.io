@@ -1,0 +1,154 @@
+# arcade/navy-defense.html
+
+학익진 디펜스 | 판옥선·거북선 조선 수군 함대 디펜스 게임 · PartyGame
+Crane Wing Defense | Panokseon & Turtle Ship Joseon Navy Fleet Defense · PartyGame
+
+학익진 디펜스. 군영에서 병사를 뽑아 3명씩 합치고, 사후선에서 판옥선·거북선까지 21종 함선을 진화시켜 왜군 함대를 막는 무료 조선 수군 디펜스 게임. 나무·철·엽전을 모으고 섬에 일꾼을 두며, 이순신·이억기 등 장수를 배에 태워 필살기를 씁니다.
+Crane Wing Defense. A free Joseon navy defense game: recruit soldiers at the barracks and combine them three at a time, evolve 21 kinds of ships from the Scout Boat up to the Panokseon and the Turtle Ship, and stop the Japanese fleet. Gather wood, iron and coins, put workers on islands, and board generals such as Yi Sun-sin and Yi Eok-gi to use their specials.
+
+학익진 디펜스,이순신 게임,거북선 게임,판옥선,수군 디펜스,해전 게임,디펜스 게임,타워 디펜스,함대 디펜스,브라우저 게임,무료 게임
+crane wing defense,yi sun-sin game,turtle ship game,panokseon,navy defense,naval battle game,defense game,tower defense,fleet defense,browser game,free game
+
+학익진 디펜스 · 조선 수군 함대 디펜스
+Crane Wing Defense · Joseon Navy Fleet Defense
+
+병사를 뽑고 합쳐 장수를 만들고, 사후선을 판옥선·거북선으로 진화시켜라! 섬이 흩어진 바다에서 왜군 함대를 막는 수군 디펜스.
+Recruit and combine soldiers into generals, and evolve your Scout Boat into a Panokseon or a Turtle Ship! A navy defense game against the Japanese fleet on an island-scattered sea.
+
+학익진 디펜스 바다 전장 화면
+Crane Wing Defense sea battle screen
+
+군영·함선 진화·장수로 왜군 함대를 막는 수군 디펜스 게임
+A navy defense game where barracks, ship evolution and generals stop the Japanese fleet
+
+학익진 디펜스, 거북선 게임, 판옥선, 수군 디펜스
+Crane Wing Defense, turtle ship game, panokseon, navy defense
+
+섬이 무작위로 놓이는 14×16칸 바다에서 함선을 최대 12척 배치해 왜군 함대를 막는 디펜스 게임. 사후선에서 판옥선·통제영 거북선까지 5단계 21종 함선으로 진화하며 크기가 1칸에서 2×3칸까지 커지고, 군영에서 엽전으로 병사를 뽑아 같은 병사 3명을 합치고 섬에 일꾼을 둡니다. 나무·철·엽전 세 가지 자원과 25명의 장수, 싱글 캠페인 1장 세 해전을 담았습니다.
+A defense game where you deploy up to 12 ships on a 14×16 sea with randomly placed islands to stop the Japanese fleet. Ships evolve through 5 tiers and 21 kinds, from the Scout Boat to the Panokseon and the Command Turtle Ship, growing from 1 tile up to 2×3. Recruit soldiers with coins at the barracks, combine three of the same soldier, and put workers on islands. Includes three resources (wood, iron and coins), 25 generals and the three battles of single-player campaign chapter 1.
+
+군영에서 병사를 뽑아 합치고, 사후선을 판옥선·거북선으로 진화시켜 왜군 함대를 막아라! 섬에 일꾼을 두면 나무·철·엽전이 쌓입니다.
+Recruit and combine soldiers at the barracks, and evolve your Scout Boat into a Panokseon or a Turtle Ship to stop the Japanese fleet! Workers on islands pile up wood, iron and coins.
+
+학익진 디펜스 게임
+Crane Wing Defense game
+
+14×16칸 바다. 가운데 선 위가 적 해역, 아래가 아군 진형입니다. 아군 진형 칸을 눌러 배를 세우고, 배를 누르면 상세 화면이 열립니다.
+A 14×16 sea. Above the center line are enemy waters, below is the allied formation. Tap an allied tile to build a ship, and tap a ship to open its details.
+
+⬆ 업그레이드
+⬆ Upgrade
+
+ℹ 정보보기
+ℹ Info
+
+🎖️ 장수변경
+🎖️ Crew
+
+⏸ 전투 멈춤
+⏸ Pause battle
+
+ℹ 정보
+ℹ Info
+
+🎖️ 장수·병사
+🎖️ Generals · Soldiers
+
+↔ 끌어서 옮기기
+↔ Drag to move
+
+태울 수 있는 병사·장수
+Soldiers and generals you can board
+
+엽전으로 병사를 뽑고, 같은 병사 3명을 합쳐 다음 등급으로 올립니다.
+Recruit soldiers with coins, and combine three of the same soldier to reach the next grade.
+
+🪙 수군 모집
+🪙 Recruit sailors
+
+엽전 50
+Coins 50
+
+백의 80% · 녹포 16% · 청포 3.5% · 홍포 0.5%
+White 80% · Green 16% · Blue 3.5% · Red 0.5%
+
+보유 병사
+Your soldiers
+
+🏝️ 섬에 두기
+🏝️ Place on island
+
+↩ 군영으로
+↩ Back to barracks
+
+자포 장수 조합
+Purple-robe general recipes
+
+네임드 장수는 한 명씩
+One of each named general
+
+싱글 캠페인 · 1장 출진, 첫 승전보
+Single campaign · Chapter 1: Setting Out, the First Victory
+
+왜군 함대가 섬 사이로 내려와 아래 끝의 백성을 노립니다. 판옥선 1척으로 시작해 배를 세우고, 군영에서 병사를 뽑아 태우세요.
+The Japanese fleet sails down between the islands toward the people at the bottom edge. Start with one Panokseon, build more ships, and board soldiers recruited at the barracks.
+
+사후선 건조·진화
+Build and evolve Scout Boats
+
+뽑기·합치기·섬 배치
+Recruit · Combine · Place on islands
+
+웨이브 시작
+Start wave
+
+해전 선택
+Choose a battle
+
+출전 →
+Go to battle →
+
+바다가 멈췄습니다.
+The sea is paused.
+
+별점
+Stars
+
+다시 출전
+Battle again
+
+명령
+Commands
+
+B · 사후선
+B · Scout Boat
+
+G · 병사 0
+G · Soldiers 0
+
+Space · 1웨이브
+Space · wave 1
+
+학익진 디펜스 안내
+About Crane Wing Defense
+
+조선소와 함선 진화
+The shipyard and ship evolution
+
+조선소(B)를 누르고 가운데 선 아래 빈칸을 고르면 1단계 사후선이 섭니다(나무·철). 배를 한 번 누르면 선택, 다시 누르거나 길게 누르면 업그레이드·정보·장수변경 메뉴가 열립니다. 업그레이드 탭에서 갑판·포탑·궁수·충차·노를 올리고, 테크트리를 따라 협선·방패선 → 소맹선·창선 → 대맹선·누선 → 판옥선·거북선 등 21종으로 진화합니다. 단계가 오르면 배가 1칸, 1×2, 1×3, 2×2, 2×3칸으로 커집니다. 선택한 배는 끌어서 옮기고, 전투 중에는 노 레벨만큼 빠르게 항해해 옮겨 갑니다.
+Press the shipyard (B) and pick an empty tile below the center line to build a tier 1 Scout Boat (wood and iron). Tap a ship once to select it; tap again or long-press to open the Upgrade, Info and Crew menu. In the Upgrade tab you raise the deck, turret, archers, ram and oars, and follow the tech tree to evolve into 21 kinds of ships: Skiff and Shield Boat → Light Warship and Spear Ship → Heavy Warship and Tower Ship → Panokseon and Turtle Ship, and more. Each tier grows the ship to 1, 1×2, 1×3, 2×2 and 2×3 tiles. Drag a selected ship to move it; during battle it sails there as fast as its oar level allows.
+
+군영과 섬
+The barracks and islands
+
+군영(G)에서 엽전 50으로 병사를 뽑습니다(백의 80%·녹포 16%·청포 3.5%·홍포 0.5%). 같은 병사 3명을 합치면 다음 등급이 됩니다(80%는 같은 계열, 20%는 다른 계열). 나무꾼·광부·상인을 섬에 두면 전투 중 나무·철·엽전이 쌓이고, 창병·궁수는 섬에서 적을 공격합니다. 병사를 배에 태우면 계열에 따라 충차·궁수·포탑·갑판·전리품이 오르고, 배 단계만큼(최대 4명) 태울 수 있습니다.
+At the barracks (G) you recruit a soldier for 50 coins (White 80%, Green 16%, Blue 3.5%, Red 0.5%). Combining three of the same soldier gives the next grade (80% the same line, 20% another line). Woodcutters, miners and merchants on islands pile up wood, iron and coins during battle, while spearmen and archers attack enemies from islands. Soldiers on a ship raise its ram, archers, turret, deck or loot by line, and a ship carries as many as its tier (up to 4).
+
+장수·백성·해전
+Generals, people and battles
+
+홍포·청포 병사 넷을 조합식대로 모으면 이순신·이억기 같은 자포 장수(25명, 한 명씩)가 됩니다. 장수는 배에 한 명 태우며 탑승 보너스와 필살기를 씁니다. 적이 아래 끝으로 빠져나가면 백성이 줄고, 백성이 0이 되거나 배가 모두 대파되면 패배합니다. 1장 옥포(10웨이브)·합포(15웨이브)·사천(20웨이브) 해전을 차례로 엽니다.
+Gather four red- and blue-robe soldiers by recipe to make a purple-robe general such as Yi Sun-sin or Yi Eok-gi (25 in all, one of each). Each ship carries one general, who gives a boarding bonus and a special. Enemies that slip out the bottom edge cost you people; you lose when the people reach 0 or every ship is wrecked. Chapter 1 opens the battles of Okpo (10 waves), Happo (15 waves) and Sacheon (20 waves) in order.
+
+배·장수 그림과 수치는 게임을 위해 지어낸 것이며 실제 역사 기록과 다릅니다. 함선·적선·장수·병사 그림은 ComfyUI(FLUX.2 dev)로 직접 생성했습니다(출처: assets/games/navy-defense/units/CREDITS.md).
+The ship and general art and numbers are made up for the game and differ from the historical record. The ship, enemy ship, general and soldier art was generated with ComfyUI (FLUX.2 dev) (source: assets/games/navy-defense/units/CREDITS.md).

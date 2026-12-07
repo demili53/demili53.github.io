@@ -1,0 +1,139 @@
+# arcade/exam-sneak.html
+
+AI 수능 컨닝 게임 들키면 재수 | 수능 부정행위 시험장 잠입 시뮬레이션 · PartyGame
+Don't Get Caught: AI Exam Cheating Game | Exam Hall Stealth Simulation · PartyGame
+
+AI 수능 컨닝 게임. 수능날 소매 속 AI 볼펜으로 몰래 문제를 풀고, 감독관의 시선과 의심도를 피해 끝까지 들키지 않아야 하는 코믹 잠입 시뮬레이션. 4교시를 버티고 등급을 받아 보세요.
+An AI exam cheating game. On the big college entrance exam day, secretly solve questions with an AI pen in your sleeve and dodge the proctors' eyes and suspicion until the end in this comic stealth simulation. Survive four periods and get your grade.
+
+AI 수능 컨닝,수능 컨닝,AI 컨닝,수능 부정행위,AI 부정행위,수능 컨닝 게임,들키면 재수,컨닝 게임,잠입 게임,시험 게임,수험생 게임,코믹 게임,브라우저 게임,무료 게임
+AI exam cheating,exam cheating game,AI cheating,cheating simulator,stealth game,exam game,student game,comedy game,browser game,free game
+
+AI 수능 컨닝 게임 들키면 재수
+Don't Get Caught: AI Exam Cheating Game
+
+감독관이 고개를 들기 전에 AI 볼펜을 숨겨라! 시험장 코믹 잠입 시뮬레이션.
+Hide the AI pen before the proctor looks up! A comic exam hall stealth simulation.
+
+들키면 재수 시험장 잠입 게임 화면
+Don't Get Caught exam hall stealth game screen
+
+AI 볼펜으로 몰래 푸는 시험장 잠입 게임
+An exam hall stealth game: solve secretly with an AI pen
+
+AI 수능 컨닝, 수능 부정행위, AI 컨닝 게임
+AI exam cheating, exam cheating, AI cheating game
+
+AI 수능 컨닝을 소재로 한 게임. 수능날 소매 속 AI 볼펜으로 몰래 문제를 풀고 감독관의 시선과 의심도를 피해 4교시를 버티는 코믹 잠입 시뮬레이션. 쉬는 시간마다 장비를 개조하고 마지막에 등급을 받습니다.
+A game about AI exam cheating. On exam day, secretly solve questions with an AI pen in your sleeve and dodge the proctors' eyes and suspicion through four periods in this comic stealth simulation. Upgrade your gear every break and get your grade at the end.
+
+AI 수능 컨닝 시뮬레이션. 감독관이 고개를 들기 전에 AI 볼펜을 숨겨라! 시험장 코믹 잠입 시뮬레이션.
+An AI exam cheating simulation. Hide the AI pen before the proctor looks up! A comic exam hall stealth simulation.
+
+들키면 재수 게임
+Don't Get Caught game
+
+1교시 국어
+Period 1 Korean
+
+푼 문항
+Answered
+
+의심도
+Suspicion
+
+AI 볼펜 배터리
+AI pen battery
+
+시험장 전경. 주황색 옷이 나입니다. 노란 시야 부채꼴 안에서 AI 볼펜을 꺼내면 의심도가 오릅니다.
+The exam hall. You are in orange. Taking out the AI pen inside a yellow view cone raises suspicion.
+
+감독관에게 변명하기
+Make an excuse to the proctor
+
+👁️ 감독관이 보고 있다! 변명을 골라라
+👁️ The proctor is watching! Pick an excuse
+
+오늘은 시험날. 소매 속에는 정답을 알려 주는 AI 볼펜이 있습니다. 감독관의 시야(노란 부채꼴) 밖에서만 몰래 꺼내 쓰고, 고개를 들기 전에 숨기세요. 의심도가 100이 되면 적발!
+Today is exam day. In your sleeve is an AI pen that tells you the answers. Use it only outside the proctors' view (the yellow cones) and hide it before they look up. At 100 suspicion, you are caught!
+
+감독관 수준
+Proctor level
+
+시험장 입실 →
+Enter the exam hall →
+
+이 게임은 지어낸 이야기입니다. 실제 시험에서는 전자기기를 갖고만 있어도 부정행위로 처리됩니다.
+This game is fiction. In a real exam, just having an electronic device counts as cheating.
+
+쉬는 시간
+Break
+
+AI 볼펜 개조
+Upgrade the AI pen
+
+점심시간 · 금속 탐지기
+Lunch · Metal detector
+
+기기를 어디에 숨길까?
+Where do you hide the device?
+
+감독관이 금속 탐지기로 한 명씩 확인합니다. 들키면 3교시를 의심도 50에서 시작합니다.
+A proctor checks everyone with a metal detector. If you are caught, period 3 starts at 50 suspicion.
+
+시계와 감독관이 멈췄습니다.
+The clock and the proctors are paused.
+
+다시 응시
+Retake
+
+현실에서는 공부가 제일 확실한 AI입니다.
+In real life, studying is the most reliable AI.
+
+행동 (꾹 누르고 있기)
+Actions (press and hold)
+
+✍️ 직접 풀기
+✍️ Solve it yourself
+
+S · 꾹
+S · hold
+
+🤖 AI 몰래 보기
+🤖 Peek at the AI
+
+😇 시치미
+😇 Act innocent
+
+D · 꾹
+D · hold
+
+시험장 상황
+Exam hall log
+
+내 AI 볼펜
+My AI pen
+
+AI 수능 컨닝 게임 들키면 재수 안내
+About Don't Get Caught
+
+꾹 누르는 세 가지 행동
+Three hold actions
+
+‘AI 몰래 보기’(Space)를 누르고 있으면 소매에서 AI 볼펜이 나와 문제를 빠르게 풉니다. 손을 떼면 바로 숨깁니다. ‘직접 풀기’(S)는 느리고 자주 틀리지만 절대 들키지 않습니다. ‘시치미’(D)는 아무것도 안 하는 척해서 의심도를 빨리 낮춥니다.
+Hold 'Peek at the AI' (Space) and the AI pen comes out of your sleeve and solves questions fast; let go and it hides at once. 'Solve it yourself' (S) is slow and often wrong but never gets caught. 'Act innocent' (D) pretends to do nothing and lowers suspicion fast.
+
+감독관의 시선
+The proctors' eyes
+
+감독관이 자리로 와서 쳐다보면 변명 세 개 중 하나를 고를 수 있습니다(1·2·3). 그럴듯하면 의심도가 확 내려가고, 어설프면 오히려 오릅니다. 볼펜을 든 채 변명하면 거의 안 통해요. 노란 부채꼴이 감독관의 시야입니다. 시야 안에서 기기를 꺼내면 부채꼴이 빨개지고 의심도가 오릅니다. 정감독 머리 위 ❗, 부감독의 ❓는 곧 고개를 들거나 뒤돌아본다는 신호입니다. 의심도가 55를 넘으면 감독관이 자리로 와서 지켜보고, 100이 되면 적발입니다.
+When a proctor comes to your desk and stares, you can pick one of three excuses (1·2·3). A believable one drops suspicion a lot; a clumsy one raises it. Excuses barely work with the pen in hand. The yellow cones are the proctors' view: take out the device inside one and the cone turns red and suspicion rises. ❗ over the head proctor and ❓ over the assistant mean they are about to look up or turn around. Above 55 suspicion a proctor comes to watch you, and at 100 you are caught.
+
+4교시와 쉬는 시간
+Four periods and breaks
+
+국어·수학·영어·한국사·탐구 4교시, 교시마다 15문항입니다. 교시가 지날수록 감독관이 늘어납니다. 휴대폰 벨소리, 안내 방송, 조는 감독관은 기회이고, 옆자리 재채기와 전파 점검은 위기입니다. 쉬는 시간마다 AI 볼펜을 하나 개조하고, 점심에는 금속 탐지기를 피해 숨길 곳을 고릅니다.
+Four periods (Korean, Math, English, History · Electives) with 15 questions each, and more proctors as the day goes on. Ringing phones, announcements and dozing proctors are chances; a sneezing neighbor and signal checks are danger. Upgrade the AI pen once every break, and at lunch pick a hiding place to get past the metal detector.
+
+이 게임의 학교·시험·인물·기기는 모두 지어낸 것입니다. 실제 시험에서 전자기기 소지와 부정행위는 무효 처리와 응시 제한 대상입니다.
+The school, exam, people and devices in this game are all made up. In a real exam, carrying electronic devices and cheating void your exam and can bar you from future exams.

@@ -1,0 +1,82 @@
+# account.html
+
+PartyGame 계정을 만들거나 로그인하고 회원 정보를 관리하는 페이지입니다.
+Create a PartyGame account or log in, and manage your member details.
+
+회원가입·로그인 | PartyGame
+Sign up · Log in | PartyGame
+
+PartyGame 계정을 만들고 로그인하세요.
+Create a PartyGame account and log in.
+
+이메일로 계정을 만들고 로그인할 수 있습니다. 로그인 상태는 같은 브라우저에서 유지됩니다.
+Create an account with your email and log in. You stay logged in on the same browser.
+
+회원 계정 메뉴
+Member account menu
+
+회원가입
+Sign up
+
+닉네임
+Nickname
+
+2~20자
+2–20 characters
+
+이메일
+Email
+
+비밀번호
+Password
+
+6자 이상
+At least 6 characters
+
+비밀번호 확인
+Confirm password
+
+비밀번호를 다시 입력하세요
+Enter your password again
+
+과
+ and
+
+을 확인하고 동의합니다.
+: I have read and agree to them.
+
+계정 안내
+About accounts
+
+이메일과 닉네임으로 가입합니다.
+You sign up with an email and a nickname.
+
+비밀번호는 Firebase가 안전하게 처리합니다.
+Your password is handled securely by Firebase.
+
+인증 메일을 통해 이메일을 확인할 수 있습니다.
+You can verify your email through the verification email.
+
+인증 메일이 스팸으로 분류될 수 있습니다. 메일이 보이지 않으면 스팸함도 확인해 주세요.
+The verification email may land in spam. If you cannot find it, check your spam folder too.
+
+현재 게임 기록은 기존처럼 브라우저에 저장됩니다.
+Game records are still saved in your browser as before.
+
+회원님
+Member
+
+인증 메일이 스팸으로 분류될 수 있습니다. 받은편지함에 메일이 보이지 않으면 스팸함도 확인해 주세요.
+The verification email may land in spam. If it is not in your inbox, check your spam folder too.
+
+1945EX 플레이
+Play 1945EX
+
+비행기를 조종해 적과 보스를 격추해 보세요.
+Fly your plane and shoot down enemies and bosses.
+
+랜덤타워디펜스 플레이
+Play Random Tower Defense
+
+타워를 건설하고 세 가지 디펜스 모드에 도전하세요.
+Build towers and take on three defense modes.

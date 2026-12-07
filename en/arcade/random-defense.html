@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><script src="/scripts/i18n.js?v=3c8e68fc"></script><script src="/scripts/i18n/en/common.js?v=004552fb"></script><script src="/scripts/i18n/en/random-defense.js?v=7583aed3"></script><link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/random-defense.html"><link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/random-defense.html"><link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/random-defense.html"><meta property="og:locale:alternate" content="ko_KR">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Free Random Merge Defense Game | Random Tower Defense · PartyGame</title>
+  <meta name="description" content="Random Tower Defense is a free random merge defense game for PC and mobile with nothing to install. Summon towers, merge matching towers to raise their tier, and hold off endless enemies and lords.">
+  <meta name="keywords" content="random defense,merge defense,tower defense,merge game,browser game,free game">
+  <meta name="robots" content="index, follow"><meta name="theme-color" content="#0d111a">
+  <link rel="canonical" href="https://partygame.pe.kr/en/arcade/random-defense.html"><link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="website"><meta property="og:site_name" content="PartyGame">
+  <meta property="og:title" content="Free Random Merge Defense Game | Random Tower Defense · PartyGame"><meta property="og:description" content="Random Tower Defense is a free random merge defense game for PC and mobile with nothing to install. Summon towers, merge matching towers to raise their tier, and hold off endless enemies and lords.">
+  <meta property="og:url" content="https://partygame.pe.kr/en/arcade/random-defense.html"><meta property="og:image" content="https://partygame.pe.kr/assets/games/random-defense/share.png">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Free Random Merge Defense Game | Random Tower Defense · PartyGame"><meta name="twitter:description" content="Random Tower Defense is a free random merge defense game for PC and mobile with nothing to install. Summon towers, merge matching towers to raise their tier, and hold off endless enemies and lords."><meta name="twitter:image" content="https://partygame.pe.kr/assets/games/random-defense/share.png">
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-T2KDKBN8');</script>
+  <meta name="google-adsense-account" content="ca-pub-1087435977438565"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1087435977438565" crossorigin="anonymous"></script>
+  <style>
+    html{background:#0e151b!important}body,body:not(.text-slate-900){margin:0;background:radial-gradient(ellipse at 50% -10%,#24403c,transparent 60%),#0e151b!important;color:#e7eeeb!important;font-family:system-ui,sans-serif}body:not(.text-slate-900)::before{display:none}*{box-sizing:border-box}[hidden]{display:none!important}
+    button,a{touch-action:manipulation}button{cursor:pointer;font:inherit}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,a:focus-visible,canvas:focus-visible,summary:focus-visible{outline:2px solid #f8ca7b;outline-offset:3px}
+    .shell{max-width:1080px;margin:auto;padding:20px}.mg-heading{margin:14px 0 12px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.eyebrow{font-size:11px;letter-spacing:.24em;color:#e6bc76;font-weight:700}.mg-heading h1{font-size:clamp(22px,3.2vw,28px)!important;line-height:1.2!important;font-weight:850;letter-spacing:-.03em;margin:0!important;color:#f1e8d7;text-shadow:none}.mg-heading h1 span{margin-left:12px;font-size:14px;font-weight:600;letter-spacing:0;color:#8fa59f}
+    .mg-layout{display:grid;grid-template-columns:minmax(0,clamp(440px,calc(100vh - 330px),720px)) minmax(0,1fr);justify-content:center;gap:20px;align-items:start}.mg-panel{background:#162329;border:1px solid #2c3d44;border-radius:16px;overflow:hidden}
+    .mg-hud{display:grid;grid-template-columns:auto auto auto 1fr;gap:6px 22px;align-items:center;padding:12px 16px 10px}.mg-hud small{display:block;font-size:10px;letter-spacing:.14em;color:#8fa59f}.mg-hud strong{font-size:22px;font-weight:800;color:#f3eee2;font-variant-numeric:tabular-nums}.mg-hud .gold{color:#ffd08a}.mg-hud .core small{display:flex;justify-content:space-between;letter-spacing:.06em}.mg-hud .core b{color:#dff5ec;font-variant-numeric:tabular-nums}
+    .mg-meter{height:8px;border-radius:6px;background:#0c1519;overflow:hidden;margin-top:6px}.mg-meter span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#57bfa4,#a5f2dc);border-radius:6px;transition:width .2s}.mg-meter.low span{background:linear-gradient(90deg,#e0564f,#ff9a8a)}
+    .mg-wave{display:flex;align-items:center;gap:10px;padding:7px 16px;border-top:1px solid #24343a;font-size:12px;color:#9fb4ad;white-space:nowrap;overflow:hidden}.mg-wave b{color:#e6d3a8;font-weight:700}.mg-wave span:last-child{margin-left:auto;overflow:hidden;text-overflow:ellipsis;min-width:0}.mg-wave em{font-style:normal;color:#ffb0c4;font-weight:700}
+    .mg-boss-panel{padding:8px 16px 10px;background:linear-gradient(90deg,#2b1c3a,#1c1830);border-top:1px solid #5d4673;font-size:13px;color:#ead0ff}.mg-boss-panel>div:first-child{display:flex;justify-content:space-between;gap:12px}.mg-boss-panel .mg-meter{height:6px}.mg-boss-panel .mg-meter span{background:linear-gradient(90deg,#a56ee0,#e3b6ff);transition:none}
+    .mg-stage{position:relative;aspect-ratio:1;background:#0c1418;line-height:0;user-select:none;-webkit-user-select:none}.mg-stage canvas:focus-visible{outline-offset:-3px!important}.mg-stage canvas{width:100%!important;height:100%!important;display:block;touch-action:none;margin:0!important;cursor:pointer}
+    .toast{position:absolute;left:50%;top:15.2%;transform:translateX(-50%);max-width:64%;width:max-content;padding:4px 12px;border-radius:20px;background:#0b1418dd;border:1px solid #3d555099;color:#dcebe4;font-size:12px;line-height:1.35;text-align:center;pointer-events:none;z-index:1}.toast:empty{display:none}
+    .mg-overlay{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:16px;background:#070d12cc;backdrop-filter:blur(3px);line-height:1.5}.mg-card{width:min(100%,460px);max-height:100%;overflow-y:auto;text-align:center;padding:6px}.mg-overlay h2{font-size:clamp(22px,5vw,30px);font-weight:850;margin:8px 0;color:#fbe9c6}.mg-overlay p{font-size:14px;line-height:1.7;color:#bccdc5;margin:0 0 16px}.mg-overlay .btn{min-width:180px}
+    .btn{border:1px solid #3d5059;border-radius:12px;background:#1b2c33;color:#e3eeea;padding:10px 14px;font-weight:700;font-size:14px;min-height:44px}.btn:hover:not(:disabled){background:#24393f;border-color:#5b7680}.shell .btn.primary,.shell .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#f3cb85,#e2a95a)!important;border-color:#f3cb85!important;color:#1c2222}
+    .actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;padding:12px}.actions .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font-size:16px}.actions .btn small{font-size:12px;font-weight:600;opacity:.85}.actions .btn span{white-space:nowrap}.actions .cool{position:relative;overflow:hidden}.actions .cool i{position:absolute;left:0;bottom:0;height:3px;background:#ffe7a8;width:100%}
+    .subbar{display:flex;align-items:center;gap:8px;padding:0 12px 12px;flex-wrap:wrap}.subbar p{flex:1 1 220px;min-width:0;margin:0;font-size:13px;line-height:1.5;color:#a9bdb6}.subbar p b{color:#f1e3c4}.subbar p em{font-style:normal;color:#ff9aa5}.subbar .btn{min-height:40px;padding:6px 12px;font-size:13px}.settings{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 14px;border-top:1px solid #2c3d44;font-size:13px;color:#b7ccc6}.settings label{display:flex;align-items:center;gap:6px;min-height:32px}
+    .mg-reward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}.mg-reward-card{padding:12px 8px;border:1px solid #8a7a52;border-radius:12px;background:linear-gradient(180deg,#2b3a35,#17272a);color:#eff7ed;min-height:110px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}.mg-reward-card:hover{border-color:#f3cb85}.mg-reward-card strong{color:#ffe0a2;font-size:15px}.mg-reward-card span{font-size:12px;line-height:1.5;color:#c4d6cd}
+    .mg-research{display:grid;gap:6px;margin-bottom:10px;text-align:left}.mg-research button{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:6px 10px;border:1px solid #3d5059;border-radius:10px;background:#16252b;color:#e3eeea;line-height:1.3;min-height:46px}.mg-research button:hover:not(:disabled){border-color:#f3cb85}.mg-research canvas{width:34px;height:34px}.mg-research b{font-size:13px}.mg-research b i{font-style:normal;color:#ffe7a8;margin-left:6px;font-size:12px}.mg-research span{display:block;font-size:11.5px;color:#9db3ab}.mg-research em{font-style:normal;font-weight:800;color:#ffd08a;font-size:13px;white-space:nowrap}.mg-card.wide{width:min(100%,600px);display:flex;flex-direction:column;align-items:center}.mg-card.wide .mg-research{order:5;margin:10px 0 0;width:100%;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.mg-card.wide h2{margin:2px 0}.mg-card.wide p{margin-bottom:8px}.mg-research button{text-align:left}
+    .side{display:grid;gap:16px}.side .mg-panel{padding:16px}.side h2{font-size:16px;margin:0 0 10px;color:#f1e3c4}.side p,.side li{font-size:13px;line-height:1.7;color:#b3c6be}.side ul{margin:0;padding-left:18px}.tiers{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tiers span{padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid currentColor}
+    .mg-codex{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.mg-codex li{display:flex;align-items:center;gap:8px;line-height:1.35!important}.mg-codex canvas{width:38px;height:38px;flex:none}.mg-codex b{display:block;color:#e9f1ec;font-size:13px}.mg-codex span{font-size:12px;color:#93a8a1}
+    
+    .crosslinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.crosslinks a{padding:8px 12px;border:1px solid #2f444a;border-radius:20px;font-size:13px;color:#bcd0c7}.crosslinks a:hover{border-color:#f8ca7b;color:#f8ca7b}
+    .game-guide{margin-top:24px;padding:22px;border:1px solid #2c3d44;border-radius:16px;background:#162329}.game-guide h2{font-size:22px;margin:14px 0 10px;font-weight:800}.game-guide h3{font-size:16px;margin:18px 0 6px;color:#eac58d}.game-guide p{font-size:14px;line-height:1.85;color:#b5c8be}.game-guide details{border-top:1px solid #33464b;padding:12px 0}.game-guide summary{cursor:pointer;font-weight:700;color:#e3eeea}
+    @media(max-width:900px){.mg-layout{grid-template-columns:minmax(0,720px)}.shell{padding:12px}.mg-heading{margin:12px 0}}@media(max-width:440px){.mg-hud{gap:4px 14px;padding:10px 12px 8px}.mg-hud strong{font-size:19px}.mg-wave{padding:6px 12px}.actions{gap:8px;padding:10px}.actions .btn{font-size:14px;min-height:56px;padding:8px 4px}.toast{max-width:84%}.mg-reward-card{min-height:96px;padding:10px 6px}.subbar p{flex-basis:100%}.subbar .btn{padding:6px 9px}}
+</style>
+  <script src="/scripts/site-layout.js" defer></script><script src="/scripts/game-ui.js?v=20261207" defer></script>
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US">
+  <meta property="og:image:alt" content="Random Tower Defense battle screen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://partygame.pe.kr/en/#website","url":"https://partygame.pe.kr/en/","name":"PartyGame · Random Tower Defense","inLanguage":"en"},{"@type":"WebPage","@id":"https://partygame.pe.kr/en/arcade/random-defense.html#webpage","url":"https://partygame.pe.kr/en/arcade/random-defense.html","name":"Free Random Merge Defense Game | Random Tower Defense · PartyGame","description":"Random Tower Defense is a free random merge defense game for PC and mobile with nothing to install. Summon towers, merge matching towers to raise their tier, and hold off endless enemies and lords.","inLanguage":"en","isPartOf":{"@id":"https://partygame.pe.kr/en/#website"},"mainEntity":{"@id":"https://partygame.pe.kr/en/arcade/random-defense.html#game"}},{"@type":"VideoGame","@id":"https://partygame.pe.kr/en/arcade/random-defense.html#game","name":"Random Tower Defense","alternateName":"Dawn Bastion","url":"https://partygame.pe.kr/en/arcade/random-defense.html","description":"Random Tower Defense is a free random merge defense game for PC and mobile with nothing to install. Summon towers, merge matching towers to raise their tier, and hold off endless enemies and lords.","image":"https://partygame.pe.kr/assets/games/random-defense/share.png","inLanguage":"en","applicationCategory":"GameApplication","operatingSystem":"Web browser","gamePlatform":["PC web browser","Mobile web browser"],"genre":["Tower defense","Merge"],"playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/en/"},"author":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PartyGame","item":"https://partygame.pe.kr/en/"},{"@type":"ListItem","position":2,"name":"Random Tower Defense","item":"https://partygame.pe.kr/en/arcade/random-defense.html"}]}]}</script>
+<link rel="stylesheet" href="/styles/site-design.css">
+</head>
+<body>
+  <site-header></site-header>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T2KDKBN8" height="0" width="0" style="display:none;visibility:hidden"></iframe><p>Please turn on JavaScript to play.</p></noscript>
+
+<main class="shell" id="mainContent" tabindex="-1">
+  <header class="mg-heading"><h1>Random Tower Defense<span>Merge Defense</span></h1></header>
+  <div class="mg-layout">
+    <section class="mg-panel" aria-label="Game screen">
+      <div class="mg-hud"><div><small>WAVE</small><strong id="wave">1</strong></div><div><small>Ether</small><strong id="gold" class="gold">100</strong></div><div><small>Score</small><strong id="score">0</strong></div><div class="core"><small><span>Dawn Crystal</span><b id="coreText">20 / 20</b></small><div class="mg-meter" id="coreMeter"><span id="coreBar"></span></div></div></div>
+      <div class="mg-wave" id="waveInfo"><b>Dawn Forest</b><span>Enemies 10</span><span>Shadow Soldier</span></div>
+      <div class="mg-boss-panel" id="bossPanel" hidden><div><strong id="bossName">Lord</strong><span id="bossHealth"></span></div><div class="mg-meter"><span id="bossHealthBar"></span></div></div>
+      <div class="mg-stage"><canvas id="gameCanvas" width="720" height="720" tabindex="0" aria-label="Random Tower Defense battlefield. Drag a tower onto a matching tower to merge."></canvas><div class="toast" id="status" role="status" aria-live="polite">Preparing the battlefield.</div>
+        <div class="mg-overlay" id="overlay"><div class="mg-card"><div class="eyebrow" id="overlayLabel">HOLD UNTIL DAWN</div><h2 id="overlayTitle">Guard the Last Light</h2><p id="overlayText">Enemies loop once around the path toward the Dawn Crystal. Summon towers and merge matching ones to make them stronger.</p><div id="rewardChoices" class="mg-reward-grid" hidden></div><div id="researchList" class="mg-research" hidden></div><button class="btn primary" id="start" type="button" disabled>Preparing battlefield…</button></div></div>
+      </div>
+      <div class="actions"><button class="btn primary" id="summon" type="button" disabled><span>✦ Summon</span><small id="summonCost">20 ether</small></button><button class="btn" id="amplify" type="button" disabled><span>▲ Firepower</span><small id="amplifyCost">120 ether</small></button><button class="btn cool" id="flash" type="button" disabled><span>✺ Dawn Flash</span><small id="flashText">Ready</small><i id="flashBar"></i></button></div>
+      <div class="subbar"><p id="selection">Drag a tower onto a matching tower to merge.</p><button class="btn" id="temper" type="button" hidden>Temper</button><button class="btn" id="sell" type="button" hidden>Sell</button><button class="btn" id="research" type="button" disabled>⚗ Research</button></div>
+      <game-menu game="random-defense" rank="dawn-bastion" name="Random Tower Defense" pause="pause" speed="battleSpeed" sound="soundEnabled" settings="reducedEffects showHints"><button id="battleSpeed" type="button" aria-pressed="false" aria-label="Battle speed">×1</button><button id="pause" type="button" disabled aria-label="Paused">Ⅱ</button><button id="settingsToggle" type="button" aria-expanded="false" aria-controls="settings">Settings</button><div id="settings" hidden><input id="soundEnabled" type="checkbox" aria-label="Sound"><label><input id="reducedEffects" type="checkbox">Reduce effects</label><label><input id="showHints" type="checkbox" checked>Show merges and range</label></div></game-menu>
+    </section>
+    <aside class="side">
+      <game-rank><b id="bestRecord">No record yet</b></game-rank>
+      <section class="mg-panel"><h2>How to play</h2><ul><li><b>Summon</b> to make a random tower appear on an empty tile.</li><li>Drag two towers of the same kind and tier together to get a <b>random</b> tower one tier higher.</li><li>Enemies loop once around the path to the crystal. Each one that reaches it costs durability.</li><li>A red <b>!</b> mark means the tower cannot reach the path. Move it to an outer tile.</li><li><b>Research</b> boosts a tower type, and <b>Temper</b> boosts one chosen tower.</li><li>From Legendary tier, each tower unlocks an <b>Awakening</b> ability.</li><li>A lord appears every 5 waves; defeat it to pick a boost card.</li></ul><div class="tiers" id="tierLegend"></div></section>
+      <section class="mg-panel"><h2 id="codexTitle">Towers</h2><ul class="mg-codex" id="towerCodex"></ul></section>
+      
+    </aside>
+  </div>
+  <section id="gameGuide" class="game-guide" aria-labelledby="guideTitle">
+    <p class="eyebrow">HOW TO PLAY</p><h2 id="guideTitle">Random Tower Defense, a free random merge defense game</h2>
+    <p>Random Tower Defense is a single-player browser game where you stop monsters pouring out of a rift from reaching the Dawn Crystal along the path. You can play one-handed in PC and mobile browsers with nothing to install or download, and your best record in this browser is saved even without logging in.</p>
+    <h3>Summon and merge</h3><p>Summoning with ether places one of 12 towers (Rapid, Blast, Frost, Lightning, Beam, Venom, Flame, Sniper, Gravity, Command, Starlight and Thorn) on a random empty tile of the 25. Stack two towers of the same kind and tier to merge them into a random tower one tier higher. There are six tiers (Common, Uncommon, Rare, Hero, Legendary and Mythic), and each tier multiplies damage by about 2.15. A summon sometimes gives an Uncommon or Rare tower right away.</p>
+    <h3>Placement matters</h3><p>Enemies loop once around the path circling the square toward the crystal. The board is five by five, 25 tiles in all. Every tower reaches the path from the 16 outer tiles; from the 8 inner tiles the short-range Frost, Flame and Thorn towers do not reach, and from the center tile only the Sniper and Starlight towers do. The Command Tower boosts its neighbors wherever it stands. A tower that cannot reach the path gets a red exclamation mark, so drag it somewhere else. Slowing a burning enemy with the Frost Tower causes Thermal Shock for 25% more damage.</p>
+    <h3>Research, tempering and awakening</h3><p>Research raises each tower type up to level 5, with 12% more damage per level. Levels 3 and 5 unlock special abilities such as the Rapid Tower's critical hits and pierce, the Frost Tower's freeze and the Sniper Tower's execute. Tempering adds up to 3 stars to one chosen tower, 25% more damage per star, and a merge keeps the higher star count. Legendary and higher towers use an awakening that differs by type, such as Triple Shot, Cluster Bomb, Twin Beam and Meteor Shower.</p><h3>Tower combos</h3><p>The Command Tower does not attack but boosts its neighbors' damage, so it fits well on an inner tile. Lightning on a poisoned enemy causes Shock, a blast on a slowed enemy causes Shatter, fire on a poisoned enemy causes Ignite, and sniping a slowed or stopped enemy hits a Weak Spot, each adding damage.</p><h3>Waves and lords</h3><p>Waves never end, and enemy HP grows 13% each wave. Runners, Heavy Troopers, Regenerators, Splitters, Berserkers, Wraiths, Bulwark Guards, Healing Priests and Stalkers join in turn. Every 5 waves a lord appears, rotating between the Summoner Lord who calls soldiers, the Ironwall Lord who regenerates a shield and the Disruptor Lord who stuns towers. Defeat a lord to pick one of three boost cards, and the field changes in order: forest, canyon, glacier, marsh, volcano, ruins. The crystal has 20 durability; normal enemies take 1–2 and lords take 10.</p>
+    <h3>Controls</h3><p>Drag a tower onto another tile to merge, move or swap. You can also tap a tower, then tap a matching tower or an empty tile. On PC: Space summons, A buys Firepower, Q fires Dawn Flash, X sells the selected tower, T tempers, R researches, F changes speed, and P or Esc pauses. Dawn Flash is usable every 30 seconds; it deals 12% of max HP to every enemy and briefly slows them.</p>
+    <h2>FAQ</h2>
+    <details><summary>Is it free to play?</summary><p>Yes. The game is free and needs no program to install or download. You need an internet connection and a browser with JavaScript.</p></details>
+    <details><summary>Can I play on my phone?</summary><p>In a mobile browser you drag towers with your finger to merge them and use the buttons at the bottom to summon and boost.</p></details>
+    <details><summary>Do I need an account?</summary><p>You can play without one. Your best score and best wave are saved in this browser, and logged-in members can save their best score to the online ranking.</p></details>
+    <details><summary>What if the board is full and nothing can merge?</summary><p>Select a tower and sell it to free the tile and get some ether back. Spend spare ether on Firepower to raise every tower's damage by 6% each time.</p></details>
+  </section>
+<section class="pg-more" aria-labelledby="pgMoreTitle"><style>.pg-more{max-width:1180px;margin:36px auto 0;padding:0 24px;box-sizing:border-box}.pg-more h2{font-size:17px;color:#e8eefa;margin:0 0 12px}.pg-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.pg-more a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid #2a374b;border-radius:10px;background:#131b28;color:#dfe8f6;text-decoration:none}.pg-more a:hover{border-color:#ffad5c}.pg-more b{font-size:14px}.pg-more span{font-size:12px;color:#93a5bd}</style><h2 id="pgMoreTitle">More free games</h2><ul><li><a href="/en/arcade/fog-front.html"><b>Dumb Luck Defense</b><span>Fog-scouting tower defense</span></a></li><li><a href="https://ship.partygame.pe.kr/"><b>League of Battleship</b><span>Real-time naval team battles</span></a></li><li><a href="/en/arcade/missile-rush.html"><b>That Game From the Ads</b><span>Math-gate army-growing shooter</span></a></li><li><a href="/en/arcade/lantern-keeper.html"><b>Vampire Online</b><span>10-minute survival roguelite</span></a></li><li><a href="/en/arcade/rift-blade.html"><b>Dungeon &amp; Dragon</b><span>Side-scrolling action roguelite</span></a></li><li><a href="/en/arcade/shadow-sniper.html"><b>Let's Find Willy</b><span>Spot and snipe the target in the crowd</span></a></li><li><a href="/en/arcade/space-shooter.html"><b>1945EX</b><span>Vertical-scrolling plane shooter</span></a></li><li><a href="/en/arcade/exam-sneak.html"><b>Don't Get Caught</b><span>AI exam cheating game</span></a></li><li><a href="/en/arcade/navy-defense.html"><b>Crane Wing Defense</b><span>Joseon navy fleet defense</span></a></li><li><a href="/en/arcade/town-defense.html"><b>Neighborhood Defense</b><span>Alley tower defense</span></a></li><li><a href="/fortune/tarot.html"><b>Free Tarot Reading</b><span>Free readings with all 78 tarot cards</span></a></li></ul></section></main>
+<script src="/scripts/dawn-core.js?v=20261120f"></script>
+<script src="/scripts/dawn-art.js?v=20261120f"></script>
+<script src="/scripts/dawn-view.js?v=20261120f"></script>
+<script src="/scripts/dawn-sound.js?v=20261120f"></script>
+<script id="gameLogic">
+// 랜덤타워디펜스 — 화면 조작. 규칙은 /scripts/dawn-core.js, 그림은 dawn-art.js·dawn-view.js 에 있습니다.
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(key) { try { return localStorage.getItem(key); } catch { return null; } }, set(key, value) { try { localStorage.setItem(key, value); } catch { } } };
+const canvas = $('gameCanvas'), view = new DawnView(canvas), sound = new DawnSound();
+let game = new Dawn.Game(), ready = false, paused = false, speed = 1, selected = -1, drag = null, press = null, toastTimer = 0, reported = false, seenKinds = new Set(['grunt']), lastWave = 1, lastFrame = 0, shownState = 'idle', researching = false;
+let best = Number(store.get('dawnMergeBest')) || 0, bestWave = Number(store.get('dawnMergeWave')) || 0;
+const settings = { hints: store.get('dawnMergeHints') !== '0', reduced: store.get('dawnBastionReducedEffects') === '1' || (!store.get('dawnBastionReducedEffects') && matchMedia('(prefers-reduced-motion: reduce)').matches) };
+const number = value => Math.round(value).toLocaleString('ko-KR');
+
+function toast(text, hold = 2.6) { $('status').textContent = text; toastTimer = hold; }
+function towerLabel(tower) { return Dawn.TIERS[tower.tier - 1].name + ' ' + Dawn.TOWERS[tower.type].name; }
+
+function overlay(label, title, text, button) {
+  $('overlay').hidden = false; $('overlayLabel').textContent = label; $('overlayTitle').textContent = title; $('overlayText').textContent = text;
+  $('rewardChoices').hidden = true; $('researchList').hidden = true; $('overlay').firstElementChild.classList.remove('wide'); researching = false; $('start').hidden = !button; if (button) { $('start').textContent = button; $('start').disabled = false; }
+}
+function showReward() {
+  overlay('BOSS DEFEATED', '강화 카드를 고르세요', '군주를 물리쳤습니다. 하나를 골라 요새를 강화하세요.', '');
+  const box = $('rewardChoices'); box.hidden = false; box.replaceChildren(...game.offers.map(id => {
+    const perk = Dawn.PERKS[id], card = document.createElement('button'); card.type = 'button'; card.className = 'mg-reward-card'; card.dataset.reward = id;
+    const name = document.createElement('strong'); name.textContent = perk.name; const desc = document.createElement('span'); desc.textContent = id === 'supply' ? '에테르 +' + game.supplyAmount() : perk.desc;
+    card.append(name, desc); card.addEventListener('click', () => { if (game.chooseReward(id)) { $('overlay').hidden = true; toast(perk.name + ' 획득'); sync(); canvas.focus({ preventScroll: true }); } }); return card;
+  }));
+  box.firstElementChild?.focus({ preventScroll: true });
+}
+// 연구 화면: 여는 동안 전투가 멈춥니다.
+function researchRows() {
+  $('researchList').replaceChildren(...Dawn.DECK.map(type => {
+    const spec = Dawn.TOWERS[type], level = game.research[type], cost = game.researchCost(type), row = document.createElement('button'), icon = DawnArt.towerIcon(type, 3, 34), text = document.createElement('div'), name = document.createElement('b'), stage = document.createElement('i'), next = document.createElement('span'), price = document.createElement('em');
+    row.type = 'button'; row.dataset.research = type; row.disabled = level >= Dawn.RESEARCH_MAX || game.gold < cost; icon.setAttribute('aria-hidden', 'true');
+    name.textContent = spec.name; stage.textContent = (level + 1) + '단계'; name.append(stage);
+    next.textContent = level >= Dawn.RESEARCH_MAX ? '연구 완료' : (type === 'beacon' ? '강화 효과 +4%p' : '공격력 +12%') + (level === 1 ? ' · ' + Dawn.RESEARCH[type][0] : level === 3 ? ' · ' + Dawn.RESEARCH[type][1] : '');
+    price.textContent = level >= Dawn.RESEARCH_MAX ? 'MAX' : cost; text.append(name, next); row.append(icon, text, price);
+    row.addEventListener('click', () => { if (game.study(type)) { toast(spec.name + ' ' + (game.research[type] + 1) + '단계'); researchRows(); $('overlayText').textContent = '에테르 ' + number(game.gold) + ' · 3단계와 5단계에서 특수 능력이 열립니다.'; sync(); const again = $('researchList').querySelector('[data-research="' + type + '"]'); (again.disabled ? $('start') : again).focus({ preventScroll: true }); } });
+    return row;
+  }));
+}
+function openResearch() {
+  if (game.state !== 'running' || paused) return; paused = true;
+  overlay('RESEARCH', '타워 연구', '에테르 ' + number(game.gold) + ' · 3단계와 5단계에서 특수 능력이 열립니다.', '닫기');
+  researching = true; $('overlay').firstElementChild.classList.add('wide'); $('researchList').hidden = false; researchRows(); sync();
+}
+function finish() {
+  if (reported) return; reported = true;
+  const record = game.score > best; if (record) { best = game.score; store.set('dawnMergeBest', String(best)); } if (game.wave > bestWave) { bestWave = game.wave; store.set('dawnMergeWave', String(bestWave)); }
+  overlay(record ? 'NEW RECORD' : 'THE LIGHT FADES', record ? '새 기록!' : '수정이 꺼졌습니다', `웨이브 ${game.wave} · ${number(game.score)}점 · 처치 ${number(game.kills)} · 합성 ${game.merges}회`, '다시 도전');
+  window.dispatchEvent(new CustomEvent('partygame:score', { detail: { gameId: 'dawn-bastion', score: game.score, wave: game.wave } }));
+}
+function startGame() {
+  game = new Dawn.Game(); game.start(); paused = false; selected = -1; drag = null; press = null; reported = false; seenKinds = new Set(['grunt']); lastWave = 1; shownState = 'running';
+  $('overlay').hidden = true; toast('소환을 눌러 첫 타워를 세우세요.', 4); sync(); canvas.focus({ preventScroll: true });
+}
+function setPaused(value) {
+  if (game.state !== 'running' || paused === value) return; paused = value;
+  if (paused) overlay('PAUSED', '일시정지', '준비되면 계속하세요.', '계속하기'); else { $('overlay').hidden = true; researching = false; }
+  sync();
+}
+
+function describe() {
+  const tower = game.cells[selected]?.tower;
+  if (!tower) return game.state === 'running' && !game.emptyCells().length && !game.mergePair() ? '<em>칸이 가득 찼습니다.</em> 타워를 눌러 판매하거나 화력 강화에 투자하세요.' : '타워를 끌어 같은 타워 위에 놓으면 합성됩니다.';
+  const stats = game.towerStats(tower.type, tower.tier, selected), spec = Dawn.TOWERS[tower.type], level = (tower.star ? ' · ' + '★'.repeat(tower.star) : '') + (game.research[tower.type] ? ' · 연구 ' + (game.research[tower.type] + 1) + '단계' : '') + '<br>' + (tower.tier >= Dawn.AWAKEN_TIER ? '<b>각성</b> ' : '전설 등급 각성 · ') + Dawn.AWAKEN[tower.type];
+  if (tower.type === 'beacon') { const bonus = Math.round((.1 + .06 * tower.tier + .04 * game.research.beacon + (game.knows('beacon', 5) ? .1 : 0) + .05 * tower.star) * 100); return `<b>${towerLabel(tower)}</b> · 이웃 타워 공격력 +${bonus}%${level}` + (game.reaches(selected) ? '' : '<br><em>이웃 칸에 공격 타워가 없습니다.</em>'); }
+  return `<b>${towerLabel(tower)}</b> · ${spec.role} · 공격 ${number(stats.damage)}${stats.aura ? ' (지휘 +' + Math.round(stats.aura * 100) + '%)' : ''}${tower.type === 'star' ? '' : ' · 사거리 ' + Math.round(stats.range)} · ${stats.interval.toFixed(2)}초${level}` + (game.reaches(selected) ? '' : '<br><em>길에 닿지 않습니다. 바깥 칸으로 옮기세요.</em>');
+}
+function sync() {
+  const running = game.state === 'running' && !paused;
+  $('wave').textContent = game.wave; $('gold').textContent = number(game.gold); $('score').textContent = number(game.score);
+  $('coreText').textContent = game.core + ' / ' + Dawn.CORE_MAX; $('coreBar').style.width = game.core / Dawn.CORE_MAX * 100 + '%'; $('coreMeter').classList.toggle('low', game.core <= Dawn.CORE_MAX * .25);
+  const info = game.waveInfo(), left = Math.max(0, info.total - game.spawned) + game.enemies.length, nextBoss = 5 - (game.wave - 1) % 5 - 1;
+  $('waveInfo').innerHTML = `<b>${Dawn.THEME_NAMES[info.theme]}</b><span>남은 적 ${left}</span>` + (info.boss ? `<span><em>${info.boss.name}</em> · ${info.boss.desc}</span>` : `<span>군주까지 ${nextBoss}웨이브 · ${info.roster.map(kind => Dawn.ENEMIES[kind].name).slice(-3).join(', ')}</span>`);
+  const boss = game.enemies.find(e => e.boss); $('bossPanel').hidden = !boss;
+  if (boss) { $('bossName').textContent = boss.title; $('bossHealth').textContent = number(boss.hp) + ' / ' + number(boss.maxHp) + (boss.shield > 0 ? ' · 보호막 ' + number(boss.shield) : ''); $('bossHealthBar').style.width = boss.hp / boss.maxHp * 100 + '%'; }
+  $('summon').disabled = !running || game.gold < game.summonCost || !game.emptyCells().length; $('summonCost').textContent = game.emptyCells().length || game.state !== 'running' ? game.summonCost + ' 에테르' : '빈 칸 없음';
+  $('amplify').disabled = !running || game.gold < game.amplifyCost; $('amplifyCost').textContent = game.amplifyCost + ' 에테르' + (game.amplified ? ' · +' + game.amplified * 6 + '%' : '');
+  $('flash').disabled = !running || game.flashCd > 0 || !game.enemies.length; $('flashText').textContent = game.flashCd > 0 ? Math.ceil(game.flashCd) + '초' : '준비 완료'; $('flashBar').style.width = (1 - game.flashCd / Dawn.FLASH_COOLDOWN) * 100 + '%';
+  $('research').disabled = !running;
+  $('pause').disabled = game.state !== 'running'; $('pause').textContent = paused ? '▶' : 'Ⅱ'; $('pause').setAttribute('aria-label', paused ? '계속하기' : '일시정지');
+  $('battleSpeed').textContent = '×' + speed; $('battleSpeed').setAttribute('aria-pressed', String(speed === 2));
+  if (selected >= 0 && !game.cells[selected].tower) selected = -1;
+  const html = describe(); if ($('selection').dataset.html !== html) { $('selection').dataset.html = html; $('selection').innerHTML = html; }
+  $('sell').hidden = selected < 0; if (selected >= 0) $('sell').textContent = '판매 +' + game.sellValue(selected);
+  $('temper').hidden = selected < 0; if (selected >= 0) { const cost = game.temperCost(selected); $('temper').textContent = cost === Infinity ? '단련 완료' : '★ 단련 ' + cost; $('temper').disabled = !running || game.gold < cost; }
+  $('bestRecord').textContent = best ? `${number(best)}점 · 웨이브 ${bestWave}` : '아직 기록이 없습니다';
+}
+
+// ── 행동 ──
+function summon() { if (game.state !== 'running' || paused) return; if (!game.emptyCells().length) return toast('빈 칸이 없습니다. 합성하거나 판매하세요.'); if (game.gold < game.summonCost) return toast('에테르가 부족합니다.'); const index = game.summon(); if (index >= 0) { const tower = game.cells[index].tower; if (tower.tier > 1) toast(towerLabel(tower) + ' 등장!'); else if (settings.hints && !game.reaches(index)) toast(tower.type === 'beacon' ? '지휘탑은 공격 타워 옆에 두세요.' : Dawn.TOWERS[tower.type].name + '은 안쪽 칸에서 길에 닿지 않습니다. 바깥으로 옮기세요.', 3.5); } sync(); }
+function amplify() { if (game.state !== 'running' || paused) return; if (!game.amplify()) return toast('에테르가 부족합니다.'); toast('모든 타워 공격력 +6%'); sync(); }
+function flash() { if (game.state !== 'running' || paused) return; if (game.flash()) toast('새벽 섬광!', 1.2); sync(); }
+function temper() { if (selected < 0 || paused) return; if (game.temper(selected)) toast(towerLabel(game.cells[selected].tower) + ' ★' + game.cells[selected].tower.star + ' · 공격력 +25%', 1.8); else if (game.temperCost(selected) !== Infinity) toast('에테르가 부족합니다.'); sync(); }
+function sell() { if (selected < 0 || paused) return; const value = game.sellValue(selected); if (game.sell(selected)) { toast('판매 +' + value + ' 에테르', 1.6); selected = -1; } sync(); }
+function drop(from, to) {
+  const result = game.drop(from, to);
+  if (result === 'merge') { const tower = game.cells[to].tower; toast(towerLabel(tower) + ' 완성!' + (tower.tier === Dawn.MAX_TIER ? ' 최고 등급입니다.' : ''), 2); selected = -1; }
+  else if (result) selected = -1;
+  sync(); return result;
+}
+
+// ── 포인터: 끌어서 놓기, 또는 눌러서 고르고 다시 눌러 놓기 ──
+canvas.addEventListener('pointerdown', event => {
+  if (game.state !== 'running' || paused || (event.pointerType === 'mouse' && event.button !== 0)) return;
+  const p = view.toBoard(event.clientX, event.clientY), cell = view.cellAt(p.x, p.y); press = { cell, x: p.x, y: p.y, id: event.pointerId };
+  try { canvas.setPointerCapture(event.pointerId); } catch { } event.preventDefault(); canvas.focus({ preventScroll: true });
+});
+canvas.addEventListener('pointermove', event => {
+  if (!press || press.id !== event.pointerId) return; const p = view.toBoard(event.clientX, event.clientY);
+  if (!drag && press.cell >= 0 && game.cells[press.cell].tower && Math.hypot(p.x - press.x, p.y - press.y) > 14) { drag = { from: press.cell, x: p.x, y: p.y, over: -1 }; selected = -1; }
+  if (drag) { drag.x = p.x; drag.y = p.y; drag.over = view.cellAt(p.x, p.y); }
+});
+function release(event, cancelled) {
+  if (!press || press.id !== event.pointerId) return; const pressed = press; press = null;
+  if (drag) { const from = drag.from, to = drag.over; drag = null; if (!cancelled && to >= 0 && to !== from && game.state === 'running') drop(from, to); else sync(); return; }
+  if (cancelled || game.state !== 'running') return;
+  const cell = pressed.cell;
+  if (cell < 0) selected = -1;
+  else if (selected >= 0 && selected !== cell && (game.canMerge(selected, cell) || !game.cells[cell].tower)) { drop(selected, cell); return; }
+  else selected = game.cells[cell].tower && selected !== cell ? cell : -1;
+  sync();
+}
+canvas.addEventListener('pointerup', event => release(event, false)); canvas.addEventListener('pointercancel', event => release(event, true));
+canvas.addEventListener('contextmenu', event => event.preventDefault());
+
+$('start').addEventListener('click', () => { if (!ready) return; if (paused) setPaused(false); else startGame(); });
+$('summon').addEventListener('click', summon); $('amplify').addEventListener('click', amplify); $('flash').addEventListener('click', flash); $('sell').addEventListener('click', sell); $('temper').addEventListener('click', temper);
+$('pause').addEventListener('click', () => setPaused(!paused)); $('research').addEventListener('click', openResearch);
+$('battleSpeed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; sync(); });
+$('settingsToggle').addEventListener('click', () => { const box = $('settings'); box.hidden = !box.hidden; $('settingsToggle').setAttribute('aria-expanded', String(!box.hidden)); });
+$('soundEnabled').addEventListener('change', async event => { if (event.target.checked) { event.target.checked = await sound.enable(); if (event.target.checked) sound.play('summon'); } else sound.disable(); });
+$('reducedEffects').checked = settings.reduced; view.reduced = settings.reduced; $('reducedEffects').addEventListener('change', event => { settings.reduced = view.reduced = event.target.checked; store.set('dawnBastionReducedEffects', settings.reduced ? '1' : '0'); });
+$('showHints').checked = settings.hints; $('showHints').addEventListener('change', event => { settings.hints = event.target.checked; store.set('dawnMergeHints', settings.hints ? '1' : '0'); });
+addEventListener('keydown', event => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+  const onButton = event.target.tagName === 'BUTTON' || event.target.tagName === 'A' || event.target.tagName === 'SUMMARY', key = event.key.toLowerCase();
+  if (key === 'escape' || key === 'p') { if (game.state === 'running') { setPaused(!paused); event.preventDefault(); } return; }
+  if (game.state !== 'running' || paused) return;
+  if (event.code === 'Space' && !onButton) { summon(); event.preventDefault(); }
+  else if (key === 'r') openResearch(); else if (key === 'a') amplify(); else if (key === 'q') flash(); else if (key === 'x') sell(); else if (key === 't') temper(); else if (key === 'f') { speed = speed === 1 ? 2 : 1; sync(); }
+});
+const suspend = () => setPaused(true); addEventListener('blur', suspend); document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+addEventListener('resize', () => view.resize()); if (window.ResizeObserver) new ResizeObserver(() => view.resize()).observe(canvas);
+
+// ── 안내판 ──
+$('tierLegend').replaceChildren(...Dawn.TIERS.map(tier => { const chip = document.createElement('span'); chip.textContent = tier.name; chip.style.color = tier.color; return chip; }));
+function buildCodex() {
+  $('codexTitle').textContent = '타워 ' + Dawn.DECK.length + '종';
+  $('towerCodex').replaceChildren(...Dawn.DECK.map(type => { const spec = Dawn.TOWERS[type], item = document.createElement('li'), icon = DawnArt.towerIcon(type, 3, 38), text = document.createElement('div'), name = document.createElement('b'), role = document.createElement('span'); icon.setAttribute('aria-hidden', 'true'); name.textContent = spec.name; role.textContent = spec.role; text.append(name, role); item.append(icon, text); return item; }));
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.1, Math.max(0, (now - lastFrame) / 1000)); lastFrame = now;
+  const active = game.state === 'running' && !paused;
+  if (active) { game.advance(dt, speed); if (dt > .05 && game.state === 'running') game.advance(dt - .05, speed); }
+  if (game.wave !== lastWave) { lastWave = game.wave; const fresh = Dawn.roster(game.wave).filter(kind => !seenKinds.has(kind)); fresh.forEach(kind => seenKinds.add(kind)); if (fresh.length) toast('새로운 적 · ' + fresh.map(kind => Dawn.ENEMIES[kind].name).join(', ') + ' · ' + Dawn.ENEMIES[fresh[0]].tip.split(' · ')[0], 5); }
+  const changed = game.state !== shownState;
+  if (changed) { shownState = game.state; drag = null; press = null; if (game.state === 'reward') showReward(); else if (game.state === 'lost') finish(); }
+  if (toastTimer > 0 && !paused) { toastTimer -= dt; if (toastTimer <= 0) $('status').textContent = ''; }
+  sound.update(game);
+  view.draw(game, { selected, drag, hints: settings.hints, paused }, paused ? 0 : dt * (active ? speed : 1));
+  if (active || changed) sync();
+}
+DawnArt.load().then(() => { ready = true; buildCodex(); $('start').disabled = false; $('start').textContent = '게임 시작'; $('status').textContent = ''; sync(); requestAnimationFrame(now => { lastFrame = now; frame(now); }); });
+</script>
+  <site-footer></site-footer>
+</body>
+</html>

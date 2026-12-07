@@ -17,7 +17,14 @@
   ];
   const menuGroups = [{ id: 'games', label: '게임' }, { id: 'tools', label: 'AI 도구' }];
   const icon = paths => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
-  const currentPath = location.pathname.replace(/index\.html$/, '');
+  // English pages live at /en/<same path> (scripts/i18n.js); menus and app names use the Korean path.
+  const i18n = window.PartyI18n || { lang: 'ko', urlFor: (lang, path) => path, hasEnglish: () => false, switchTo() {} };
+  const currentPath = location.pathname.replace(/^\/en(?=\/)/, '').replace(/index\.html$/, '');
+  // Language switch: shown when this page has the other language.
+  const otherLang = i18n.lang === 'en' ? 'ko' : 'en';
+  const langLink = () => i18n.hasEnglish(currentPath)
+    ? `<a id="langLink" class="app-action lang-link" href="${i18n.urlFor(otherLang, currentPath)}" hreflang="${otherLang}" lang="${otherLang}" translate="no" title="${otherLang === 'en' ? 'English' : '한국어'}">${icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/>')}<span>${otherLang === 'en' ? 'English' : '한국어'}</span></a>`
+    : '';
   const active = href => href === '/' ? currentPath === '/' : href.endsWith('/')
     ? currentPath.startsWith(href) : currentPath === href;
   const base = `
@@ -167,7 +174,7 @@
         <a class="skip" href="#mainContent">본문 바로가기</a>
         <div class="wrap top"><a class="brand" href="/" aria-label="PartyGame 홈"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z"/><path fill="#ffad66" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/><circle cx="16.1" cy="13.1" r="1.15" fill="#ffad66"/><circle cx="18.4" cy="10.8" r="1.15" fill="#ffad66"/></svg></span>PARTY<span>GAME</span><small>PLAY IN YOUR BROWSER</small></a>
           <div class="account" aria-label="로그인 정보"><div class="identity" role="status" aria-live="polite"><span id="name">로그인 확인 중…</span><span id="detail">계정 상태를 확인하고 있습니다.</span></div>
-            <button id="shareButton" class="app-action" type="button" aria-label="이 페이지 공유하기" title="공유하기">${icon(shareIcon)}<span>공유</span></button><button id="installButton" class="app-action" type="button" aria-label="휴대폰 홈 화면에 추가" title="홈 화면에 추가" hidden>${icon(homeIcon)}<span>홈 화면 추가</span></button>
+            ${langLink()}<button id="shareButton" class="app-action" type="button" aria-label="이 페이지 공유하기" title="공유하기">${icon(shareIcon)}<span>공유</span></button><button id="installButton" class="app-action" type="button" aria-label="휴대폰 홈 화면에 추가" title="홈 화면에 추가" hidden>${icon(homeIcon)}<span>홈 화면 추가</span></button>
             <a id="accountLink" href="/account.html">${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>')}<span id="accountLabel">회원 계정</span></a><button id="logout" type="button" hidden>로그아웃</button>
           </div>
         </div>
@@ -187,6 +194,7 @@
       const nav = root.querySelector('nav');
       const panel = root.querySelector('.menu-panel');
       this.setupAppActions(root);
+      root.querySelector('#langLink')?.addEventListener('click', event => { event.preventDefault(); i18n.switchTo(otherLang); });
       // CSS can hide the focused control before the breakpoint event fires.
       let lastHeaderFocus = null;
       root.addEventListener('focusin', event => { lastHeaderFocus = event.target; });
@@ -386,7 +394,8 @@
         footer{padding-top:22px!important;padding-bottom:24px!important}nav{display:flex;gap:12px 22px;flex-wrap:wrap}p{margin:16px 0 0;line-height:1.6}
 
         :host{margin-top:42px;background:#101722;border-color:#293448;color:#8396b2}footer{display:flex;justify-content:space-between;gap:24px;align-items:center;min-height:100px}nav{gap:10px 20px}nav a{font-size:11px;color:#a5b6cf}nav a:hover{color:#ffbf8a}p{font-size:10px;line-height:1.8;margin:0;max-width:245px;text-align:right}@media(max-width:650px){footer{align-items:start;flex-direction:column;gap:18px;padding-top:24px!important;padding-bottom:24px!important}p{text-align:left;max-width:none}nav{gap:10px 18px}}
-      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/account.html">회원 계정</a><a href="/arcade/space-shooter.html">1945EX</a><a href="/arcade/navy-defense.html">학익진 디펜스</a><a href="/arcade/random-defense.html">랜덤타워디펜스</a><a href="/arcade/shadow-sniper.html">윌리를 찾아 보자</a></nav><p>© ${new Date().getFullYear()} PartyGame. 무료 브라우저 게임 모음.</p></footer>`;
+      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/account.html">회원 계정</a><a href="/arcade/space-shooter.html">1945EX</a><a href="/arcade/navy-defense.html">학익진 디펜스</a><a href="/arcade/random-defense.html">랜덤타워디펜스</a><a href="/arcade/shadow-sniper.html">윌리를 찾아 보자</a>${i18n.hasEnglish(currentPath) ? `<a href="${i18n.urlFor(otherLang, currentPath)}" hreflang="${otherLang}" lang="${otherLang}" translate="no" data-lang="${otherLang}">${otherLang === 'en' ? 'English' : '한국어'}</a>` : ''}</nav><p>© ${new Date().getFullYear()} PartyGame. 무료 브라우저 게임 모음.</p></footer>`;
+      this.shadowRoot.querySelector('[data-lang]')?.addEventListener('click', event => { event.preventDefault(); i18n.switchTo(otherLang); });
     }
   }
   customElements.define('site-header', SiteHeader);

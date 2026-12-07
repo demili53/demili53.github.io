@@ -1,0 +1,202 @@
+# arcade/missile-rush.html
+
+구글광고에나오는게임 | 연산 관문 함대 증식 슈팅 게임 · PartyGame
+That Game From the Ads | Math-Gate Army-Growing Shooter · PartyGame
+
+내려오는 +3, −2, ×2, ÷2 연산 관문 중 하나를 골라 통과해 함대를 불리세요. 기체 수가 곧 화력입니다. 열한 가지 무기와 불어난 함대로 적 편대와 네 종류의 보스를 막는 무료 브라우저 무한 웨이브 슈팅 게임.
+Pick one of the falling +3, −2, ×2, ÷2 math gates and fly through to grow your fleet. More units means more firepower. A free browser endless-wave shooter: stop enemy squads and four kinds of bosses with eleven weapons and your swelling fleet.
+
+미사일 게임,숫자 게이트 게임,부대 증식 게임,연산 슈팅,슈팅 게임,무한 웨이브,브라우저 게임,무료 게임
+missile game,number gate game,crowd runner,math shooter,shooting game,endless waves,browser game,free game
+
+구글광고에나오는게임 | 연산 관문 함대 증식 슈팅 게임
+That Game From the Ads | Math-Gate Army-Growing Shooter
+
+연산 관문을 골라 함대를 불리고, 불어난 화력으로 끝없는 적을 막는 슈팅 게임.
+A shooter where you pick math gates to grow your fleet and hold off endless enemies with the firepower.
+
+구글광고에나오는게임 게임 화면
+That Game From the Ads game screen
+
++, −, ×, ÷ 관문으로 함대를 불려 끝없는 적 편대를 막아내세요.
+Grow your fleet through +, −, ×, ÷ gates and hold off endless enemy squads.
+
+내려오는 덧셈·뺄셈·곱셈·나눗셈 관문 중 하나를 골라 통과해 함대 규모를 바꾸고, 열한 가지 무기와 기체 수만큼 커지는 화력으로 적 편대와 네 종류의 보스를 막는 무한 웨이브 슈팅 게임.
+An endless-wave shooter: fly through one of the falling add, subtract, multiply or divide gates to change your fleet size, and stop enemy squads and four kinds of bosses with eleven weapons and firepower that grows with every unit.
+
++, −, ×, ÷ 관문이 줄지어 내려온다. 어느 칸으로 지나갈지 고르자.
+Rows of +, −, ×, ÷ gates come down. Pick which one to fly through.
+
+기체 수가 곧 화력이고, 함대는 포대에서 전투기, 중포함으로 커진다.
+More units means more firepower, and your fleet grows from batteries to fighters to gunships.
+
+구글광고에나오는게임 게임
+That Game From the Ads game
+
+유닛
+Units
+
+5기
+5 units
+
+화력
+Power
+
+최대 5기 · 한도 300
+Peak 5 units · Limit 300
+
+미사일 함대 전장. 마우스를 움직이면 함대가 바로 따라오고, 터치는 화면을 밀어서, 키보드는 방향키 또는 WASD로 이동합니다. 발사는 자동이며, 내려오는 연산 관문을 지나가면 기체 수가 바뀝니다.
+Missile fleet battlefield. Your fleet follows the mouse, a touch drag, or arrow keys and WASD. Firing is automatic; flying through the falling math gates changes your unit count.
+
+함대를 불려라
+Grow your fleet
+
+관문을 골라 지나가 기체를 늘리세요. 기체 수가 곧 화력입니다.
+Pick gates to fly through and add units. More units means more firepower.
+
+흔들림 끄기
+Turn off screen shake
+
+현재 무기
+Current weapon
+
+미사일 Lv.1 / 5
+Missile Lv.1 / 5
+
+균형 잡힌 직사 미사일. 레벨마다 관통 +1
+Balanced straight missiles. Pierce +1 per level
+
+Mk.I 탄두
+Mk.I Warhead
+
+도움말
+Help
+
+연산 관문
+Math gates
+
+증원 · 쏘면 숫자 증가
+Reinforce · shooting it raises the number
+
+손실 · 쏘면 +로 반전
+Loss · shooting it flips it to +
+
+복제
+Clone
+
+분할(최소 1기)
+Split (at least 1 unit)
+
+무기 상자
+Weapon crates
+
+미사일 · 균형형
+Missile · Balanced
+
+산탄포 · 근거리 광역
+Shotgun · Close-range spread
+
+관통 레이저 · 한 줄 관통
+Piercing Laser · Pierces a line
+
+유도탄 · 추적
+Homing Missile · Tracking
+
+폭발탄 · 범위 폭발
+Blast Shell · Area blast
+
+전격포 · 연쇄 번개
+Shock Cannon · Chain lightning
+
+파동포 · 넓어지는 관통파
+Wave Cannon · Widening piercing wave
+
+레일건 · 전부 꿰뚫는 고속탄
+Railgun · Fast shot that pierces everything
+
+반사탄 · 벽에 튕김
+Ricochet · Bounces off walls
+
+화염 방사 · 근거리 화상
+Flamethrower · Close-range burns
+
+성운포 · 떠다니는 구체
+Nebula Cannon · Drifting orb
+
+같은 상자를 받으면 강화, Lv.5에서 각성
+The same crate upgrades it; it awakens at Lv.5
+
+강화 모듈 (마름모 상자)
+Upgrade modules (diamond crates)
+
+연사 · 발사 간격 −7%
+Rate · Fire interval −7%
+
+치명 · 치명타 +6%
+Crit · Crit chance +6%
+
+증폭 · 탄 크기와 범위 +10%
+Amp · Shot size and area +10%
+
+모듈은 무기를 바꿔도 유지 · 왼쪽 OD 게이지가 차면 오버드라이브
+Modules stay when you change weapons · Overdrive when the OD gauge on the left fills
+
+조작
+Controls
+
+마우스를 움직이면 바로 이동 (누를 필요 없음)
+Move the mouse to move (no clicking needed)
+
+터치는 화면을 밀어서 이동
+On touch, drag the screen to move
+
+방향키 / WASD · 이동
+Arrow keys / WASD · Move
+
+P / Esc · 일시정지
+P / Esc · Pause
+
+발사는 자동, 관문과 상자는 닿으면 적용
+Firing is automatic; gates and crates apply on touch
+
+0점 · 0웨이브 · 최대 0기
+0 pts · Wave 0 · Peak 0 units
+
+관문을 고르고, 함대를 불린다
+Pick a gate, grow the fleet
+
+01. 기체 수가 곧 화력
+01. More units, more firepower
+
+포대 5기로 시작하며 기체 하나하나가 같은 화력을 보탭니다. 5기가 모이면 전투기 한 대로, 25기가 모이면 중포함 한 척으로 합쳐져 함대의 모습이 달라집니다. 함대는 최대 300기까지 불어나지만, 커질수록 몸집도 커져 적과 탄환을 피하기 어려워집니다.
+You start with 5 batteries, and every unit adds the same firepower. 5 units merge into a fighter and 25 into a gunship, changing how your fleet looks. The fleet can grow to 300 units, but the bigger it gets, the harder it is to dodge enemies and bullets.
+
+02. 연산 관문
+02. Math gates
+
+관문은 화면 가로를 꽉 채운 두세 칸 한 줄로 내려오므로 반드시 한 칸을 지나가야 합니다. 한 줄에는 이로운 칸과 해로운 칸이 항상 함께 있습니다. +n은 증원, ×n은 복제, −n은 손실, ÷n은 분할입니다. +와 − 관문은 사격을 집중하면 숫자가 1씩 유리하게 바뀌며, 한 관문은 세 번까지만 바꿀 수 있습니다.
+Gates come down in rows of two or three that fill the screen, so you always pass through one. Every row has a good gate and a bad one. +n reinforces, ×n clones, −n is a loss and ÷n splits. Focus fire on a + or − gate to shift its number 1 in your favor, up to three times per gate.
+
+03. 열한 가지 무기와 각성
+03. Eleven weapons and awakening
+
+육각형 무기 상자를 받으면 무기가 바뀝니다. 미사일, 산탄포, 관통 레이저, 유도탄, 폭발탄, 전격포, 파동포에 더해 닿는 적을 전부 꿰뚫는 레일건, 벽에 튕기는 반사탄, 가까운 적을 태우고 화상을 남기는 화염 방사, 천천히 떠가며 주변을 깎는 성운포가 있습니다. 같은 상자를 다시 받으면 레벨마다 피해가 15%씩 오르고, Lv.5에서 각성해 무기마다 고유 능력이 붙습니다.
+A hexagonal weapon crate changes your weapon. Besides the Missile, Shotgun, Piercing Laser, Homing Missile, Blast Shell, Shock Cannon and Wave Cannon there are the Railgun that pierces everything, the Ricochet that bounces off walls, the Flamethrower that burns close enemies and the drifting Nebula Cannon. The same crate again adds 15% damage per level, and at Lv.5 each weapon awakens with its own ability.
+
+강화 모듈과 오버드라이브
+Upgrade modules and overdrive
+
+마름모 상자는 강화 모듈입니다. 연사, 치명, 증폭 세 가지가 각각 Lv.5까지 쌓이고 무기를 바꿔도 사라지지 않습니다. 적을 격파하면 왼쪽 OD 게이지가 차고, 가득 차면 6초 동안 연사 속도가 두 배가 되는 오버드라이브가 자동으로 발동합니다.
+Diamond crates are upgrade modules. Rate, Crit and Amp each stack to Lv.5 and stay when you change weapons. Destroying enemies fills the OD gauge on the left; when it is full, overdrive kicks in automatically and doubles your fire rate for 6 seconds.
+
+04. 연속 격파와 손실
+04. Combos and losses
+
+적을 쉬지 않고 격파하면 연속 격파 배율이 올라 점수가 최대 두 배가 됩니다. 적과 부딪히거나 적이 방어선을 넘으면 적의 크기만큼 기체를 잃고, 탄환에 맞으면 1기를 잃으며 연속 격파가 끊깁니다. 기체가 0이 되면 끝나고, 도달한 웨이브에 따라 D부터 S까지 등급이 매겨집니다.
+Keep destroying enemies without a break to raise the combo multiplier, up to double score. Crashing into an enemy or letting one past your line costs units by its size, and a bullet hit costs 1 unit and breaks the combo. At 0 units the game ends, graded D to S by the wave you reached.
+
+05. 적 편대와 보스
+05. Enemy squads and bosses
+
+적은 일렬, 쐐기, 협공, 계단 같은 편대를 이뤄 내려옵니다. 포격기는 탄환을, 폭격기는 느린 폭탄을 떨어뜨리고, 돌격기는 조준선을 그린 뒤 곧장 내리꽂습니다. 5웨이브마다 거대 요새선, 강습 모함, 분할 군주, 쌍두 포격함이 번갈아 등장하며, 격파하면 증원 5기와 무기 상자를 얻고 탄두가 Mk.V까지 진화합니다.
+Enemies come in formations: lines, wedges, pincers and stairs. Gunners fire bullets, bombers drop slow bombs and divers draw an aim line, then dive straight down. Every 5 waves the Giant Fortress, Assault Carrier, Split Lord and Twin-Head Gunship take turns; beat one for 5 units and a weapon crate, and your warhead evolves up to Mk.V.

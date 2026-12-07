@@ -6,6 +6,7 @@ exclude:
   - rules
   - config
   - test-results
+  - i18n
   - scripts/test-dawn-bastion.cjs
   - scripts/test-dawn-bastion-browser.cjs
   - scripts/test-site-layout.cjs
