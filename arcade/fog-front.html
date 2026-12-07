@@ -9,7 +9,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="운빨좆망겜"><meta name="twitter:description" content="안개를 걷는 정찰 타워 디펜스"><meta name="twitter:image" content="https://partygame.pe.kr/assets/games/fog-front/share.png">
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-T2KDKBN8');</script>
 <meta name="google-adsense-account" content="ca-pub-1087435977438565"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1087435977438565" crossorigin="anonymous"></script>
-<script src="/scripts/site-layout.js" defer></script><link rel="stylesheet" href="/styles/site-design.css">
+<script src="/scripts/site-layout.js" defer></script><script src="/scripts/game-ui.js?v=20261207" defer></script><link rel="stylesheet" href="/styles/site-design.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"운빨좆망겜","url":"https://partygame.pe.kr/arcade/fog-front.html","description":"안개에 덮인 보드를 영웅으로 정찰해 자원과 동료를 찾고, 번갈아 몰려오는 몬스터 웨이브와 보스를 막아내는 정찰 타워 디펜스. AI 상대와 나란히 본부를 지킵니다.","inLanguage":"ko","genre":["Tower defense","Strategy"],"gamePlatform":["PC web browser","Mobile web browser"],"playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"operatingSystem":"Web browser","applicationCategory":"GameApplication","image":"https://partygame.pe.kr/assets/games/fog-front/share.png","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/"},"author":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PartyGame","item":"https://partygame.pe.kr/"},{"@type":"ListItem","position":2,"name":"운빨좆망겜","item":"https://partygame.pe.kr/arcade/fog-front.html"}]}]}</script>
 <style>
 body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed}[hidden]{display:none!important}
@@ -56,7 +56,7 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 </style>
 </head><body><site-header></site-header><noscript><p>게임을 실행하려면 JavaScript를 켜 주세요.</p><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T2KDKBN8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main class="ff-shell" id="mainContent" tabindex="-1">
-<header class="ff-heading"><div><h1>운빨좆망겜<span>LUCK DEFENSE</span></h1><p>안개를 걷어 자원과 동료를 찾고, 몰려오는 몬스터로부터 본부를 지키세요.</p></div><div class="ff-best">내 최고 기록<b id="bestScore">아직 기록이 없습니다</b></div></header>
+<header class="ff-heading"><div><h1>운빨좆망겜<span>LUCK DEFENSE</span></h1><p>안개를 걷어 자원과 동료를 찾고, 몰려오는 몬스터로부터 본부를 지키세요.</p></div></header>
 <section class="ff-game" aria-label="운빨좆망겜 게임">
 <div class="ff-col">
  <div class="ff-hud" id="hud">
@@ -83,9 +83,10 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
  </div>
 </div>
 <aside class="ff-side">
+ <game-menu class="gm-boxed gm-side" game="fog-front" name="운빨좆망겜" pause="pauseBtn" speed="speedBtn" sound="soundToggle"><button id="pauseBtn" disabled>일시정지</button><button id="speedBtn" aria-pressed="false">속도 ×1</button><input id="soundToggle" type="checkbox" aria-label="효과음"></game-menu>
+ <game-rank><b id="bestScore">아직 기록이 없습니다</b></game-rank>
  <div class="ff-card"><h2>선택 정보</h2><div id="infoBox"><p>영웅을 누르면 정보가 보입니다. 끌어서 안개 칸에 놓으면 정찰, 빈 칸에 놓으면 이동합니다.</p></div></div>
  <div class="ff-card"><h2>전황</h2><ul id="logList" aria-live="polite"></ul></div>
- <div class="ff-card ff-bar"><button class="ff-btn" id="pauseBtn" disabled>일시정지</button><button class="ff-btn" id="speedBtn" aria-pressed="false">속도 ×1</button><label><input id="soundToggle" type="checkbox"> 효과음</label></div>
 </aside>
 </section>
 <section class="ff-guide"><h2>운빨좆망겜 안내</h2><div class="guide-grid">
@@ -94,5 +95,5 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 <div><h3>번갈아 오는 웨이브</h3><p>몬스터는 두 보드 사이 출현 지점에서 나와 홀수 스테이지에는 위쪽 상대 본부로, 짝수 스테이지에는 아래 내 본부로 향합니다. 상대 본부가 무너지면 그쪽 몬스터는 왼쪽 길을 따라 내 본부까지 내려옵니다. 5스테이지마다 보스가 나오고 20스테이지를 버티면 승리합니다.</p></div>
 </div></section>
 <section class="pg-more" aria-labelledby="pgMoreTitle"><style>.pg-more{max-width:1180px;margin:36px auto 0;padding:0 24px;box-sizing:border-box}.pg-more h2{font-size:17px;color:#e8eefa;margin:0 0 12px}.pg-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.pg-more a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid #2a374b;border-radius:10px;background:#131b28;color:#dfe8f6;text-decoration:none}.pg-more a:hover{border-color:#ffad5c}.pg-more b{font-size:14px}.pg-more span{font-size:12px;color:#93a5bd}</style><h2 id="pgMoreTitle">다른 무료 게임</h2><ul><li><a href="/arcade/random-defense.html"><b>랜덤타워디펜스</b><span>랜덤 합성 타워 디펜스</span></a></li><li><a href="https://ship.partygame.pe.kr/"><b>리그오브배틀쉽</b><span>실시간 해상 전투 팀 대전</span></a></li><li><a href="/arcade/missile-rush.html"><b>구글광고에나오는게임</b><span>연산 관문 함대 증식 슈팅</span></a></li><li><a href="/arcade/lantern-keeper.html"><b>뱀파이어 온라인</b><span>10분 생존 로그라이트</span></a></li><li><a href="/arcade/rift-blade.html"><b>던전엔드레곤</b><span>횡스크롤 액션 로그라이트</span></a></li><li><a href="/arcade/shadow-sniper.html"><b>윌리를 찾아 보자</b><span>군중 속 숨은 그림 저격</span></a></li><li><a href="/arcade/space-shooter.html"><b>1945EX</b><span>세로 스크롤 비행기 슈팅</span></a></li><li><a href="/arcade/exam-sneak.html"><b>들키면 재수</b><span>AI 수능 컨닝 게임</span></a></li><li><a href="/arcade/navy-defense.html"><b>학익진 디펜스</b><span>조선 수군 함대 디펜스</span></a></li><li><a href="/arcade/town-defense.html"><b>우리동네 디펜스</b><span>골목 타워 디펜스</span></a></li><li><a href="/fortune/tarot.html"><b>무료 타로점</b><span>타로 카드 78장 무료 해석</span></a></li></ul></section></main><site-footer></site-footer>
-<script src="/scripts/fog-core.js?v=20261120a"></script><script src="/scripts/fog-art.js?v=20261120a"></script><script src="/scripts/fog-front.js?v=20261120a"></script>
+<script src="/scripts/fog-core.js?v=20261120a"></script><script src="/scripts/fog-art.js?v=20261120a"></script><script src="/scripts/fog-front.js?v=20261207a"></script>
 </body></html>

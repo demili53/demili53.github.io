@@ -45,6 +45,7 @@ function showSearch(){
 function grade(n){return n+'등급';}
 function showResult(){
  const g=ui.game,s=g.summary(),caught=s.caught;ui.running=false;$('pauseBtn').disabled=true;
+ if(!caught)window.dispatchEvent(new CustomEvent('partygame:score',{detail:{gameId:'exam-sneak',score:s.score,wave:g.period+1}}));
  let kicker,title;
  if(caught){kicker='CAUGHT · 부정행위 적발';title=['"수험생, 소매 좀 보여 주세요."','들키면 재수… 내년에 다시 만나요','AI는 정답을 알았지만 감독관은 당신을 알았다'][g.period%3];}
  else if(s.aiShare<.1&&s.honestShare>=.3){kicker='HONEST · 정직한 수험생';title=`진짜 실력으로 ${grade(s.grade)}! 양심 1등급`;}

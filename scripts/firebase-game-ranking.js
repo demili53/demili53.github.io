@@ -23,11 +23,7 @@ function safeName(user) {
 function setRankingStatus(element, message, tone = "normal") {
   if (!element) return;
   element.textContent = message;
-  element.className = `mt-3 rounded-lg border px-3 py-2 text-xs ${tone === "error"
-    ? "border-rose-200/30 bg-rose-500/10 text-rose-100"
-    : tone === "success"
-      ? "border-emerald-200/30 bg-emerald-500/10 text-emerald-100"
-      : "border-white/10 bg-slate-950/40 text-slate-300"}`;
+  element.dataset.tone = tone;
 }
 
 function withTimeout(promise, timeoutMs = 8000) {
@@ -43,32 +39,30 @@ function withTimeout(promise, timeoutMs = 8000) {
   ]);
 }
 
+function emptyRow(text) {
+  const item = document.createElement("li");
+  item.className = "gm-empty";
+  item.textContent = text;
+  return item;
+}
+
+// Rows are styled by <game-rank> in scripts/game-ui.js.
 function renderRanking(list, snapshot, currentUid) {
   if (!list) return;
   list.replaceChildren();
   if (snapshot.empty) {
-    const empty = document.createElement("li");
-    empty.className = "rounded-lg border border-white/10 bg-slate-950/40 px-3 py-4 text-center text-sm text-slate-400";
-    empty.textContent = "아직 등록된 기록이 없습니다.";
-    list.append(empty);
+    list.append(emptyRow("아직 등록된 기록이 없습니다. 첫 번째 주인공이 되어 보세요!"));
     return;
   }
-
   snapshot.docs.forEach((scoreDoc, index) => {
     const data = scoreDoc.data();
     const row = document.createElement("li");
-    row.className = `grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 rounded-lg border px-3 py-2 text-sm ${scoreDoc.id === currentUid
-      ? "border-amber-200/50 bg-amber-500/10"
-      : "border-white/10 bg-slate-950/40"}`;
-
+    if (scoreDoc.id === currentUid) row.className = "gm-me";
     const rank = document.createElement("strong");
-    rank.className = index < 3 ? "text-amber-300" : "text-slate-400";
     rank.textContent = `${index + 1}`;
     const name = document.createElement("span");
-    name.className = "truncate text-slate-200";
     name.textContent = String(data.displayName || "플레이어");
-    const result = document.createElement("span");
-    result.className = "text-right font-bold text-white";
+    const result = document.createElement("b");
     result.textContent = `${Number(data.score || 0).toLocaleString("ko-KR")}점`;
     row.append(rank, name, result);
     list.append(row);
@@ -93,17 +87,16 @@ export function initializeGameRanking({ gameId, gameName }) {
       renderRanking(list, snapshot, currentUser?.uid || "");
     } catch (error) {
       console.error(`[${gameId}] 순위를 불러오지 못했습니다.`, error);
-      if (list) {
-        const item = document.createElement("li");
-        item.className = "rounded-lg border border-rose-200/30 bg-rose-500/10 px-3 py-4 text-center text-sm text-rose-100";
-        item.textContent = error.code === "firestore-timeout"
-          ? "Cloud Firestore 연결을 확인해 주세요."
-          : "Firebase 순위를 불러올 수 없습니다.";
-        list.replaceChildren(item);
+      if (error.code === "permission-denied") {
+        // The game is not in the deployed firestore.rules yet.
+        list?.replaceChildren(emptyRow("이 게임의 온라인 순위는 준비 중입니다."));
+        setRankingStatus(status, "");
+        return;
       }
-      setRankingStatus(status, error.code === "firestore-timeout"
-        ? "Cloud Firestore API 또는 보안 규칙을 확인해 주세요."
-        : "Firebase 순위를 불러올 수 없습니다. 보안 규칙을 확인해 주세요.", "error");
+      list?.replaceChildren(emptyRow(error.code === "firestore-timeout"
+        ? "온라인 순위 서버에 연결하지 못했습니다."
+        : "온라인 순위를 불러올 수 없습니다."));
+      setRankingStatus(status, "순위 서버가 응답하지 않습니다. 잠시 뒤 다시 열어 주세요.", "error");
     }
   }
   refreshRanking();
@@ -111,7 +104,7 @@ export function initializeGameRanking({ gameId, gameName }) {
   async function saveBestScore(result) {
     latestScore = result;
     if (!currentUser) {
-      setRankingStatus(status, "로그인하면 최고 점수가 게임 순위에 저장됩니다.");
+      setRankingStatus(status, "로그인하면 이 점수를 순위에 올릴 수 있습니다.");
       return;
     }
 
@@ -124,7 +117,7 @@ export function initializeGameRanking({ gameId, gameName }) {
       const playerRef = doc(db, "gameRankings", gameId, "players", currentUser.uid);
       const previous = await withTimeout(getDoc(playerRef));
       if (previous.exists() && Number(previous.data().score || 0) >= normalizedScore) {
-        setRankingStatus(status, "Firebase에 저장된 최고 점수가 더 높습니다.");
+        setRankingStatus(status, "순위에 올라간 내 최고 점수가 더 높습니다.");
         return;
       }
       await withTimeout(setDoc(playerRef, {
@@ -138,9 +131,7 @@ export function initializeGameRanking({ gameId, gameName }) {
       await refreshRanking();
     } catch (error) {
       console.error(`[${gameId}] 점수를 저장하지 못했습니다.`, error);
-      setRankingStatus(status, error.code === "firestore-timeout"
-        ? "Cloud Firestore 연결 시간이 초과됐습니다. API 활성화 상태를 확인해 주세요."
-        : "점수를 저장하지 못했습니다. Firebase 보안 규칙을 확인해 주세요.", "error");
+      setRankingStatus(status, "점수를 순위에 올리지 못했습니다. 다음 판에 다시 시도합니다.", "error");
     }
   }
 
@@ -152,10 +143,13 @@ export function initializeGameRanking({ gameId, gameName }) {
 
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
+    const card = list?.closest("game-rank");
+    if (card) card.dataset.user = user ? "1" : "0";
     setRankingStatus(status, user
       ? `${safeName(user)} 계정으로 최고 점수를 저장합니다.`
-      : "순위는 볼 수 있습니다. 로그인하면 최고 점수가 저장됩니다.");
+      : "로그인하면 내 최고 점수가 순위에 올라갑니다.");
     if (latestScore && user) saveBestScore(latestScore);
+    else if (user) refreshRanking();
   });
 
   window.addEventListener("pagehide", () => {

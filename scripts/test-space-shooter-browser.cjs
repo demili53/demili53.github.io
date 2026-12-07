@@ -175,7 +175,12 @@ const root = path.resolve(__dirname, '..');
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
     const box = await phone.locator('#gameCanvas').boundingBox();
     assert.ok(Math.abs(box.height / box.width - 4 / 3) < .02);
-    for (const id of ['bombBtn', 'pauseBtn', 'soundBtn', 'fullscreenBtn']) { const b = await phone.locator('#' + id).boundingBox(); assert.ok(b.width >= 44 && b.height >= 44, id); }
+    { const b = await phone.locator('#bombBtn').boundingBox(); assert.ok(b.width >= 44 && b.height >= 44, 'bombBtn'); }
+    // Shared game menu (scripts/game-ui.js): pause, sound, ranking, guide, full screen, all finger-sized and on one row.
+    const menuBoxes = await phone.locator('game-menu .gm-btn').evaluateAll(list => list.map(b => b.getBoundingClientRect().toJSON()));
+    assert.equal(menuBoxes.length, 5);
+    for (const b of menuBoxes) assert.ok(b.width >= 44 && b.height >= 44, 'menu button size');
+    assert.equal(new Set(menuBoxes.map(b => Math.round(b.top))).size, 1, 'menu on one row');
     await phone.locator('#overlayStartBtn').click();
     await phone.evaluate(() => { ShooterGame.freeze(true); ShooterGame.run.player.x = 240; ShooterGame.run.player.y = 500; });
     await phone.locator('#gameCanvas').dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 7, clientX: box.x + 100, clientY: box.y + 300 });

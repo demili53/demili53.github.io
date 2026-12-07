@@ -9,7 +9,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="학익진 디펜스 · 조선 수군 함대 디펜스"><meta name="twitter:description" content="군영·함선 진화·장수로 왜군 함대를 막는 수군 디펜스 게임"><meta name="twitter:image" content="https://partygame.pe.kr/assets/games/navy-defense/share.png">
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-T2KDKBN8');</script>
 <meta name="google-adsense-account" content="ca-pub-1087435977438565"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1087435977438565" crossorigin="anonymous"></script>
-<script src="/scripts/site-layout.js" defer></script><link rel="stylesheet" href="/styles/site-design.css">
+<script src="/scripts/site-layout.js" defer></script><script src="/scripts/game-ui.js?v=20261207" defer></script><link rel="stylesheet" href="/styles/site-design.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"학익진 디펜스","alternateName":"조선 수군 함대 디펜스","keywords":"학익진 디펜스, 거북선 게임, 판옥선, 수군 디펜스","url":"https://partygame.pe.kr/arcade/navy-defense.html","description":"섬이 무작위로 놓이는 14×16칸 바다에서 함선을 최대 12척 배치해 왜군 함대를 막는 디펜스 게임. 사후선에서 판옥선·통제영 거북선까지 5단계 21종 함선으로 진화하며 크기가 1칸에서 2×3칸까지 커지고, 군영에서 엽전으로 병사를 뽑아 같은 병사 3명을 합치고 섬에 일꾼을 둡니다. 나무·철·엽전 세 가지 자원과 25명의 장수, 싱글 캠페인 1장 세 해전을 담았습니다.","inLanguage":"ko","genre":["Tower defense","Strategy"],"gamePlatform":["PC web browser","Mobile web browser"],"playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"operatingSystem":"Web browser","applicationCategory":"GameApplication","image":"https://partygame.pe.kr/assets/games/navy-defense/share.png","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/"},"author":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PartyGame","item":"https://partygame.pe.kr/"},{"@type":"ListItem","position":2,"name":"학익진 디펜스","item":"https://partygame.pe.kr/arcade/navy-defense.html"}]}]}</script>
 <style>
 body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed}[hidden]{display:none!important}
@@ -157,7 +157,7 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 </style>
 </head><body><site-header></site-header><noscript><p>게임을 실행하려면 JavaScript를 켜 주세요.</p><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T2KDKBN8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main class="nd-shell" id="mainContent" tabindex="-1">
-<header class="nd-heading"><div><h1>학익진 디펜스<span>조선 수군 함대 디펜스</span></h1><p>군영에서 병사를 뽑아 합치고, 사후선을 판옥선·거북선으로 진화시켜 왜군 함대를 막아라! 섬에 일꾼을 두면 나무·철·엽전이 쌓입니다.</p></div><div class="nd-best">내 최고 기록<b id="bestScore">아직 기록이 없습니다</b></div></header>
+<header class="nd-heading"><div><h1>학익진 디펜스<span>조선 수군 함대 디펜스</span></h1><p>군영에서 병사를 뽑아 합치고, 사후선을 판옥선·거북선으로 진화시켜 왜군 함대를 막아라! 섬에 일꾼을 두면 나무·철·엽전이 쌓입니다.</p></div></header>
 <section class="nd-game" aria-label="학익진 디펜스 게임">
 <div class="nd-col">
  <div class="nd-hud" id="hud">
@@ -204,9 +204,10 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
  </div>
 </div>
 <aside class="nd-side">
+ <game-menu class="gm-boxed gm-side" game="navy-defense" name="학익진 디펜스" pause="pauseBtn" speed="speedBtn" sound="soundToggle"><button id="pauseBtn" disabled>일시정지</button><input id="soundToggle" type="checkbox" aria-label="효과음"></game-menu>
+ <game-rank><b id="bestScore">아직 기록이 없습니다</b></game-rank>
  <div class="nd-card"><h2>병사·장수 <small id="scoreSide"></small></h2><ul id="rosterList"></ul></div>
  <div class="nd-card"><h2>전황</h2><ul id="logList" aria-live="polite"></ul></div>
- <div class="nd-card nd-bar"><button class="nd-btn" id="pauseBtn" disabled>일시정지</button><label><input id="soundToggle" type="checkbox"> 효과음</label></div>
 </aside>
 </section>
 <section class="nd-guide"><h2>학익진 디펜스 안내</h2><div class="guide-grid">
@@ -215,5 +216,5 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 <div><h3>장수·백성·해전</h3><p>홍포·청포 병사 넷을 조합식대로 모으면 이순신·이억기 같은 자포 장수(25명, 한 명씩)가 됩니다. 장수는 배에 한 명 태우며 탑승 보너스와 필살기를 씁니다. 적이 아래 끝으로 빠져나가면 백성이 줄고, 백성이 0이 되거나 배가 모두 대파되면 패배합니다. 1장 옥포(10웨이브)·합포(15웨이브)·사천(20웨이브) 해전을 차례로 엽니다.</p></div>
 </div><p class="nd-note">배·장수 그림과 수치는 게임을 위해 지어낸 것이며 실제 역사 기록과 다릅니다. 함선·적선·장수·병사 그림은 ComfyUI(FLUX.2 dev)로 직접 생성했습니다(출처: assets/games/navy-defense/units/CREDITS.md).</p></section>
 <section class="pg-more" aria-labelledby="pgMoreTitle"><style>.pg-more{max-width:1180px;margin:36px auto 0;padding:0 24px;box-sizing:border-box}.pg-more h2{font-size:17px;color:#e8eefa;margin:0 0 12px}.pg-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.pg-more a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid #2a374b;border-radius:10px;background:#131b28;color:#dfe8f6;text-decoration:none}.pg-more a:hover{border-color:#ffad5c}.pg-more b{font-size:14px}.pg-more span{font-size:12px;color:#93a5bd}</style><h2 id="pgMoreTitle">다른 무료 게임</h2><ul><li><a href="/arcade/random-defense.html"><b>랜덤타워디펜스</b><span>랜덤 합성 타워 디펜스</span></a></li><li><a href="https://ship.partygame.pe.kr/"><b>리그오브배틀쉽</b><span>실시간 해상 전투 팀 대전</span></a></li><li><a href="/arcade/town-defense.html"><b>우리동네 디펜스</b><span>골목 타워 디펜스</span></a></li><li><a href="/arcade/fog-front.html"><b>운빨좆망겜</b><span>안개 정찰 타워 디펜스</span></a></li><li><a href="/arcade/missile-rush.html"><b>구글광고에나오는게임</b><span>연산 관문 함대 증식 슈팅</span></a></li><li><a href="/arcade/lantern-keeper.html"><b>뱀파이어 온라인</b><span>10분 생존 로그라이트</span></a></li><li><a href="/arcade/rift-blade.html"><b>던전엔드레곤</b><span>횡스크롤 액션 로그라이트</span></a></li><li><a href="/arcade/shadow-sniper.html"><b>윌리를 찾아 보자</b><span>군중 속 숨은 그림 저격</span></a></li><li><a href="/arcade/space-shooter.html"><b>1945EX</b><span>세로 스크롤 비행기 슈팅</span></a></li><li><a href="/arcade/exam-sneak.html"><b>들키면 재수</b><span>AI 수능 컨닝 게임</span></a></li><li><a href="/fortune/tarot.html"><b>무료 타로점</b><span>타로 카드 78장 무료 해석</span></a></li></ul></section></main><site-footer></site-footer>
-<script src="/scripts/navy-core.js?v=20261205h"></script><script src="/scripts/navy-art.js?v=20261205h"></script><script src="/scripts/navy-defense.js?v=20261205h"></script>
+<script src="/scripts/navy-core.js?v=20261205h"></script><script src="/scripts/navy-art.js?v=20261205h"></script><script src="/scripts/navy-defense.js?v=20261207a"></script>
 </body></html>

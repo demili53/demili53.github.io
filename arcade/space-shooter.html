@@ -30,10 +30,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="google-adsense-account" content="ca-pub-1087435977438565">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1087435977438565" crossorigin="anonymous"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script type="module">
-    import { initializeGameRanking } from "/scripts/firebase-game-ranking.js?v=20260824-2";
-    initializeGameRanking({ gameId: "space-shooter", gameName: "1945EX" });
-  </script>
   <style>
     .skip-link{position:absolute;left:-999px;top:1rem;z-index:50;border-radius:.75rem;background:#f8fafc;color:#0f172a;padding:.75rem 1rem;font-weight:700}
     .skip-link:focus{left:1rem}
@@ -64,11 +60,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     @media(prefers-reduced-motion:reduce){.ship-art,.ship-choice{transition:none}}
     @media(max-width:400px){#gameOverlay{padding:12px}#overlayTitle{font-size:20px}}
     #gameShell:fullscreen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;width:100vw;height:100vh;max-width:none;border:0;border-radius:0;background:#020617;padding:.5rem}
-    #gameShell:fullscreen #gameViewport{flex:none;width:min(calc(100vw - 1rem),calc((100dvh - 5.5rem)*.75));max-width:none}
-    #gameShell:fullscreen #gameControls{width:min(100%,480px);margin-top:0;flex-shrink:0}
+    #gameShell:fullscreen #gameViewport{flex:none;width:min(calc(100vw - 1rem),calc((100dvh - 9rem)*.75));max-width:none}
+    #gameShell:fullscreen #gameControls,#gameShell:fullscreen game-menu{width:min(100%,480px);margin-top:0;flex-shrink:0}
   </style>
   <title>1945EX · 비행기 슈팅 게임 | PartyGame</title>
-  <script src="/scripts/site-layout.js" defer></script>
+  <script src="/scripts/site-layout.js" defer></script><script src="/scripts/game-ui.js?v=20261207" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"1945EX","image":"https://partygame.pe.kr/assets/games/space-shooter/share-v2.png","url":"https://partygame.pe.kr/arcade/space-shooter.html","description":"마우스와 터치로 기체를 조종해 적과 보스를 격추하는 무료 비행기 슈팅 게임.","applicationCategory":"GameApplication","operatingSystem":"Web browser","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/"},"author":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/"},"playMode":"https://schema.org/SinglePlayer","gamePlatform":["PC web browser","Mobile web browser"],"genre":["Shooter","Arcade"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PartyGame","item":"https://partygame.pe.kr/"},{"@type":"ListItem","position":2,"name":"1945EX","item":"https://partygame.pe.kr/arcade/space-shooter.html"}]}]}</script>
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="1945EX 전투 화면">
 <link rel="stylesheet" href="/styles/site-design.css">
@@ -86,7 +82,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h1 class="text-2xl font-bold md:text-3xl">1945EX</h1>
         <p class="mt-1 text-sm text-slate-300">발사는 자동입니다. 적탄을 피하며 웨이브와 보스를 돌파하세요.</p>
       </div>
-      <nav aria-label="게임 선택"><a href="/arcade/random-defense.html" class="text-sm text-amber-100 underline underline-offset-4">← 랜덤타워디펜스</a></nav>
     </header>
 
     <section class="grid flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -112,26 +107,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <div id="gameControls" class="mx-auto mt-3 max-w-[480px] text-sm">
           <button id="bombBtn" type="button" class="tool" title="봄 (B)">💣 봄 2</button>
-          <button id="pauseBtn" type="button" class="tool" aria-label="일시정지" title="일시정지 (P)">⏸</button>
-          <button id="soundBtn" type="button" class="tool" aria-label="소리 끄기" title="소리 (M)">🔊</button>
-          <button id="fullscreenBtn" type="button" class="tool" aria-label="전체화면" title="전체화면 (F)">⛶</button>
         </div>
+        <game-menu class="gm-boxed mx-auto max-w-[480px]" game="space-shooter" name="1945EX" pause="pauseBtn" sound="soundBtn" fullscreen="fullscreenBtn" best-key="spaceShooterBest" guide="#shooterGuide"><button id="pauseBtn" type="button" aria-label="일시정지">⏸</button><button id="soundBtn" type="button" aria-label="소리 끄기">🔊</button><button id="fullscreenBtn" type="button" aria-label="전체화면">⛶</button></game-menu>
         <p id="statusEl" class="sr-only" aria-live="polite"></p>
       </div>
 
       <aside class="grid gap-4">
-        <section class="rounded-2xl border border-amber-200/20 bg-white/5 p-5">
-          <div class="flex items-center justify-between gap-3">
-            <h2 class="text-lg font-semibold text-amber-100">1945EX TOP 10</h2>
-            <a href="/account.html" class="text-xs text-amber-200 underline">로그인</a>
-          </div>
-          <ol id="firebaseRankingList" class="mt-4 grid gap-2" aria-label="1945EX 점수 순위">
-            <li class="rounded-lg border border-white/10 bg-slate-950/40 px-3 py-4 text-center text-sm text-slate-400">Firebase 순위를 불러오는 중…</li>
-          </ol>
-          <p id="firebaseRankingStatus" class="mt-3 rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-xs text-slate-300" aria-live="polite">로그인 상태를 확인하는 중…</p>
-        </section>
+        <game-rank></game-rank>
 
-        <section class="rounded-2xl border border-white/10 bg-white/5 p-5 text-sm leading-relaxed text-slate-300">
+        <section id="shooterGuide" class="rounded-2xl border border-white/10 bg-white/5 p-5 text-sm leading-relaxed text-slate-300">
           <h2 class="text-lg font-semibold text-cyan-100">조작 방법</h2>
           <ul class="mt-3 grid gap-2">
             <li><strong class="text-slate-100">이동</strong> 마우스, 터치 드래그, 방향키·WASD. Shift를 누르면 느리게 움직이고 피격 지점이 보입니다.</li>

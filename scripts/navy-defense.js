@@ -59,6 +59,7 @@ function startGame(){
 function fitView(){const col=document.querySelector('.nd-col'),hd=document.querySelector('site-header'),top=col.getBoundingClientRect().top,head=hd&&getComputedStyle(hd).position==='sticky'?hd.getBoundingClientRect().height:0,want=head+4;if(Math.abs(top-want)>8)window.scrollBy({top:top-want,behavior:'auto'});}
 function showResult(){
  const g=ui.game,s=g.summary();ui.running=false;$('pauseBtn').disabled=true;closePanels();ui.mode='none';$('bigBanner').hidden=true;
+ window.dispatchEvent(new CustomEvent('partygame:score',{detail:{gameId:'navy-defense',score:s.score,wave:s.cleared}}));
  $('resultView').classList.toggle('won',s.won);
  $('resultEmblem').textContent=s.won?(s.people>=C.PEOPLE?'🏆':'🎖️'):'⚓';
  const starN=s.won?(s.people>=80?3:s.people>=40?2:1):0;$('resultStars').innerHTML=[0,1,2].map(i=>`<i class="${i<starN?'on':''}">★</i>`).join('');$('resultStars').setAttribute('aria-label',`별 ${starN}개`);

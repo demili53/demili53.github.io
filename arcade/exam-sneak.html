@@ -9,7 +9,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="AI 수능 컨닝 게임 들키면 재수"><meta name="twitter:description" content="AI 볼펜으로 몰래 푸는 시험장 잠입 게임"><meta name="twitter:image" content="https://partygame.pe.kr/assets/games/exam-sneak/share.png">
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-T2KDKBN8');</script>
 <meta name="google-adsense-account" content="ca-pub-1087435977438565"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1087435977438565" crossorigin="anonymous"></script>
-<script src="/scripts/site-layout.js" defer></script><link rel="stylesheet" href="/styles/site-design.css">
+<script src="/scripts/site-layout.js" defer></script><script src="/scripts/game-ui.js?v=20261207" defer></script><link rel="stylesheet" href="/styles/site-design.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"들키면 재수","alternateName":"AI 수능 컨닝 게임","keywords":"AI 수능 컨닝, 수능 부정행위, AI 컨닝 게임","url":"https://partygame.pe.kr/arcade/exam-sneak.html","description":"AI 수능 컨닝을 소재로 한 게임. 수능날 소매 속 AI 볼펜으로 몰래 문제를 풀고 감독관의 시선과 의심도를 피해 4교시를 버티는 코믹 잠입 시뮬레이션. 쉬는 시간마다 장비를 개조하고 마지막에 등급을 받습니다.","inLanguage":"ko","genre":["Stealth","Simulation","Comedy"],"gamePlatform":["PC web browser","Mobile web browser"],"playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"operatingSystem":"Web browser","applicationCategory":"GameApplication","image":"https://partygame.pe.kr/assets/games/exam-sneak/share.png","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/"},"author":{"@type":"Organization","name":"PartyGame","url":"https://partygame.pe.kr/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PartyGame","item":"https://partygame.pe.kr/"},{"@type":"ListItem","position":2,"name":"들키면 재수","item":"https://partygame.pe.kr/arcade/exam-sneak.html"}]}]}</script>
 <style>
 body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed}[hidden]{display:none!important}
@@ -57,7 +57,7 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 </style>
 </head><body><site-header></site-header><noscript><p>게임을 실행하려면 JavaScript를 켜 주세요.</p><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T2KDKBN8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main class="es-shell" id="mainContent" tabindex="-1">
-<header class="es-heading"><div><h1>들키면 재수<span>AI 수능 컨닝 게임</span></h1><p>AI 수능 컨닝 시뮬레이션. 감독관이 고개를 들기 전에 AI 볼펜을 숨겨라! 시험장 코믹 잠입 시뮬레이션.</p></div><div class="es-best">내 최고 기록<b id="bestScore">아직 기록이 없습니다</b></div></header>
+<header class="es-heading"><div><h1>들키면 재수<span>AI 수능 컨닝 게임</span></h1><p>AI 수능 컨닝 시뮬레이션. 감독관이 고개를 들기 전에 AI 볼펜을 숨겨라! 시험장 코믹 잠입 시뮬레이션.</p></div></header>
 <section class="es-game" aria-label="들키면 재수 게임">
 <div class="es-col">
  <div class="es-hud" id="hud">
@@ -86,9 +86,10 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
  </div>
 </div>
 <aside class="es-side">
+ <game-menu class="gm-boxed gm-side" game="exam-sneak" name="들키면 재수" pause="pauseBtn" sound="soundToggle"><button id="pauseBtn" disabled>일시정지</button><input id="soundToggle" type="checkbox" aria-label="효과음"></game-menu>
+ <game-rank><b id="bestScore">아직 기록이 없습니다</b></game-rank>
  <div class="es-card"><h2>시험장 상황</h2><ul id="logList" aria-live="polite"></ul></div>
  <div class="es-card"><h2>내 AI 볼펜</h2><ul id="perkBox"></ul></div>
- <div class="es-card es-bar"><button class="es-btn" id="pauseBtn" disabled>일시정지</button><label><input id="soundToggle" type="checkbox"> 효과음</label></div>
 </aside>
 </section>
 <section class="es-guide"><h2>AI 수능 컨닝 게임 들키면 재수 안내</h2><div class="guide-grid">
@@ -97,5 +98,5 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 <div><h3>4교시와 쉬는 시간</h3><p>국어·수학·영어·한국사·탐구 4교시, 교시마다 15문항입니다. 교시가 지날수록 감독관이 늘어납니다. 휴대폰 벨소리, 안내 방송, 조는 감독관은 기회이고, 옆자리 재채기와 전파 점검은 위기입니다. 쉬는 시간마다 AI 볼펜을 하나 개조하고, 점심에는 금속 탐지기를 피해 숨길 곳을 고릅니다.</p></div>
 </div><p class="es-note">이 게임의 학교·시험·인물·기기는 모두 지어낸 것입니다. 실제 시험에서 전자기기 소지와 부정행위는 무효 처리와 응시 제한 대상입니다.</p></section>
 <section class="pg-more" aria-labelledby="pgMoreTitle"><style>.pg-more{max-width:1180px;margin:36px auto 0;padding:0 24px;box-sizing:border-box}.pg-more h2{font-size:17px;color:#e8eefa;margin:0 0 12px}.pg-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.pg-more a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid #2a374b;border-radius:10px;background:#131b28;color:#dfe8f6;text-decoration:none}.pg-more a:hover{border-color:#ffad5c}.pg-more b{font-size:14px}.pg-more span{font-size:12px;color:#93a5bd}</style><h2 id="pgMoreTitle">다른 무료 게임</h2><ul><li><a href="/arcade/random-defense.html"><b>랜덤타워디펜스</b><span>랜덤 합성 타워 디펜스</span></a></li><li><a href="https://ship.partygame.pe.kr/"><b>리그오브배틀쉽</b><span>실시간 해상 전투 팀 대전</span></a></li><li><a href="/arcade/fog-front.html"><b>운빨좆망겜</b><span>안개 정찰 타워 디펜스</span></a></li><li><a href="/arcade/missile-rush.html"><b>구글광고에나오는게임</b><span>연산 관문 함대 증식 슈팅</span></a></li><li><a href="/arcade/lantern-keeper.html"><b>뱀파이어 온라인</b><span>10분 생존 로그라이트</span></a></li><li><a href="/arcade/rift-blade.html"><b>던전엔드레곤</b><span>횡스크롤 액션 로그라이트</span></a></li><li><a href="/arcade/shadow-sniper.html"><b>윌리를 찾아 보자</b><span>군중 속 숨은 그림 저격</span></a></li><li><a href="/arcade/space-shooter.html"><b>1945EX</b><span>세로 스크롤 비행기 슈팅</span></a></li><li><a href="/arcade/navy-defense.html"><b>학익진 디펜스</b><span>조선 수군 함대 디펜스</span></a></li><li><a href="/arcade/town-defense.html"><b>우리동네 디펜스</b><span>골목 타워 디펜스</span></a></li><li><a href="/fortune/tarot.html"><b>무료 타로점</b><span>타로 카드 78장 무료 해석</span></a></li></ul></section></main><site-footer></site-footer>
-<script src="/scripts/exam-core.js?v=20261120c"></script><script src="/scripts/exam-art.js?v=20261120c"></script><script src="/scripts/exam-sneak.js?v=20261120c"></script>
+<script src="/scripts/exam-core.js?v=20261120c"></script><script src="/scripts/exam-art.js?v=20261120c"></script><script src="/scripts/exam-sneak.js?v=20261207a"></script>
 </body></html>

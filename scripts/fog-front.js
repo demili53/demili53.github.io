@@ -193,6 +193,7 @@ $('startBtn').onclick=start;$('retryBtn').onclick=start;$('resumeBtn').onclick=t
 const toMenu=()=>{running=false;paused=false;game=newGame();show('menuView');};$('quitBtn').onclick=toMenu;$('menuBtn').onclick=toMenu;
 function showResult(){
  running=false;const s=game.sides.me,won=game.result==='win';
+ window.dispatchEvent(new CustomEvent('partygame:score',{detail:{gameId:'fog-front',score:game.score,wave:game.stage}}));
  if(game.score>best){best=game.score;try{localStorage.setItem('fogFrontBest',String(best));}catch{}}
  $('resultKicker').textContent=won?'THE FRONT HOLDS':'THE BASE HAS FALLEN';$('resultTitle').textContent=won?'전선을 지켜냈습니다!':`스테이지 ${game.stage}에서 본부가 무너졌습니다`;
  const stats=[['도달 스테이지',game.stage],['처치',s.kills],['둥지 토벌',s.lairs],['정찰',s.scouted],['합류한 동료',s.allies],['점수',game.score.toLocaleString()]];

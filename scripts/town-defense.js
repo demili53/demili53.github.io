@@ -47,6 +47,7 @@ function start(){
 function rating(g){return g.phase==='won'?(g.lives>=15?3:g.lives>=8?2:1):0;}
 function showResult(){
  const g=ui.game,won=g.phase==='won';ui.running=false;closeSheet();
+ window.dispatchEvent(new CustomEvent('partygame:score',{detail:{gameId:'town-defense',score:g.score,wave:g.wave}}));
  const b=best(),isBest=g.score>b.score;if(isBest){store.set('townDefenseBest',g.score);store.set('townDefenseBestWave',g.wave);}else if(g.wave>b.wave)store.set('townDefenseBestWave',g.wave);
  const st=rating(g);$('resultKicker').textContent=won?'VICTORY':'DEFEAT';$('resultStars').textContent=won?'★'.repeat(st)+'☆'.repeat(3-st):'';$('resultStars').hidden=!won;
  $('resultTitle').textContent=won?'동네를 지켜 냈습니다!':`${g.wave}웨이브에서 동네가 무너졌습니다`;

@@ -83,7 +83,7 @@ const root = path.resolve(__dirname, '..');
     await page.evaluate(() => { game.gold = 500; game.spawn('grunt', 300); selected = -1; sync(); });
     await page.click('#amplify'); assert.equal(await page.evaluate(() => game.amplified), 1);
     await page.click('#flash'); assert.equal(await page.evaluate(() => game.flashCd > 29), true); assert.equal(await page.locator('#flash').isDisabled(), true);
-    await page.click('#battleSpeed'); assert.equal(await page.locator('#battleSpeed').textContent(), '×2');
+    await page.click('game-menu .gm-btn[title="배속"]'); assert.equal(await page.locator('#battleSpeed').textContent(), '×2');
     await page.keyboard.press('p');
     assert.equal(await page.locator('#overlayTitle').textContent(), '일시정지');
     const frozen = await page.evaluate(() => game.time); await page.waitForTimeout(250); assert.equal(await page.evaluate(() => game.time), frozen);
