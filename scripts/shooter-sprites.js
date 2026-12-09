@@ -223,5 +223,5 @@
     g.restore();
     return true;
   }
-  return Object.freeze({ render, keys: Object.freeze(Object.keys(DRAW)), has: key => Boolean(DRAW[key]) });
+  return Object.freeze({ render, keys: Object.freeze(Object.keys(DRAW)), has: key => Boolean(DRAW[key]), facesDown: key => FACING_DOWN.has(key) });
 });

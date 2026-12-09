@@ -64,5 +64,47 @@ check('강화 선택지는 서로 다른 세 개이고 한도에 닿은 것은 �
   for (let i = 0; i < 40; i += 1) { const ids = C.upgradeChoices({ magnet: 1, damage: 4 }, { lives: 6, bombs: 5, shield: true }, Math.random).map(p => p.id); for (const id of ['magnet', 'damage', 'life', 'bomb', 'shield']) assert.ok(!ids.includes(id)); }
 });
 check('등급은 점수가 높을수록 좋아진다', () => { const order = ['D', 'C', 'B', 'A', 'S']; assert.ok(order.indexOf(C.grade(10000000)) >= order.indexOf(C.grade(0))); assert.notEqual(C.grade(10000000), C.grade(0)); });
+check('비행사 레벨: 경험치가 차면 오르고 레벨 1·3·6·10·15에서 속성 칸이 열린다', () => {
+  const st = { pilotLevel: 1, xp: 0 };
+  assert.equal(C.gainXp(st, C.xpToNext(1) - 1), 0); assert.equal(st.pilotLevel, 1);
+  assert.equal(C.gainXp(st, 1), 1); assert.equal(st.pilotLevel, 2);
+  assert.deepEqual([1, 2, 3, 6, 9, 10, 15, 20].map(C.runeSlotsOpen), [1, 1, 2, 3, 3, 4, 5, 5]);
+  C.gainXp(st, 1e6); assert.equal(st.pilotLevel, C.PILOT_MAX); assert.equal(st.xp, 0);
+  assert.ok(C.pilotDamage(10) > C.pilotDamage(1)); assert.ok(C.xpFor('elite') > C.xpFor('grunt'));
+});
+check('속성 5종의 모든 조합(2·3·4·5개, 26종)이 서로 다른 이름과 효과를 갖는다', () => {
+  assert.equal(C.RUNE_KEYS.length, 5); assert.equal(C.RUNE_SLOTS, 5);
+  const key = set => set.slice().sort().join('+'), want = new Set();
+  const subsets = (from, size, pick = []) => { if (pick.length === size) { want.add(key(pick)); return; } from.forEach((k, i) => subsets(from.slice(i + 1), size, [...pick, k])); };
+  for (const size of [2, 3, 4, 5]) subsets(C.RUNE_KEYS, size);
+  const have = [...C.SYNERGIES.map(s => key(s.pair)), ...C.TRIADS.map(t => key(t.set)), ...C.QUADS.map(q => key(q.set)), key(C.QUINT.set)];
+  assert.equal(want.size, 26); assert.equal(C.COMBO_TOTAL, 26); assert.deepEqual(new Set(have), want); assert.equal(have.length, 26);
+  assert.equal(new Set([...C.SYNERGIES, ...C.TRIADS, ...C.QUADS, C.QUINT].map(c => c.name)).size, 26);
+});
+check('열린 칸의 속성만 효과를 내고, 속성이 늘면 작은 조합도 함께 켜진다', () => {
+  const slots = C.RUNE_KEYS.map((id, i) => ({ id, at: i, lv: 1 }));
+  assert.deepEqual(C.runeSetup(slots, 1).synergies, []);
+  assert.deepEqual(C.runeSetup(slots, 2).synergies, ['steam']);
+  const three = C.runeSetup(slots, 3); assert.deepEqual(three.synergies.sort(), ['overheat', 'steam', 'superconduct']); assert.deepEqual(three.triads, ['stormfront']); assert.equal(three.quad, null);
+  const four = C.runeSetup(slots, 4); assert.equal(four.triads.length, 4); assert.equal(four.quad, 'cataclysm'); assert.equal(four.quint, false);
+  const five = C.runeSetup(slots, 5); assert.equal(five.synergies.length, 10); assert.equal(five.triads.length, 10); assert.equal(five.quint, true);
+  assert.equal(C.comboNames(five)[0], C.QUINT.name);
+  assert.ok(C.runeSetup([null, null, null, null, null], 5).empty);
+});
+check('속성은 1~5단계로 강해지고 조합 세기는 단계 평균을 따른다', () => {
+  const at = lv => C.runeSetup([{ id: 'acid', at: 1, lv }, { id: 'fire', at: 2, lv: 1 }], 2);
+  for (let lv = 2; lv <= 5; lv += 1) assert.ok(at(lv).power.acid > at(lv - 1).power.acid);
+  assert.equal(at(9).power.acid, at(5).power.acid);
+  assert.ok(at(5).comboPower(['acid', 'fire']) > at(1).comboPower(['acid', 'fire']));
+});
+check('가진 속성은 같은 칸을 강화하고, 새 속성은 빈칸부터, 다 차면 가장 오래된 칸에 들어간다', () => {
+  const full = [{ id: 'fire', at: 5, lv: 1 }, { id: 'frost', at: 2, lv: 1 }, { id: 'acid', at: 9, lv: 1 }];
+  assert.equal(C.runeSlotFor([null, null, null], 1, 'fire'), 0);
+  assert.equal(C.runeSlotFor([{ id: 'fire', at: 1 }, null, null], 2, 'frost'), 1);
+  assert.equal(C.runeSlotFor([{ id: 'fire', at: 1 }, null, null], 2, 'fire'), 0);
+  assert.equal(C.runeSlotFor(full, 3, 'acid'), 2);
+  assert.equal(C.runeSlotFor(full, 3, 'shock'), 1);
+  assert.equal(C.runeSlotFor(full, 1, 'shock'), 0);
+});
 check('모든 기체, 적, 보스에 그림이 있다', () => { for (const key of [...Object.keys(C.SHIPS).map(s => `player-${s}`), ...Object.keys(C.ENEMIES), ...C.BOSSES.map(b => `boss-${b.id}`)]) assert.ok(Sprites.has(key), key); });
 console.log(`space-shooter core: ${n} checks passed`);

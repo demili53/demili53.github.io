@@ -65,3 +65,9 @@ Appears every 5 waves. Beat it to pick one upgrade, such as a wingman, piercing 
 
 💣 봄 2
 💣 Bomb 2
+
+속성 각인
+Runes
+
+격추하면 비행사 레벨이 오르고, 레벨 3·6·10·15에서 속성 칸이 하나씩 열려 최대 5칸이 됩니다. 마름모 상자를 먹으면 그 순간 보이는 속성(화염·서리·전격·부식·파편)이 칸에 들어가고, 가진 속성을 또 먹으면 그 속성이 5단계까지 강해집니다. 속성 2~5개의 조합 26가지가 모두 다른 효과를 냅니다.
+Kills raise your pilot level; levels 3, 6, 10 and 15 each open one more rune slot, up to 5. Grab a diamond box to set the rune it shows at that moment (Fire, Frost, Shock, Acid or Shard); grabbing a rune you already have raises it up to level 5. All 26 combinations of 2 to 5 runes have their own effect.

@@ -1,7 +1,7 @@
 /* 1945EX(비행기 게임) 본체: 진행, 입력, 그리기, 소리. 규칙은 space-shooter-core.js, 기체 그림은 shooter-sprites.js. */
 (function () {
   'use strict';
-  const C = window.ShooterCore, Sprites = window.ShooterSprites, { W, H, clamp } = C;
+  const C = window.ShooterCore, Sprites = window.ShooterSprites, Art = window.ShooterArt, { W, H, clamp } = C;
   const el = id => document.getElementById(id);
   const canvas = el('gameCanvas'), ctx = canvas.getContext('2d');
   const overlay = el('gameOverlay'), overlayTitle = el('overlayTitle'), overlayText = el('overlayText');
@@ -50,7 +50,7 @@
 
   // ---------- 함께 하기(2인 협동): 기체마다 자기 몫(위치·무기·단계·봄)을 갖고, 규칙은 G.player 등을 바꿔 끼워 그대로 돌린다 ----------
   let net = null;   // { conn, host, me, ev[], last, posT }
-  const PER = ['player', 'ship', 'weapon', 'level', 'sub', 'subT', 'optionT', 'muzzle', 'ghostT', 'beam', 'storm', 'bombs', 'shield'];
+  const PER = ['player', 'ship', 'weapon', 'level', 'sub', 'subT', 'optionT', 'muzzle', 'ghostT', 'beam', 'storm', 'bombs', 'shield', 'runes', 'quadT', 'quintT'];
   function swapTo(c) { const o = G.curPilot; if (o) for (const k of PER) o[k] = G[k]; G.curPilot = c; for (const k of PER) G[k] = c[k]; }
   function asPilot(c, fn) { if (!G.pilots || !c || c === G.curPilot) return fn(); const prev = G.curPilot; swapTo(c); try { return fn(); } finally { swapTo(prev); } }
   function eachPilot(fn) { if (!G.pilots) return fn(); for (const c of G.pilots) if (!c.gone) asPilot(c, fn); }
@@ -64,9 +64,10 @@
   function newRun(ship) {
     return {
       ship, score: 0, wave: 0, lives: C.SHIPS[ship].lives, bombs: 2, weapon: 'vulcan', level: 1, shield: false, owned: {},
+      pilotLevel: 1, xp: 0, runes: [null, null, null, null, null], runeAt: 0, quadT: 5, quintT: 8,
       chain: 0, chainT: 0, bestChain: 0, kills: 0, hits: 0, grazes: 0, time: 0, drought: 0, waveHits: 0,
       player: { x: W / 2, y: H - 90, invuln: 2, cooldown: 0, tilt: 0, dead: 0 },
-      shots: [], enemies: [], bullets: [], items: [], gems: [], particles: [], blasts: [], rings: [], texts: [], arcs: [], scorePop: 0, muzzle: 0, optionT: 0, delayed: [], ghosts: [], hitstop: 0, ghostT: 0, critT: 0, sub: null, subT: 0, beam: null, storm: null, mastery: {},
+      shots: [], enemies: [], bullets: [], items: [], gems: [], particles: [], blasts: [], rings: [], texts: [], arcs: [], fx: [], scorePop: 0, muzzle: 0, optionT: 0, delayed: [], ghosts: [], hitstop: 0, ghostT: 0, critT: 0, sub: null, subT: 0, beam: null, storm: null, mastery: {},
       boss: null, bossDeath: 0, plan: null, planT: 0, planI: 0, pause: 0, banner: '', bannerT: 0, shake: 0, flash: 0, hurt: 0, ended: false
     };
   }
@@ -110,18 +111,38 @@
     rec('burst', arguments);
     const n = Math.min(reduced ? Math.min(count, 4) : count, 280 - G.particles.length);
     for (let i = 0; i < n; i += 1) { const a = rand(0, Math.PI * 2), s = rand(40, speed); G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(.3, .7), color, size: rand(2, 4) }); }
-    if (count >= 10 && !reduced) { if (G.blasts.length >= 30) G.blasts.shift(); G.blasts.push({ x, y, color, r: Math.min(110, 16 + count * 1.3), life: .28 }); }
+    if (count >= 10 && !reduced) {
+      const r = Math.min(110, 16 + count * 1.3);
+      if (G.blasts.length >= 30) G.blasts.shift(); G.blasts.push({ x, y, color, r, life: .28 });
+      // 폭발 그림: 섬광 → 불덩이 → 불꽃 고리 → 연기
+      addFx('fx_boom0', x, y, r * 1.2, { life: .14, grow: .7 });
+      addFx('fx_boom1', x, y, r * 1.35, { life: .4, grow: .55 });
+      if (count >= 16) { addFx('fx_boom2', x, y, r * 1.5, { life: .5, grow: .8, delay: .07 }); addFx('fx_smoke', x, y, r * 1.1, { life: .95, grow: .9, alpha: .5, delay: .14, vy: -16 }); }
+    }
   }
+  /** FLUX 이펙트 그림 하나를 띄운다(그림이 없으면 아무것도 안 한다). o: life 초, grow 커지는 비율, spin 회전, alpha, delay 대기, vy 떠오름 */
+  function addFx(name, x, y, size, o = {}) {
+    if (reduced || !Art || !Art.get(name) || !G) return;
+    if (G.fx.length >= 80) G.fx.shift();
+    const life = o.life || .4;
+    G.fx.push({ name, x, y, size, life, max: life, grow: o.grow ?? .5, spin: o.spin ?? 0, rot: o.rot ?? rand(0, Math.PI * 2), alpha: o.alpha ?? 1, delay: o.delay || 0, vy: o.vy || 0 });
+  }
+  /** addFx를 손님 화면에도 보낸다. burst처럼 이미 보내는 효과 안에서는 addFx를 쓴다. */
+  function fxAt(name, x, y, size, o) { rec('fxAt', arguments); addFx(name, x, y, size, o); }
+  const RUNE_FX = { fire: 'fx_fire', frost: 'fx_frost', shock: 'fx_bolt', acid: 'fx_acid', shard: 'fx_shard' };
+  function stepFx(dt) { for (const f of G.fx) { if (f.delay > 0) f.delay -= dt; else f.life -= dt; f.y += f.vy * dt; } G.fx = G.fx.filter(f => f.life > 0); }
   function debris(x, y, count) {
     rec('debris', arguments);
     if (reduced) return;
     for (let i = 0; i < count && G.particles.length < 280; i += 1) { const a = rand(0, Math.PI * 2), s = rand(50, 170); G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(.5, .95), color: i % 2 ? '#94a3b8' : '#475569', size: rand(3, 6), shard: true, spin: rand(-9, 9) }); }
+    if (count >= 5) addFx('fx_debris', x, y, 30 + count * 4, { life: .75, grow: 1, spin: rand(-2.5, 2.5), alpha: .95 });
   }
-  function ring(x, y, max, color) { rec('ring', arguments); if (reduced) return; if (G.rings.length >= 24) G.rings.shift(); G.rings.push({ x, y, max, color, life: .35 }); }
+  function ring(x, y, max, color) { rec('ring', arguments); if (reduced) return; if (G.rings.length >= 24) G.rings.shift(); G.rings.push({ x, y, max, color, life: .35 }); if (max >= 80) addFx('fx_shock', x, y, max * .45, { life: .38, grow: 3.6, alpha: .75 }); }
   function shake(amount) { rec('shake', arguments); if (!reduced) G.shake = Math.max(G.shake, amount); }
   function dropItem(x, y, kind) {
     // 무기 상자는 지금 무기를 뺀 것 가운데 세 가지를 돌아가며 보여 준다.
-    const pool = C.WEAPON_KEYS.filter(key => key !== G.weapon), cycle = [];
+    // 속성 상자는 속성 5종 가운데 세 가지를 돌아가며 보여 준다.
+    const pool = kind === 'rune' ? C.RUNE_KEYS.slice() : C.WEAPON_KEYS.filter(key => key !== G.weapon), cycle = [];
     while (cycle.length < 3 && pool.length) cycle.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     G.items.push({ x, y, kind, age: 0, cycle });
   }
@@ -135,11 +156,13 @@
     const points = [[x1, y1]], d = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.round(d / 22));
     for (let i = 1; i < n; i += 1) { const t = i / n; points.push([x1 + (x2 - x1) * t + rand(-9, 9), y1 + (y2 - y1) * t + rand(-9, 9)]); }
     points.push([x2, y2]); G.arcs.push({ points, color, life: .16 });
+    if (G.fx.length < 60) addFx('fx_bolt', x2, y2, 38, { life: .18, grow: .4 });
   }
   /** 폭발: 반경 안의 적에게 피해를 준다. */
   function explode(x, y, radius, damage, color, targets, skip) {
     for (const e of targets) { if (e === skip || e.hp <= 0) continue; const reach = radius + (e.type === 'boss' ? 46 : e.r); if ((e.x - x) ** 2 + (e.y - y) ** 2 < reach * reach) damageEnemy(e, damage); }
     ring(x, y, radius, color); if (!reduced && G.blasts.length < 30) G.blasts.push({ x, y, color, r: radius * 1.1, life: .28 }); sparks(x, y, color, 6, 0, Math.PI, 260);
+    fxAt('fx_boom1', x, y, radius * 1.7, { life: .32, grow: .45, alpha: .85 });
   }
   function dropGems(x, y, count) { for (let i = 0; i < count && G.gems.length < 90; i += 1) G.gems.push({ x, y, vx: rand(-90, 90), vy: rand(-90, 90), age: rand(0, .12) }); }
 
@@ -156,7 +179,8 @@
       ring(e.x, e.y, 90, tint); shake(5); G.hitstop = Math.max(G.hitstop, .045);
     }
     if (G.chain > 0 && G.chain % 10 === 0) { floatText(`${G.chain} CHAIN!`, e.x, e.y - 26, '#fb923c'); ring(G.player.x, G.player.y, 130, '#fb923c'); sfx('power'); }
-    addMastery();
+    addMastery(); addXp(C.xpFor(e.type), e.x, e.y);
+    runeDeath(e);
     dropGems(e.x, e.y, e.type === 'mini' ? 1 : e.type === 'grunt' ? 2 : 4); sfx('kill');
     if (e.type === 'splitter') for (const side of [-1, 1]) G.enemies.push(C.makeEnemy('mini', G.wave, clamp(e.x + side * 16, 16, W - 16), e.y, { move: 'bounce', vx: side * 80, speed: 130 + G.wave * 3 }));
     // 보급: 수송기와 정예기는 확정, 그 밖에는 낮은 확률. 강화가 오래 안 나오면 보장한다.
@@ -169,8 +193,130 @@
     G.drought = power ? 0 : G.drought + 1;
     if (G.drought >= 14) { power = true; G.drought = 0; }
     if (power) dropItem(e.x - (e.type === 'carrier' ? 18 : 0), e.y, 'power');
+    // 속성 상자: 수송기는 확정, 정예기 35%, 그 밖은 2.5%.
+    if (e.type === 'carrier' || (e.type === 'elite' && Math.random() < .35) || Math.random() < .025) dropItem(e.x, e.y - 22, 'rune');
   }
-  function damageEnemy(e, amount) { e.hp -= amount; e.flash = .07; }
+  // ---------- 비행사 레벨과 속성 각인 ----------
+  function addXp(amount, x, y) {
+    const before = C.runeSlotsOpen(G.pilotLevel), ups = C.gainXp(G, amount);
+    if (!ups) return;
+    const p = G.player, open = C.runeSlotsOpen(G.pilotLevel);
+    floatText(`LEVEL ${G.pilotLevel}`, p.x, p.y - 70, '#a7f3d0'); ring(p.x, p.y, 120, '#6ee7b7'); sfx('power');
+    if (open > before) { announce(`속성 칸 ${open}개 열림`); say(`비행사 레벨 ${G.pilotLevel}. 속성 칸이 ${open}개가 되었습니다`); }
+    else say(`비행사 레벨 ${G.pilotLevel}`);
+  }
+  const runeOpen = () => C.runeSlotsOpen(G.pilotLevel);
+  const runeNow = () => C.runeSetup(G.runes, runeOpen());
+  function addRune(id) {
+    const p = G.player, rune = C.RUNES[id], before = C.comboNames(runeNow()), open = runeOpen();
+    const i = C.runeSlotFor(G.runes, open, id), cur = G.runes[i];
+    G.runes = G.runes.slice();
+    if (cur && cur.id === id) {
+      if (cur.lv >= C.RUNE_MAX) { addScore(2000, p.x, p.y - 40, rune.color); return; }
+      G.runes[i] = { id, at: cur.at, lv: cur.lv + 1 };
+    } else G.runes[i] = { id, at: ++G.runeAt, lv: 1 };
+    const lv = G.runes[i].lv, now = runeNow(), fresh = C.comboNames(now).filter(name => !before.includes(name));
+    floatText(lv > 1 ? `${rune.name} ${lv}단계` : `${rune.name} 각인`, p.x, p.y - 40, rune.color); ring(p.x, p.y, 90 + lv * 10, rune.color); sparks(p.x, p.y, rune.color, 10 + lv * 3, 0, Math.PI, 300); fxAt(RUNE_FX[id], p.x, p.y, 110 + lv * 14, { life: .65, grow: .5, spin: 1 });
+    if (fresh.length) { announce(`조합 · ${fresh[0]}`); say(`새 조합 ${fresh.join(', ')}`); }
+    else say(lv > 1 ? `${rune.name} ${lv}단계` : `${rune.name} 각인. ${rune.note}`);
+  }
+  /** 조합 폭발: 들어 있는 속성마다 효과가 붙는다. 세 속성 · 네 속성 · 다섯 속성 조합이 쓴다. */
+  function elementBurst(x, y, set, base, radius, targets, label) {
+    const colors = set.map(key => C.RUNES[key].color);
+    explode(x, y, radius, base, colors[0], targets, null);
+    colors.forEach((color, i) => ring(x, y, radius * (1 + i * .18), color));
+    set.forEach((key, i) => fxAt(RUNE_FX[key], x, y, radius * (1.7 + i * .2), { life: .55, grow: .4, spin: i % 2 ? -1.2 : 1.2, delay: i * .04 }));
+    if (set.length >= 4) fxAt('fx_combo', x, y, radius * 2.3, { life: .7, grow: .3, spin: 1.6 });
+    for (const e of targets) {
+      if (e.hp <= 0) continue; const reach = radius + (e.type === 'boss' ? 46 : e.r);
+      if ((e.x - x) ** 2 + (e.y - y) ** 2 >= reach * reach) continue;
+      if (set.includes('fire')) addBurn(e, base * .35, set.includes('acid'));
+      if (set.includes('frost')) addChill(e, 1.5);
+      if (set.includes('acid')) addAcid(e, 2, 1.3);
+    }
+    if (set.includes('shock')) { const struck = []; let from = { x, y }; for (let k = 0; k < 3; k += 1) { const next = nearestOther(from, targets, 170, struck); if (!next) break; damageEnemy(next, base * .7 * acidTaken(next)); arc(from.x, from.y, next.x, next.y, C.RUNES.shock.color); struck.push(next); from = next; } }
+    if (set.includes('shard')) for (let k = 0; k < 8 && G.shots.length < 400; k += 1) { const a = k / 8 * Math.PI * 2; G.shots.push({ x, y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 3.5, dmg: base * .4, pierce: 1, kind: 'plasma', shard: true, color: C.RUNES.shard.color, runeShard: {}, age: 0, hit: [] }); }
+    if (label) floatText(label, x, y - 34, '#fde68a');
+  }
+  /** 네 속성 조합(5초마다)과 다섯 속성 조합(8초마다). 기체마다 따로 돈다. */
+  function stepCombos(dt, rs, power) {
+    if (!rs.quad && !rs.quint) return;
+    const targets = (G.boss && !G.boss.entering && G.bossDeath <= 0 ? [...G.enemies, G.boss] : G.enemies).filter(e => e.hp > 0 && e.y > 0);
+    if (rs.quad) {
+      G.quadT -= dt;
+      if (G.quadT <= 0 && targets.length) {
+        G.quadT = 5; const quad = C.QUADS.find(q => q.id === rs.quad), target = targets.reduce((a, b) => (b.hp > a.hp ? b : a));
+        elementBurst(target.x, target.y, quad.set, 10 * power * rs.comboPower(quad.set), 90, targets, quad.name); shake(4);
+      }
+    }
+    if (rs.quint) {
+      G.quintT -= dt;
+      if (G.quintT <= 0 && targets.length) {
+        G.quintT = 8; const base = 14 * power * rs.comboPower(C.QUINT.set);
+        for (const e of targets) { damageEnemy(e, base * acidTaken(e)); addBurn(e, base * .3, true); addChill(e, 1.5); addAcid(e, 2, 1.3); arc(G.player.x, G.player.y, e.x, e.y, C.RUNES.shock.color); }
+        announce(C.QUINT.name); G.flash = Math.max(G.flash, .25); shake(8); fxAt('fx_combo', G.player.x, G.player.y, 380, { life: 1, grow: .6, spin: 2 }); C.RUNE_KEYS.forEach((key, i) => ring(G.player.x, G.player.y, 200 + i * 60, C.RUNES[key].color));
+      }
+    }
+  }
+  const itemRune = item => item.cycle[Math.floor(item.age / 1.4) % item.cycle.length];
+  /** 부식 중첩만큼 받는 피해가 늘어난다. */
+  const acidTaken = e => e.acid && e.acid.t > 0 ? 1 + e.acid.n * .05 * e.acid.p : 1;
+  function nearestOther(e, targets, range, skip) {
+    let next = null, nearest = range * range;
+    for (const other of targets) { if (other === e || other.hp <= 0 || (skip && skip.includes(other))) continue; const d = (other.x - e.x) ** 2 + (other.y - e.y) ** 2; if (d < nearest) { nearest = d; next = other; } }
+    return next;
+  }
+  function addAcid(e, n, p) { const cur = e.acid && e.acid.t > 0 ? e.acid.n : 0; e.acid = { n: Math.min(5, cur + n), p: Math.max(p, e.acid?.p || 0), t: 3 }; }
+  function addChill(e, p) { const slow = Math.min(.6, .3 * p) * (e.type === 'boss' ? .5 : 1); e.chill = { t: 1.5, slow: Math.max(slow, e.chill && e.chill.t > 0 ? e.chill.slow : 0) }; }
+  function addBurn(e, dps, double) { if (!e.burn || e.burn.t <= 0 || e.burn.dps < dps) e.burn = { dps, t: 2, double }; else { e.burn.t = 2; e.burn.double = e.burn.double || double; } }
+  function shockArc(e, dealt, targets, boost, acidP) {
+    const next = nearestOther(e, targets, 130); if (!next) return;
+    damageEnemy(next, dealt * boost * acidTaken(next)); arc(e.x, e.y, next.x, next.y, C.RUNES.shock.color);
+    if (acidP) addAcid(next, 1, acidP);
+  }
+  /** 속성이 붙은 탄이 적을 맞혔을 때. rs는 쏜 순간의 속성 구성이다. */
+  function applyRunes(e, s, dealt, targets) {
+    const rs = s.rune;
+    if (rs) {
+      const pw = rs.power; e.runeBy = rs; e.lastHit = dealt;
+      const chilled = e.chill && e.chill.t > 0;
+      if (pw.fire) addBurn(e, dealt * .3 * pw.fire, rs.has('acidfire'));
+      if (pw.acid) addAcid(e, rs.has('frostbite') && chilled ? 2 : 1, pw.acid);
+      if (pw.frost) addChill(e, pw.frost);
+      if (pw.shock && (Math.random() < .18 * pw.shock || (rs.has('superconduct') && chilled))) shockArc(e, dealt, targets, .5 * pw.shock * (rs.has('corrode') ? 1.5 : 1), rs.has('corrode') ? pw.acid : 0);
+      if (rs.has('steam') && e.burn?.t > 0 && e.chill?.t > 0 && !(e.steamT > 0)) {
+        e.steamT = .6; e.chill.t = 0; fxAt('fx_steam', e.x, e.y, 120, { life: .6, grow: .6, alpha: .8 }); explode(e.x, e.y, 50, dealt * 1.2 * rs.comboPower(['fire', 'frost']), '#e0f2fe', targets, null);
+      }
+    } else if (s.runeShard) {
+      // 파편의 조합 효과: 불씨 · 얼음 · 번개
+      const f = s.runeShard;
+      if (f.fire) addBurn(e, s.dmg * .4, false);
+      if (f.frost) addChill(e, 1);
+      if (f.shock && Math.random() < .5) shockArc(e, s.dmg, targets, 1, 0);
+    }
+  }
+  /** 속성이 붙은 적이 격추될 때: 파편, 과열 폭발. */
+  function runeDeath(e) {
+    const rs = e.runeBy; if (!rs) return;
+    const targets = G.boss && !G.boss.entering && G.bossDeath <= 0 ? [...G.enemies, G.boss] : G.enemies;
+    if (rs.has('overheat') && e.burn && e.burn.t > 0) explode(e.x, e.y, 64, (e.burn.dps * 2.5 + (e.lastHit || 2) * 1.5) * rs.comboPower(['fire', 'shock']), '#fb923c', targets, e);
+    // 세 속성 조합: 격추할 때 25% 확률로 켜진 세 속성 조합 하나가 터진다.
+    if (rs.triads.length && Math.random() < .25) { const triad = C.TRIADS.find(t => t.id === rs.triads[Math.floor(Math.random() * rs.triads.length)]); elementBurst(e.x, e.y, triad.set, Math.max(2, e.lastHit || 2) * 1.2 * rs.comboPower(triad.set), 80, targets, triad.name); }
+    if (rs.power.shard) {
+      const n = (3 + rs.count.shard) * (rs.has('collapse') && e.acid && e.acid.t > 0 && e.acid.n >= 3 ? 2 : 1), dmg = Math.max(1.5, (e.lastHit || 2) * .5) * rs.power.shard;
+      const flags = { fire: rs.has('embers'), frost: rs.has('iceshard'), shock: rs.has('stormshard') };
+      for (let i = 0; i < n && G.shots.length < 400; i += 1) { const a = i / n * Math.PI * 2 + Math.random() * .5; G.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, r: 3.5, dmg, pierce: flags.frost ? 2 : 0, kind: 'plasma', shard: true, color: C.RUNES.shard.color, runeShard: flags, age: 0, hit: [e] }); }
+    }
+  }
+  /** 불탐·느려짐·부식 시간을 줄이고 불탄 피해를 준다. 느려진 만큼 줄어든 시간을 돌려준다. */
+  function tickStatus(e, dt) {
+    if (e.burn && e.burn.t > 0) { e.burn.t -= dt; damageEnemy(e, e.burn.dps * dt * (e.burn.double && e.acid?.t > 0 ? 2 : 1) * acidTaken(e), true); if (!reduced && Math.random() < dt * 14 && G.particles.length < 280) G.particles.push({ x: e.x + rand(-10, 10), y: e.y + rand(-8, 8), vx: rand(-20, 20), vy: -70, life: rand(.2, .4), color: Math.random() < .5 ? '#fb923c' : '#fde047', size: rand(2, 3.5) }); }
+    if (e.acid && e.acid.t > 0) e.acid.t -= dt;
+    if (e.steamT > 0) e.steamT -= dt;
+    if (e.chill && e.chill.t > 0) { e.chill.t -= dt; return dt * (1 - e.chill.slow); }
+    return dt;
+  }
+  function damageEnemy(e, amount, quiet) { e.hp -= amount; if (!quiet) e.flash = .07; }
   function hitPlayer() {
     const p = G.player;
     if (p.invuln > 0 || p.dead > 0 || G.bossDeath > 0) return;
@@ -200,6 +346,7 @@
     else if (G.weapon === 'plasma') { explode(p.x, p.y - 150, 190, 45 * power, color, targets, null); ring(p.x, p.y - 150, 260, '#ffffff'); for (let i = 0; i < 14; i += 1) { const a = i / 14 * Math.PI * 2; G.shots.push({ x: p.x, y: p.y - 150, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, r: 6, dmg: 6 * power, pierce: 0, kind: 'plasma', splash: 40, color, age: 0, hit: [] }); } }
     else if (G.weapon === 'chain') G.storm = { t: 1.2, tick: 0, dmg: 14 * power };
     else if (G.weapon === 'wave') for (let i = 0; i < 4; i += 1) G.shots.push({ x: W / 2, y: p.y + 20 + i * 70, vx: 0, vy: -560, r: 6, dmg: 12 * power, pierce: 99, width: W / 2, cancel: true, kind: 'wave', color, age: 0, hit: [] });
+    fxAt('fx_bomb', p.x, p.y, 220, { life: .85, grow: 1.7 });
     announce(weapon.bomb); ring(p.x, p.y, 430, color); ring(p.x, p.y, 260, '#ffffff'); burst(p.x, p.y, color, 40, 320);
     syncControls();
   }
@@ -244,6 +391,7 @@
       else { G.sub = G.weapon; G.weapon = weapon; floatText(C.WEAPONS[weapon].name, p.x, p.y - 40, C.WEAPONS[weapon].color); ring(p.x, p.y, 90, C.WEAPONS[weapon].color); sparks(p.x, p.y, C.WEAPONS[weapon].color, 14, 0, Math.PI, 300); say(`무기 교체: ${C.WEAPONS[weapon].name}. ${C.WEAPONS[weapon].note}`); }
     } else if (item.kind === 'bomb') { if (G.bombs < 5) { G.bombs += 1; floatText('BOMB +1', p.x, p.y - 40, '#c084fc'); } else addScore(2000, p.x, p.y - 40); }
     else if (item.kind === 'life') { G.lives = Math.min(6, G.lives + 1); floatText('LIFE +1', p.x, p.y - 40, '#fb7185'); }
+    else if (item.kind === 'rune') addRune(itemRune(item));
     ring(p.x, p.y, 64, ({ power: '#22d3ee', life: '#fb7185', bomb: '#c084fc' })[item.kind] || '#fde68a');
     syncControls();
   }
@@ -292,7 +440,7 @@
     for (const list of [G.particles, G.blasts, G.rings, G.texts]) { for (const item of list) item.life -= dt; }
     G.particles = G.particles.filter(q => { q.x += q.vx * dt; q.y += q.vy * dt; return q.life > 0; });
     G.blasts = G.blasts.filter(q => q.life > 0); G.rings = G.rings.filter(q => q.life > 0);
-    G.texts = G.texts.filter(q => { q.y -= 26 * dt; return q.life > 0; });
+    G.texts = G.texts.filter(q => { q.y -= 26 * dt; return q.life > 0; }); stepFx(dt);
     if (G.chainT > 0) { G.chainT -= dt; if (G.chainT <= 0) G.chain = 0; }
 
     // 격추 연출이 끝나면 결과 화면으로 (협동은 라이프를 함께 쓰니 한 기체만 떨어져도 끝)
@@ -324,13 +472,14 @@
 
     // 자동 발사
     p.cooldown -= dt; G.muzzle = Math.max(0, G.muzzle - dt);
-    const power = ship.damage * (1 + (G.owned.damage || 0) * .15);
-    const launch = (x, y, shot, scale) => G.shots.push({ x: x + shot.dx, y, vx: shot.vx, vy: shot.vy, r: shot.r, dmg: shot.dmg * power * scale, pierce: shot.pierce + (G.owned.pierce || 0), homing: shot.homing, speed: shot.speed, kind: shot.kind, splash: shot.splash, shards: shot.shards, chain: shot.chain, range: shot.range, width: shot.width, bounce: shot.bounce, cancel: shot.cancel, color: C.WEAPONS[shot.kind].color, age: 0, hit: [] });
+    const power = ship.damage * (1 + (G.owned.damage || 0) * .15) * C.pilotDamage(G.pilotLevel), rs = runeNow(), rune = rs.empty ? null : rs;
+    const launch = (x, y, shot, scale) => G.shots.push({ rune, x: x + shot.dx, y, vx: shot.vx, vy: shot.vy, r: shot.r, dmg: shot.dmg * power * scale, pierce: shot.pierce + (G.owned.pierce || 0), homing: shot.homing, speed: shot.speed, kind: shot.kind, splash: shot.splash, shards: shot.shards, chain: shot.chain, range: shot.range, width: shot.width, bounce: shot.bounce, cancel: shot.cancel, color: C.WEAPONS[shot.kind].color, age: 0, hit: [] });
     if (p.cooldown <= 0 && G.bossDeath <= 0) {
       p.cooldown += C.fireInterval(G.weapon, G.ship, G.owned.rate);
       for (const shot of C.shots(G.weapon, G.level)) launch(p.x, p.y - 22, shot, 1);
       G.muzzle = .06; sfx('shot');
     }
+    if (G.bossDeath <= 0 && p.dead <= 0) stepCombos(dt, rs, power);
     // 보조 무기: 직전에 쓰던 무기를 낮은 단계, 절반 화력으로 함께 쏜다.
     if (G.sub && G.bossDeath <= 0) {
       G.subT -= dt;
@@ -381,10 +530,11 @@
         const touching = e.type === 'boss' ? Math.abs(s.x - e.x) < 62 + halfW && Math.abs(s.y - e.y) < 34 + halfH : s.width ? Math.abs(s.x - e.x) < e.r + halfW && Math.abs(s.y - e.y) < e.r + halfH : (s.x - e.x) ** 2 + (s.y - e.y) ** 2 < (e.r + s.r) ** 2;
         if (!touching) continue;
         const crit = G.owned.crit && Math.random() < .05 + G.owned.crit * .1, dealt = s.dmg * (crit ? 2 : 1), hx = s.width ? clamp(s.x, e.x - e.r, e.x + e.r) : s.x;
-        damageEnemy(e, dealt * masteryBonus()); s.hit.push(e);
+        damageEnemy(e, dealt * masteryBonus() * acidTaken(e)); s.hit.push(e); applyRunes(e, s, dealt, targets);
         if (crit && G.critT <= 0) { G.critT = .25; floatText('CRIT', hx, s.y - 12, '#fef08a'); }
         if (!reduced && G.blasts.length < 30) G.blasts.push({ x: hx, y: s.y, color: crit ? '#fef08a' : s.color, r: crit ? 22 : 12, life: .1, small: true });
         sparks(hx, s.y, crit ? '#fef08a' : s.color, crit ? 6 : 2, Math.PI / 2, 1.1);
+        if (G.fx.length < 50) addFx('fx_hit', hx, s.y + rand(-4, 4), crit ? 40 : 22, { life: crit ? .16 : .1, grow: .5 });
         if (s.chain) {
           // 번개: 가까운 적으로 차례로 옮겨 붙는다.
           let from = e, left = s.chain; const struck = [e];
@@ -412,7 +562,7 @@
     for (const e of G.enemies) {
       e.flash = Math.max(0, (e.flash || 0) - dt);
       if (!reduced && e.maxHp >= 6 && e.hp < e.maxHp * .4 && Math.random() < dt * 9 && G.particles.length < 280) G.particles.push({ x: e.x + rand(-6, 6), y: e.y - 8, vx: rand(-14, 14), vy: -50, life: rand(.3, .55), color: Math.random() < .4 ? '#fb923c' : '#64748b', size: rand(2, 4) });
-      for (const b of C.stepEnemy(e, dt, nearestShip(e.x, e.y), G.wave)) if (G.bullets.length < 220) G.bullets.push(b);
+      for (const b of C.stepEnemy(e, tickStatus(e, dt), nearestShip(e.x, e.y), G.wave)) if (G.bullets.length < 220) G.bullets.push(b);
       eachPilot(() => { const p = G.player; if (e.hp > 0 && !e.gone && p.dead <= 0 && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < (e.r + 9) ** 2) { hitPlayer(); if (p.invuln > 0 || G.lives <= 0) e.hp = Math.min(e.hp, 0); } });
     }
     const dead = G.enemies.filter(e => e.hp <= 0);
@@ -429,10 +579,10 @@
         if (G.bossDeath <= 0) {
           burst(boss.x, boss.y, '#ffffff', 60, 380); debris(boss.x, boss.y, 26); ring(boss.x, boss.y, 240, '#ffffff'); ring(boss.x, boss.y, 160, C.bossKind(boss).color);
           G.flash = .35; shake(16); sfx('boss'); G.chain += 5; G.chainT = 2.6; addScore(boss.score, boss.x, boss.y, '#f0abfc'); dropGems(boss.x, boss.y, 24);
-          dropItem(boss.x - 20, boss.y, 'power'); dropItem(boss.x + 20, boss.y, 'weapon'); G.boss = null; G.pause = 1.5;
+          dropItem(boss.x - 20, boss.y, 'power'); dropItem(boss.x + 20, boss.y, 'weapon'); dropItem(boss.x, boss.y + 26, 'rune'); addXp(C.bossXp(boss.tier), boss.x, boss.y); G.boss = null; G.pause = 1.5;
         }
       } else {
-        for (const b of C.stepBoss(boss, dt, G.pilots ? nearestShip(boss.x, boss.y + 300) : G.player, Math.random)) if (G.bullets.length < 220) G.bullets.push(b);
+        for (const b of C.stepBoss(boss, boss.entering ? dt : tickStatus(boss, dt), G.pilots ? nearestShip(boss.x, boss.y + 300) : G.player, Math.random)) if (G.bullets.length < 220) G.bullets.push(b);
         eachPilot(() => { const p = G.player; if (p.dead > 0) return;
           if (boss.beam?.phase === 'active' && p.y > boss.y + 20 && Math.abs(p.x - boss.beam.x) < boss.beam.width / 2 + 3) hitPlayer();
           if (!boss.entering && Math.abs(p.x - boss.x) < 66 && Math.abs(p.y - boss.y) < 38) hitPlayer(); });
@@ -502,13 +652,29 @@
     ctx.drawImage(glowSprite(color), x - radius, y - radius, radius * 2, radius * 2);
     ctx.globalAlpha = before; ctx.globalCompositeOperation = mode;
   }
+  /** 이펙트 그림 한 장을 (x, y) 가운데에 너비 size로 그린다. */
+  function fxImage(name, x, y, size, alpha, rot) {
+    const img = Art && Art.get(name); if (!img || alpha <= 0) return false;
+    const h = size * img.height / img.width;
+    ctx.save(); ctx.globalCompositeOperation = Art.additive(name) ? 'lighter' : 'source-over'; ctx.globalAlpha = clamp(alpha, 0, 1);
+    ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.drawImage(img, -size / 2, -h / 2, size, h); ctx.restore();
+    return true;
+  }
+  function drawFx(f) {
+    if (f.delay > 0) return;
+    const t = 1 - f.life / f.max, fade = t < .2 ? 1 : 1 - (t - .2) / .8;
+    fxImage(f.name, f.x, f.y, f.size * (1 + f.grow * t), f.alpha * fade, f.rot + f.spin * t);
+  }
   function sprite(key, w, h, flash) {
-    const id = `${key}:${w}x${h}:${flash ? 1 : 0}`;
+    // FLUX 그림이 받아졌으면 그 그림을, 아니면 코드 그림을 쓴다. 적·보스 그림은 위를 보고 있어 뒤집는다.
+    const art = Art && Art.get(key), id = `${key}:${w}x${h}:${flash ? 1 : 0}:${art ? 1 : 0}`;
     let c = spriteCache.get(id);
     if (!c) {
-      const raw = makeCanvas(w * 2, h * 2); Sprites.render(raw.getContext('2d'), key, raw.width, raw.height);
-      c = makeCanvas(w * 2, h * 2); const g = c.getContext('2d');
-      g.shadowColor = 'rgba(2,6,23,.85)'; g.shadowBlur = 5; g.drawImage(raw, c.width * .04, c.height * .04, c.width * .92, c.height * .92); g.shadowBlur = 0;
+      const raw = makeCanvas(w * 2, h * 2), rg = raw.getContext('2d');
+      if (art) { rg.imageSmoothingQuality = 'high'; if (Sprites.facesDown(key)) { rg.translate(0, raw.height); rg.scale(1, -1); } rg.drawImage(art, 0, 0, raw.width, raw.height); }
+      else Sprites.render(rg, key, raw.width, raw.height);
+      c = makeCanvas(w * 2, h * 2); const g = c.getContext('2d'), fill = art ? .98 : .92;
+      g.shadowColor = 'rgba(2,6,23,.85)'; g.shadowBlur = 5; g.drawImage(raw, c.width * (1 - fill) / 2, c.height * (1 - fill) / 2, c.width * fill, c.height * fill); g.shadowBlur = 0;
       g.globalCompositeOperation = 'source-atop';
       const shade = g.createLinearGradient(0, 0, 0, c.height);
       shade.addColorStop(0, 'rgba(255,255,255,.14)'); shade.addColorStop(.5, 'rgba(255,255,255,0)'); shade.addColorStop(1, 'rgba(2,6,23,.28)');
@@ -566,13 +732,13 @@
   const ENGINES = { power: [[-.14, .8], [0, .9], [.14, .8]], balanced: [[-.1, .6], [0, 1], [.1, .6]], speed: [[-.042, .9], [.042, .9]] };
   const THRUST = { power: '#f97316', balanced: '#38bdf8', speed: '#facc15' };
   function drawPlayer() {
-    const p = G.player, size = 64, flicker = reduced ? .5 : .5 + Math.sin(clock * 26) * .25 + Math.sin(clock * 77) * .12;
+    const p = G.player, size = Art && Art.get(`player-${G.ship}`) ? 70 : 64, flicker = reduced ? .5 : .5 + Math.sin(clock * 26) * .25 + Math.sin(clock * 77) * .12;
     if (p.dead > 0) return;
     const weaponColor = C.WEAPONS[G.weapon].color;
     for (const ghost of G.ghosts) { ctx.globalAlpha = ghost.life / .22 * .35; ctx.drawImage(sprite(`player-${G.ship}`, size, size), ghost.x - size / 2, ghost.y - size / 2, size, size); } ctx.globalAlpha = 1;
     for (const o of optionSpots()) {
       glow(o.x, o.y + 12, THRUST[G.ship], 7, .8);
-      ctx.drawImage(sprite(`player-${G.ship}`, 26, 26), o.x - 13, o.y - 13, 26, 26);
+      ctx.drawImage(sprite('drone', 28, 28), o.x - 14, o.y - 14, 28, 28);
       ctx.strokeStyle = rgba(weaponColor, .7); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(o.x, o.y, 15, reduced ? 0 : clock * 3, (reduced ? 0 : clock * 3) + 4); ctx.stroke();
     }
     if (G.level >= C.MAX_LEVEL) {
@@ -583,7 +749,7 @@
       for (let i = 0; i < 4; i += 1) { ctx.beginPath(); ctx.arc(0, 0, 40, spin + i * Math.PI / 2, spin + i * Math.PI / 2 + .7); ctx.stroke(); }
       ctx.restore();
     }
-    if (G.muzzle > 0 && !reduced) { glow(p.x, p.y - 30, weaponColor, 20, G.muzzle / .06 * .9); glow(p.x, p.y - 30, '#ffffff', 9, G.muzzle / .06); }
+    if (G.muzzle > 0 && !reduced) { glow(p.x, p.y - 30, weaponColor, 20, G.muzzle / .06 * .9); glow(p.x, p.y - 30, '#ffffff', 9, G.muzzle / .06); fxImage('fx_muzzle', p.x, p.y - 42, 22, G.muzzle / .06 * .9); }
     ctx.save(); ctx.translate(p.x, p.y);
     ctx.rotate(p.tilt * .1); ctx.scale(1 - Math.abs(p.tilt) * .16, 1);
     ctx.globalAlpha = p.invuln > 0 && !reduced && Math.floor(clock * 11) % 2 ? .35 : 1;
@@ -598,6 +764,7 @@
       const bubble = ctx.createRadialGradient(0, 0, 18, 0, 0, 36);
       bubble.addColorStop(0, 'rgba(103,232,249,0)'); bubble.addColorStop(.8, 'rgba(103,232,249,.16)'); bubble.addColorStop(1, 'rgba(165,243,252,.55)');
       ctx.fillStyle = bubble; ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.fill();
+      if (!reduced) fxImage('fx_shield', 0, 0, 86 + Math.sin(clock * 5) * 3, .45, spin * .4);
       ctx.strokeStyle = '#cffafe'; ctx.lineWidth = 2; ctx.lineCap = 'round';
       for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.arc(0, 0, 36, spin + i * 2.094, spin + i * 2.094 + 1.2); ctx.stroke(); }
       ctx.restore();
@@ -607,9 +774,14 @@
     if (isLocal() && (keys.ShiftLeft || keys.ShiftRight)) { glow(p.x, p.y, '#f8fafc', 9, .9); ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke(); }
   }
   function drawEnemy(e) {
-    const size = C.ENEMIES[e.type].size, pulse = reduced ? .5 : .5 + Math.sin(clock * 9 + e.x) * .5;
-    ctx.save(); ctx.translate(e.x, e.y);
+    // FLUX 기체는 날개가 가늘어 코드 그림보다 작아 보이므로 조금 키워 그린다(판정 크기는 그대로).
+    const size = Math.round(C.ENEMIES[e.type].size * (Art && Art.get(e.type) ? 1.15 : 1)), pulse = reduced ? .5 : .5 + Math.sin(clock * 9 + e.x) * .5;
+    // 옆으로 움직이면 그쪽으로 기울고, 제자리에서도 살짝 떠 있다.
+    const bank = reduced ? 0 : clamp((e.vx || 0) / 420, -.32, .32), bob = reduced ? 0 : Math.sin(clock * 4 + (e.nid || e.x) * .7) * 1.6;
+    ctx.save(); ctx.translate(e.x, e.y + bob);
     if (e.locked && e.wait > 0 && !reduced) ctx.translate(Math.sin(clock * 55) * 1.5, 0);
+    ctx.rotate(-bank); ctx.scale(1 - Math.abs(bank) * .35, 1);
+    if (!reduced) { ctx.globalCompositeOperation = 'lighter'; const flick = .75 + pulse * .35; flame(-size * .1, -size * .36, size * .05, -size * .2 * flick, '#fb923c'); flame(size * .1, -size * .36, size * .05, -size * .2 * flick, '#fb923c'); ctx.globalCompositeOperation = 'source-over'; }
     glow(0, -size * .4, '#fb923c', size * .28, .4 + pulse * .3);
     ctx.drawImage(sprite(e.type, size, size), -size / 2, -size / 2, size, size);
     if (e.flash > 0 && !reduced) { ctx.globalAlpha = .8; ctx.drawImage(sprite(e.type, size, size, true), -size / 2, -size / 2, size, size); }
@@ -617,6 +789,7 @@
     if (e.locked && e.wait > 0) { ctx.save(); ctx.strokeStyle = 'rgba(251,146,60,.75)'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.aimX, e.aimY); ctx.stroke(); ctx.restore(); }
     if (e.aim > 0) { ctx.save(); ctx.strokeStyle = `rgba(248,113,113,${(1 - e.aim / .8 * .6).toFixed(2)})`; ctx.lineWidth = 1 + (1 - e.aim / .8) * 3; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(e.aimAngle) * 900, e.y + Math.sin(e.aimAngle) * 900); ctx.stroke(); ctx.restore(); }
     if (e.hp < e.maxHp && e.maxHp >= 10) bar(e.x - 18, e.y + size / 2 + 2, 36, 4, e.hp / e.maxHp, '#22d3ee', '#a5f3fc');
+    drawStatus(e, e.r);
   }
   function drawBoss(boss) {
     const kind = C.bossKind(boss), w = 214, h = 150, pulse = reduced ? .5 : .5 + Math.sin(clock * 8) * .5, rage = C.bossEnraged(boss);
@@ -643,7 +816,17 @@
     if (boss.flash > 0 && !reduced) { ctx.globalAlpha = .7; ctx.drawImage(sprite(`boss-${kind.id}`, w, h, true), -w / 2, -h / 2, w, h); ctx.globalAlpha = 1; }
     // 손상 단계: 체력이 줄수록 선체에서 불꽃이 튄다.
     const damage = 1 - clamp(boss.hp / boss.maxHp, 0, 1);
-    if (damage > .3 && !reduced) for (let i = 0; i < Math.ceil(damage * 4); i += 1) { const seed = Math.floor(clock * 7) * 7 + i * 13; glow(Math.sin(seed * 1.7) * w * .32, Math.cos(seed * 2.3) * h * .25, i % 2 ? '#fbbf24' : '#fb7185', 7 + (seed % 5), .8); }
+    if (damage > .3 && !reduced) {
+      if (Art && Art.get('fx_fire')) {
+        // 부서진 자리에서 불길과 연기가 오른다(자리는 고정, 크기만 너울댄다).
+        const SPOTS = [[-.3, .05], [.28, -.1], [-.08, .2], [.14, .22], [-.36, -.2], [.38, .16]];
+        for (let i = 0; i < Math.min(SPOTS.length, Math.ceil(damage * 6)); i += 1) {
+          const [sx, sy] = SPOTS[i], wob = Math.sin(clock * 16 + i * 2.1) * .15;
+          fxImage('fx_smoke', sx * w, sy * h - 10 - ((clock * 30 + i * 9) % 18), 34 + i * 2, .35);
+          fxImage('fx_fire', sx * w, sy * h - 6, 30 * (1 + wob) + damage * 10, .85);
+        }
+      } else for (let i = 0; i < Math.ceil(damage * 4); i += 1) { const seed = Math.floor(clock * 7) * 7 + i * 13; glow(Math.sin(seed * 1.7) * w * .32, Math.cos(seed * 2.3) * h * .25, i % 2 ? '#fbbf24' : '#fb7185', 7 + (seed % 5), .8); }
+    }
     ctx.restore();
   }
   function drawShot(s) {
@@ -685,6 +868,7 @@
     ctx.globalAlpha = .55; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, b.r + 1, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
   function drawItem(item) {
+    if (item.kind === 'rune') { drawRuneItem(item); return; }
     const weapon = item.kind === 'weapon' ? C.WEAPONS[itemWeapon(item)] : null;
     const color = item.kind === 'power' ? '#22d3ee' : weapon ? weapon.color : item.kind === 'life' ? '#fb7185' : '#c084fc';
     const label = item.kind === 'power' ? 'P' : weapon ? weapon.letter : item.kind === 'life' ? '♥' : 'B', pulse = reduced ? .5 : .5 + Math.sin(clock * 4.5 + item.x) * .5;
@@ -693,6 +877,55 @@
     const box = ctx.createLinearGradient(0, -11, 0, 11); box.addColorStop(0, '#ffffff'); box.addColorStop(.25, color); box.addColorStop(1, rgba(color, .75));
     ctx.fillStyle = box; rounded(-11, -11, 22, 22, 6); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, 1); ctx.restore();
+  }
+  /** 속성 상자는 마름모 모양이고 1.4초마다 다른 속성을 보여 준다. */
+  function drawRuneItem(item) {
+    const rune = C.RUNES[itemRune(item)], pulse = reduced ? .5 : .5 + Math.sin(clock * 5 + item.x) * .5;
+    ctx.save(); ctx.translate(item.x, item.y); glow(0, 0, rune.color, 24 + pulse * 6, .6);
+    ctx.save(); ctx.rotate(reduced ? 0 : -clock * 1.2); ctx.strokeStyle = rgba(rune.color, .85); ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 6; i += 1) { const a = i * Math.PI / 3; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * 18, Math.sin(a) * 18); } ctx.closePath(); ctx.stroke(); ctx.restore();
+    ctx.rotate(Math.PI / 4); const box = ctx.createLinearGradient(0, -11, 0, 11); box.addColorStop(0, '#ffffff'); box.addColorStop(.3, rune.color); box.addColorStop(1, rgba(rune.color, .7));
+    ctx.fillStyle = box; rounded(-10, -10, 20, 20, 4); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.rotate(-Math.PI / 4);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(rune.letter, 0, 1); ctx.restore();
+  }
+  /** 적에게 걸린 속성 상태(불탐 · 느려짐 · 부식)를 그린다. 손님 화면은 e.fx로 받는다. */
+  function drawStatus(e, radius) {
+    const fx = e.fx || [e.burn?.t > 0 ? 1 : 0, e.chill?.t > 0 ? 1 : 0, e.acid?.t > 0 ? e.acid.n : 0];
+    if (!fx[0] && !fx[1] && !fx[2]) return;
+    ctx.save();
+    if (!reduced && Art && Art.get('fx_fire')) {
+      // FLUX 상태 그림: 불꽃이 너울대고, 얼음 결정이 천천히 돌고, 산이 끓는다.
+      const wob = Math.sin(clock * 18 + e.x) * .12;
+      if (fx[1]) fxImage('fx_frost', e.x, e.y, radius * 2.8, .45, clock * .8 + e.x);
+      if (fx[2]) fxImage('fx_acid', e.x, e.y + 2, radius * (1.6 + fx[2] * .12), .28 + fx[2] * .06, Math.sin(clock * 3 + e.y) * .4);
+      if (fx[0]) fxImage('fx_fire', e.x, e.y - radius * .3, radius * (1.25 + wob), .6 + wob);
+    }
+    if (fx[1]) { ctx.strokeStyle = 'rgba(125,211,252,.75)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(e.x, e.y, radius + 4, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+    if (fx[0]) glow(e.x, e.y, '#fb923c', radius * 1.1, reduced ? .35 : .3 + Math.sin(clock * 20 + e.x) * .12);
+    for (let i = 0; i < fx[2]; i += 1) { ctx.fillStyle = '#a3e635'; ctx.beginPath(); ctx.arc(e.x - (fx[2] - 1) * 4 + i * 8, e.y - radius - 6, 2.6, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  /** 오른쪽 아래: 비행사 레벨, 경험치, 속성 칸 5개(속성 단계), 켜진 조합 이름. */
+  function drawRunes() {
+    const open = runeOpen(), n = C.RUNE_SLOTS, size = 20, gap = 4, right = W - 12, top = H - 36;
+    ctx.save(); ctx.textBaseline = 'middle';
+    for (let i = 0; i < n; i += 1) {
+      const x = right - (n - i) * size - (n - 1 - i) * gap, slot = G.runes[i], locked = i >= open, rune = slot && C.RUNES[slot.id];
+      ctx.fillStyle = 'rgba(2,6,23,.7)'; rounded(x, top, size, size, 5); ctx.fill();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = locked ? 'rgba(148,163,184,.35)' : rune ? rune.color : 'rgba(148,163,184,.75)'; ctx.stroke();
+      ctx.textAlign = 'center';
+      if (rune) {
+        ctx.globalAlpha = locked ? .35 : 1; if (!locked) glow(x + size / 2, top + size / 2, rune.color, 8 + slot.lv * 2, .5);
+        ctx.fillStyle = rune.color; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillText(rune.letter, x + size / 2, top + size / 2);
+        for (let k = 0; k < (slot.lv || 1); k += 1) { ctx.fillRect(x + 3 + k * 3.2, top + size - 3.5, 2.2, 2); }
+        ctx.globalAlpha = 1;
+      } else if (locked) { ctx.fillStyle = 'rgba(148,163,184,.6)'; ctx.font = 'bold 8px system-ui, sans-serif'; ctx.fillText(`Lv${C.SLOT_LEVELS[i]}`, x + size / 2, top + size / 2 + 1); }
+    }
+    const left = right - n * size - (n - 1) * gap;
+    ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.fillStyle = '#a7f3d0'; ctx.fillText(`Lv ${G.pilotLevel}`, left - 6, top + 7);
+    const need = C.xpToNext(G.pilotLevel); bar(left - 40, top + 15, 34, 3, G.pilotLevel >= C.PILOT_MAX ? 1 : G.xp / need, '#059669', '#6ee7b7');
+    const names = C.comboNames(runeNow());
+    if (names.length) { ctx.font = 'bold 10px system-ui, sans-serif'; ctx.fillStyle = '#fde68a'; ctx.fillText(names.slice(0, 3).join(' · ') + (names.length > 3 ? ` 외 ${names.length - 3}` : ''), right, top - 9); }
+    ctx.restore();
   }
   function drawHud() {
     const scrim = ctx.createLinearGradient(0, 0, 0, 62); scrim.addColorStop(0, 'rgba(2,6,23,.78)'); scrim.addColorStop(1, 'rgba(2,6,23,0)');
@@ -729,10 +962,11 @@
     for (let i = 0; i < C.MAX_LEVEL - 1; i += 1) { ctx.fillStyle = i < G.level ? weapon.color : 'rgba(148,163,184,.3)'; rounded(offset + i * 11, H - 22, 8, 8, 2); ctx.fill(); }
     if (G.sub) { const subWeapon = C.WEAPONS[G.sub]; ctx.fillStyle = rgba(subWeapon.color, .85); ctx.font = '11px system-ui, sans-serif'; ctx.fillText(`+ ${subWeapon.name}`, offset + 82, H - 23); ctx.font = 'bold 12px system-ui, sans-serif'; }
     const stars = masteryTier(G.weapon); if (stars) { ctx.fillStyle = '#fde68a'; ctx.fillText('★'.repeat(stars), 12, H - 40); }
-    if (G.pilots) for (const c of G.pilots) { if (c === G.curPilot || c.gone) continue; const w = C.WEAPONS[c.weapon]; ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.fillStyle = w.color; ctx.fillText(`${c.name || '동료'} · ${w.name} ${c.level >= C.MAX_LEVEL ? 'EX' : 'Lv' + c.level} · 💣${c.bombs}`, W - 12, H - 24); ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; }
+    if (G.pilots) for (const c of G.pilots) { if (c === G.curPilot || c.gone) continue; const w = C.WEAPONS[c.weapon]; ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.fillStyle = w.color; ctx.fillText(`${c.name || '동료'} · ${w.name} ${c.level >= C.MAX_LEVEL ? 'EX' : 'Lv' + c.level} · 💣${c.bombs}`, W - 12, H - 66); ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; }
     const ex = G.level >= C.MAX_LEVEL; if (ex) glow(offset + 67, H - 18, '#fef08a', 12, reduced ? .6 : .5 + Math.sin(clock * 6) * .3);
     ctx.fillStyle = ex ? '#fef08a' : 'rgba(148,163,184,.4)'; ctx.fillText('EX', offset + 58, H - 24);
-    if (!G.plan.boss) { bar(12, H - 9, W - 24, 3, G.planI / Math.max(1, G.plan.events.length), '#0891b2', '#67e8f9'); }
+    drawRunes();
+    if (!G.plan.boss) { bar(12, H - 9, W - 210, 3, G.planI / Math.max(1, G.plan.events.length), '#0891b2', '#67e8f9'); }
     if (G.bannerT > 0) {
       const alert = G.banner.startsWith('WARNING'), accent = alert ? '#fb7185' : G.banner.startsWith('TARGET') ? '#fbbf24' : '#67e8f9', enter = reduced ? 1 : clamp((2.2 - G.bannerT) / .18, 0, 1);
       ctx.save(); ctx.globalAlpha = Math.min(1, G.bannerT) * enter; ctx.translate(W / 2, 170); ctx.scale(1, .6 + enter * .4);
@@ -773,10 +1007,13 @@
     } });
     G.shots.forEach(drawShot);
     G.enemies.forEach(drawEnemy);
-    if (G.boss) drawBoss(G.boss);
+    if (G.boss) { drawBoss(G.boss); drawStatus(G.boss, 56); }
     G.bullets.forEach(drawBullet);
     eachPilot(drawPlayer);
-    G.blasts.forEach(blast => { const span = blast.small ? .1 : .28, t = 1 - blast.life / span, radius = blast.r * (.45 + t * .7); glow(blast.x, blast.y, blast.color, radius, (1 - t) * .9); glow(blast.x, blast.y, '#ffffff', radius * .5, (1 - t) * (1 - t)); });
+    G.fx.forEach(f => { if (!Art.additive(f.name)) drawFx(f); });
+    G.fx.forEach(f => { if (Art.additive(f.name)) drawFx(f); });
+    const soft = Art && Art.get('fx_boom1') ? .55 : 1;   // 폭발 그림이 있으면 둥근 빛은 옅게
+    G.blasts.forEach(blast => { const span = blast.small ? .1 : .28, t = 1 - blast.life / span, radius = blast.r * (.45 + t * .7); glow(blast.x, blast.y, blast.color, radius, (1 - t) * .9 * soft); glow(blast.x, blast.y, '#ffffff', radius * .5, (1 - t) * (1 - t) * soft); });
     ctx.save(); ctx.lineCap = 'round';
     G.particles.forEach(q => {
       const alpha = clamp(q.life * 2, 0, 1);
@@ -918,7 +1155,7 @@
   if (window.CoopNet) CoopNet.roomList(roomBox, { game: 'shooter', onJoin: code => { openCoop(); lobby?.joinCode(code); } });
   if (window.CoopNet && CoopNet.joinParam()) setTimeout(() => { const code = CoopNet.joinParam(); history.replaceState(null, '', location.pathname); openCoop(); lobby?.joinCode(code); }, 0);
   function makePilot(pid, ship, name, x) {
-    return { pid, name, ship, weapon: 'vulcan', level: 1, sub: null, subT: 0, optionT: 0, muzzle: 0, ghostT: 0, beam: null, storm: null, bombs: 2, shield: false,
+    return { pid, name, ship, weapon: 'vulcan', level: 1, sub: null, subT: 0, optionT: 0, muzzle: 0, ghostT: 0, beam: null, storm: null, bombs: 2, shield: false, runes: [null, null, null, null, null], quadT: 5, quintT: 8,
       player: { x, y: H - 90, invuln: 2, cooldown: 0, tilt: 0, dead: 0 } };
   }
   function coopRun(list) {
@@ -969,12 +1206,12 @@
   let serial = 0;
   function snapshot() {
     const pilots = G.pilots.map(c => { const get = k => c === G.curPilot ? G[k] : c[k], q = get('player');
-      return { pid: c.pid, gone: !!c.gone, weapon: get('weapon'), level: get('level'), sub: get('sub'), bombs: get('bombs'), shield: get('shield'), beam: get('beam'), storm: get('storm'), muzzle: get('muzzle'),
+      return { pid: c.pid, gone: !!c.gone, weapon: get('weapon'), level: get('level'), sub: get('sub'), bombs: get('bombs'), shield: get('shield'), runes: get('runes'), beam: get('beam'), storm: get('storm'), muzzle: get('muzzle'),
         p: { x: q.x, y: q.y, tilt: q.tilt, invuln: q.invuln, dead: q.dead } }; });
     for (const e of G.enemies) e.nid ??= ++serial;
-    return { state, score: G.score, wave: G.wave, lives: G.lives, chain: G.chain, chainT: G.chainT, bestChain: G.bestChain, kills: G.kills, time: G.time, bossDeath: G.bossDeath, flash: G.flash, hurt: G.hurt,
+    return { state, score: G.score, wave: G.wave, lives: G.lives, chain: G.chain, chainT: G.chainT, bestChain: G.bestChain, kills: G.kills, pilotLevel: G.pilotLevel, xp: G.xp, time: G.time, bossDeath: G.bossDeath, flash: G.flash, hurt: G.hurt,
       pb: !!G.plan?.boss, pn: G.plan?.events.length || 0, pi: G.planI, up: state === 'upgrade' ? G.upChoices : null, owned: G.owned, mastery: G.mastery,
-      pilots, enemies: G.enemies.map(e => { const o = {}; for (const k in e) if (typeof e[k] !== 'object' || e[k] === null) o[k] = e[k]; return o; }), boss: G.boss,
+      pilots, enemies: G.enemies.map(e => { const o = {}; for (const k in e) if (typeof e[k] !== 'object' || e[k] === null) o[k] = e[k]; o.fx = [e.burn?.t > 0 ? 1 : 0, e.chill?.t > 0 ? 1 : 0, e.acid?.t > 0 ? e.acid.n : 0]; return o; }), boss: G.boss,
       bullets: G.bullets.map(b => [b.x, b.y, b.vx, b.vy, b.r, b.kind, b.color, b.fuse || 0]), items: G.items.map(i => ({ x: i.x, y: i.y, kind: i.kind, age: i.age, cycle: i.cycle })),
       gems: G.gems.slice(0, 60).map(g => [g.x, g.y, g.vx, g.vy, g.age]) };
   }
@@ -982,14 +1219,15 @@
     if (!net.host || !net.conn.connected || !G?.pilots || now - net.last < SNAP_MS) return;
     net.last = now; net.conn.send(JSON.stringify({ t: 's', g: snapshot(), ev: net.ev }, round)); net.ev = [];
   }
-  const REPLAY = { burst, debris, ring, floatText, arc, shake, announce, sfx };
+  const REPLAY = { burst, debris, ring, floatText, arc, shake, announce, sfx, fxAt };
   function applySnap(m) {
     const s = m.g; if (!s || !G?.pilots || !Array.isArray(s.pilots)) return;
-    for (const k of ['score', 'wave', 'lives', 'chain', 'chainT', 'bestChain', 'kills', 'time', 'bossDeath', 'flash', 'hurt']) if (typeof s[k] === 'number') G[k] = s[k];
+    for (const k of ['score', 'wave', 'lives', 'chain', 'chainT', 'bestChain', 'kills', 'pilotLevel', 'xp', 'time', 'bossDeath', 'flash', 'hurt']) if (typeof s[k] === 'number') G[k] = s[k];
     G.plan = { boss: !!s.pb, events: { length: s.pn | 0 } }; G.planI = s.pi | 0; G.owned = s.owned || {}; G.mastery = s.mastery || {};
     for (const q of s.pilots) {
       const c = G.pilots.find(x => x.pid === q.pid); if (!c) continue; const own = c === G.curPilot, set = (k, v) => { c[k] = v; if (own) G[k] = v; };
       for (const k of ['weapon', 'level', 'sub', 'bombs', 'shield', 'beam', 'storm', 'muzzle']) set(k, q[k] ?? null);
+      set('runes', Array.isArray(q.runes) ? q.runes.slice(0, C.RUNE_SLOTS).map(r => r && C.RUNES[r.id] ? { id: r.id, at: r.at | 0, lv: clamp(r.lv | 0, 1, C.RUNE_MAX) } : null) : [null, null, null, null, null]);
       c.gone = q.gone; const p = own ? G.player : c.player; p.invuln = q.p.invuln; p.dead = q.p.dead;
       if (!own) { p.tx = q.p.x; p.ty = q.p.y; p.tilt = q.p.tilt; if (p.x === undefined) { p.x = q.p.x; p.y = q.p.y; } }
     }
@@ -1015,7 +1253,7 @@
     for (const list of [G.particles, G.blasts, G.rings, G.texts]) { for (const item of list) item.life -= dt; }
     G.particles = G.particles.filter(q => { q.x += q.vx * dt; q.y += q.vy * dt; return q.life > 0; });
     G.blasts = G.blasts.filter(q => q.life > 0); G.rings = G.rings.filter(q => q.life > 0);
-    G.texts = G.texts.filter(q => { q.y -= 26 * dt; return q.life > 0; });
+    G.texts = G.texts.filter(q => { q.y -= 26 * dt; return q.life > 0; }); stepFx(dt);
     for (const a of G.arcs) a.life -= dt; G.arcs = G.arcs.filter(a => a.life > 0);
     for (const ghost of G.ghosts) ghost.life -= dt; G.ghosts = G.ghosts.filter(ghost => ghost.life > 0);
     if (state !== 'playing') return;
@@ -1059,7 +1297,8 @@
   window.ShooterGame = {
     get state() { return state; }, get run() { return G; }, get best() { return best; },
     start(ship) { if (ship && C.SHIPS[ship]) selectedShip = ship; startGame(); }, update, draw, startWave, useBomb, hitPlayer, pickUpgrade, togglePause, toTitle,
-    give(kind) { collect({ kind, age: 0, cycle: [G.weapon] }); },
+    give(kind, pick) { collect({ kind, age: 0, cycle: [pick || (kind === 'rune' ? 'fire' : G.weapon)] }); },
+    xp(amount) { addXp(amount, G.player.x, G.player.y); }, runeSetup: () => runeNow(),
     spawn(type, x, y, extra) { const e = C.makeEnemy(type, G.wave, x, y, extra); G.enemies.push(e); return e; },
     freeze(value) { running = !value; }, setReduced(value) { reduced = Boolean(value); }
   };

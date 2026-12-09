@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
     const file = path.resolve(root, '.' + new URL(req.url, 'http://localhost').pathname);
     if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
     try {
-      res.setHeader('Content-Type', ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' })[path.extname(file)] || 'application/octet-stream');
+      res.setHeader('Content-Type', ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp' })[path.extname(file)] || 'application/octet-stream');
       res.end(fs.readFileSync(file));
     } catch { res.writeHead(404).end(); }
   });
@@ -25,7 +25,7 @@ const root = path.resolve(__dirname, '..');
       page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
       await page.route(/googletagmanager|googlesyndication|google-analytics/, route => route.abort());
       if (process.env.TAILWIND_LOCAL_CSS) await page.route(/cdn\.tailwindcss\.com/, route => route.fulfill({ contentType: 'text/javascript', body: `document.head.appendChild(Object.assign(document.createElement('style'),{textContent:${JSON.stringify(fs.readFileSync(process.env.TAILWIND_LOCAL_CSS, 'utf8'))}}));` }));
-      await page.route('**/scripts/firebase-game-ranking.js*', route => route.fulfill({ contentType: 'text/javascript', body: 'export function initializeGameRanking(o){window.__ranking=o}' }));
+      await page.route('**/scripts/game-ranking.js*', route => route.fulfill({ contentType: 'text/javascript', body: 'export function initializeGameRanking(o){window.__ranking=o}' }));
       await page.addInitScript(() => { window.__scores = []; window.addEventListener('partygame:score', e => window.__scores.push(e.detail)); });
       await page.goto(`http://127.0.0.1:${server.address().port}/arcade/space-shooter.html`);
       await page.waitForFunction(() => window.ShooterGame);
@@ -35,10 +35,16 @@ const root = path.resolve(__dirname, '..');
     const run = (fn, arg) => page.evaluate(fn, arg);
 
     assert.equal(await run(() => ShooterGame.state), 'title');
-    assert.deepEqual(await run(() => window.__ranking), { gameId: 'space-shooter', gameName: '1945EX' });
+    assert.deepEqual(await run(() => ({ gameId: window.__ranking.gameId, gameName: window.__ranking.gameName })), { gameId: 'space-shooter', gameName: '1945EX' });
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.locator('#gameOverlay').isVisible(), true);
     pass('대기 화면과 순위 연결');
+
+    // FLUX 그림: 기체·이펙트 그림이 모두 받아지고, 기체 그림 캐시가 그 그림으로 만들어진다.
+    await page.waitForFunction(() => window.ShooterArt && ShooterArt.ready, null, { timeout: 15000 });
+    assert.deepEqual(await run(() => [...ShooterArt.planes, ...ShooterArt.effects].filter(name => !ShooterArt.get(name))), []);
+    assert.equal(await run(() => ShooterArt.planes.every(name => ShooterSprites.has(name))), true);
+    pass('FLUX 기체·이펙트 그림을 모두 불러온다');
 
     await page.locator('.ship-choice[data-ship="speed"]').click();
     await page.locator('#overlayStartBtn').click();
@@ -103,6 +109,7 @@ const root = path.resolve(__dirname, '..');
     for (const weapon of await run(() => ShooterCore.WEAPON_KEYS)) {
       const left = await run(w => { const G = ShooterGame.run; G.weapon = w; G.bombs = 1; G.shots = []; G.player.invuln = 0; G.player.x = 240; G.player.y = 540; G.enemies = []; for (const x of [200, 280]) { const e = ShooterGame.spawn('armored', x, 300, { move: 'hover', holdY: 300 }); e.hp = e.maxHp = 900; } ShooterGame.useBomb(); return G.bombs; }, weapon);
       assert.equal(left, 0, weapon);
+      assert.ok(await run(() => ShooterGame.run.fx.some(f => f.name === 'fx_bomb')), weapon);   // 봄 그림 이펙트
       await tick(1.6);
       assert.ok(await run(() => ShooterGame.run.enemies.some(e => e.hp < 885)), weapon);   // 기본 피해 15보다 더 들어갔다
     }
@@ -113,6 +120,27 @@ const root = path.resolve(__dirname, '..');
     assert.equal(await run(() => ShooterCore.masteryTier(ShooterGame.run.mastery.laser)), 1);
     await run(() => { const G = ShooterGame.run; G.enemies = []; G.bullets = []; G.bombs = 2; G.weapon = 'vulcan'; G.gems = []; });
     pass('무기 숙련');
+
+    // 비행사 레벨과 속성 각인
+    const runeIds = () => run(() => ShooterGame.run.runes.map(r => r && `${r.id}${r.lv}`));
+    await run(() => { const G = ShooterGame.run; G.pilotLevel = 1; G.xp = 0; G.runes = [null, null, null, null, null]; ShooterGame.give('rune', 'fire'); ShooterGame.give('rune', 'fire'); });
+    assert.deepEqual(await runeIds(), ['fire2', null, null, null, null]);   // 가진 속성은 강화
+    await run(() => ShooterGame.give('rune', 'frost'));
+    assert.deepEqual(await runeIds(), ['frost1', null, null, null, null]);   // 1칸뿐이라 바뀐다
+    assert.deepEqual(await run(() => { const G = ShooterGame.run; ShooterGame.xp(ShooterCore.xpToNext(1) + ShooterCore.xpToNext(2)); return [G.pilotLevel, ShooterCore.runeSlotsOpen(G.pilotLevel)]; }), [3, 2]);
+    assert.deepEqual(await run(() => { ShooterGame.give('rune', 'fire'); return ShooterGame.runeSetup().synergies; }), ['steam']);
+    await run(() => { const G = ShooterGame.run; G.enemies = []; G.shots = []; G.bullets = []; const e = ShooterGame.spawn('armored', G.player.x, 260, { move: 'hover', holdY: 260, leaveAt: 99 }); e.hp = e.maxHp = 400; e.fire = 99; });
+    await tick(.6);
+    assert.deepEqual(await run(() => { const e = ShooterGame.run.enemies[0]; return [e.burn?.t > 0, e.steamT !== undefined]; }), [true, true]);   // 불타고, 증기 폭발이 났다
+    await run(() => { const G = ShooterGame.run; G.enemies = []; G.shots = []; G.runes = [{ id: 'shard', at: 1, lv: 1 }, { id: 'acid', at: 2, lv: 1 }, null, null, null]; const e = ShooterGame.spawn('grunt', G.player.x, 300, { move: 'hover', holdY: 300 }); e.hp = 1; });
+    await tick(.4);
+    assert.ok(await run(() => ShooterGame.run.shots.some(s => s.runeShard)));   // 파편이 튀었다
+    // 다섯 속성: 네 속성 조합(5초)과 다섯 속성 조합(8초)이 저절로 터진다
+    await run(() => { const G = ShooterGame.run; G.enemies = []; G.shots = []; G.pilotLevel = 15; G.runes = ShooterCore.RUNE_KEYS.map((id, i) => ({ id, at: i, lv: 3 })); G.quadT = .1; G.quintT = .1; const e = ShooterGame.spawn('armored', 120, 200, { move: 'hover', holdY: 200, leaveAt: 99 }); e.hp = e.maxHp = 5000; e.fire = 99; G.player.x = 400; });
+    await tick(.3);
+    assert.deepEqual(await run(() => { const G = ShooterGame.run, e = G.enemies[0]; return [G.quadT > 4, G.quintT > 7, e.hp < 5000, e.chill?.t > 0, e.acid?.n > 0]; }), [true, true, true, true, true]);
+    await run(() => { const G = ShooterGame.run; G.enemies = []; G.shots = []; G.runes = [null, null, null, null, null]; G.pilotLevel = 1; G.xp = 0; });
+    pass('비행사 레벨이 오르면 속성 칸이 열리고 조합 효과가 난다');
 
     await page.keyboard.press('KeyP');
     assert.equal(await run(() => ShooterGame.state), 'paused');
