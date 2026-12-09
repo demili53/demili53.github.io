@@ -45,7 +45,7 @@
 
 ## 순위
 
-- 게임 오버 때 `partygame:score` 이벤트(`gameId: 'shadow-sniper'`, `score`, `wave`)를 한 번 보내고 `firebase-game-ranking.js`가 저장합니다.
+- 게임 오버 때 `partygame:score` 이벤트(`gameId: 'shadow-sniper'`, `score`, `wave`)를 한 번 보내고 `game-ranking.js`가 순위 서버에 저장합니다.
 - 내 최고 기록은 localStorage `shadowSniperBest`.
 
 ## 테스트 훅

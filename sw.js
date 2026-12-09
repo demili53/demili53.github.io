@@ -1,16 +1,16 @@
 // PartyGame web app service worker: keeps visited pages and game files for offline play.
 // Pages, scripts and styles come from the network first so updates show at once;
 // images and sounds come from the cache first and refresh in the background.
-// Same-origin GET requests are handled, plus two CDNs games need to start offline (Tailwind, Firebase SDK).
-// Ads, analytics and Firebase data calls pass straight through.
+// Same-origin GET requests are handled, plus the Tailwind CDN games need to start offline.
+// Ads, analytics and the ranking server (ship.partygame.pe.kr/rank) pass straight through.
 // On the first visit the page loads before this worker runs, so the page posts its URL and loaded files
 // ({ type: 'cache', urls }) and the worker saves them: one visit is enough to play offline later.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
-const VERSION = '20261209a';
+const VERSION = '20261209c';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;
-const PRECACHE = ['/', '/scripts/coop-net.js?v=20261206d', '/manifest.webmanifest', '/scripts/site-layout.js', '/scripts/game-ui.js?v=20261207', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261209'];
+const PRECACHE = ['/', '/scripts/coop-net.js?v=20261206d', '/manifest.webmanifest', '/scripts/site-layout.js', '/scripts/game-ui.js?v=20261209s', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261209'];
 const PAGE_NAMES = {
   '/': '게임 목록',
   '/arcade/random-defense.html': '랜덤타워디펜스', '/arcade/rift-blade.html': '던전엔드레곤', '/arcade/space-shooter.html': '1945EX',
@@ -19,7 +19,7 @@ const PAGE_NAMES = {
   '/arcade/navy-defense.html': '학익진 디펜스', '/arcade/town-defense.html': '우리동네 디펜스',
   '/arcade/shadow-sniper.html': '윌리를 찾아 보자', '/fortune/tarot.html': '무료 타로점'
 };
-const CDN = [/^https:\/\/cdn\.tailwindcss\.com\//, /^https:\/\/www\.gstatic\.com\/firebasejs\//];
+const CDN = [/^https:\/\/cdn\.tailwindcss\.com\//];
 const isCdn = url => CDN.some(pattern => pattern.test(url.href));
 const MEDIA = /\.(?:png|jpe?g|webp|gif|svg|ico|mp3|ogg|wav|m4a|woff2?)$/i;
 

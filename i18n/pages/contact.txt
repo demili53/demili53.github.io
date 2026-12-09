@@ -3,14 +3,14 @@
 게임 문의 | PartyGame
 Contact | PartyGame
 
-랜덤타워디펜스, 1945EX, 윌리를 찾아 보자 오류와 계정 문의.
-Report bugs in Random Tower Defense, 1945EX and Let's Find Willy, or ask about your account.
+랜덤타워디펜스, 1945EX, 윌리를 찾아 보자 오류와 순위 문의.
+Report bugs in Random Tower Defense, 1945EX and Let's Find Willy, or ask about rankings.
 
 게임 문의
 Contact
 
-게임 오류, 계정 및 점수 저장 문의는
-For game bugs, account or score-saving questions, please write to
+게임 오류와 점수 순위 문의는
+For game bugs or ranking questions, please write to
 
 으로 보내주세요.
 .
@@ -29,6 +29,3 @@ Your device and browser
 
 문제가 발생하기까지의 조작 순서
 The steps that led to the problem
-
-비밀번호는 문의 메일에 포함하지 마세요.
-Never include your password in an email to us.

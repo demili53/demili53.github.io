@@ -1,4 +1,4 @@
-// NODE_PATH must provide Playwright. Firebase is mocked; the real canvas game runs.
+// NODE_PATH must provide Playwright. The ranking module is mocked; the real canvas game runs.
 // node scripts/test-lantern-keeper-browser.cjs
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -23,8 +23,7 @@ const mode = page => page.evaluate(() => window.__lanternKeeper.mode);
     const page = await browser.newPage(options);
     page.on('pageerror', e => errors.push(e.message));
     await page.route(/googletagmanager|googlesyndication|google-analytics/, r => r.abort());
-    await page.route('**/scripts/firebase-client.js', r => r.fulfill({ contentType: 'text/javascript', body: 'export const app={},auth={currentUser:null},authReady=Promise.resolve();export function onAuthStateChanged(a,cb){queueMicrotask(()=>cb(null));return()=>{}}export async function signOut(){}' }));
-    await page.route('**/scripts/firebase-game-ranking.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'export function initializeGameRanking(o){window.rankingGame=o.gameId;addEventListener("partygame:score",e=>{window.lastScore=e.detail})}' }));
+    await page.route('**/scripts/game-ranking.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'export function initializeGameRanking(o){window.rankingGame=o.gameId;addEventListener("partygame:score",e=>{window.lastScore=e.detail})}' }));
     await page.goto(`${origin}/arcade/lantern-keeper.html`);
     await page.waitForFunction(() => window.__lanternKeeper && !document.getElementById('lkStart').disabled);
     return page;

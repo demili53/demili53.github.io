@@ -1,4 +1,4 @@
-// Shared site header, navigation, account status and footer. Page content stays in <main>.
+// Shared site header, navigation, share/install buttons and footer. Page content stays in <main>.
 (() => {
   const menus = [
     { url: '/arcade/space-shooter.html', label: '1945EX', description: '비행기 슈팅', group: 'games', paths: '<path d="m12 3 8 17-8-4-8 4 8-17Zm0 0v13"/>' },
@@ -36,10 +36,6 @@
     .wrap{max-width:1220px;margin:0 auto;padding:0 20px}
     @media(max-width:540px){.wrap{padding:0 14px}}
   `;
-  let firebasePromise;
-  function firebase() {
-    return firebasePromise ||= import('/scripts/firebase-client.js');
-  }
 
   // Web app: each game page has its own manifest, so a phone home-screen icon opens that game.
   // Manifests and icons are made by scripts/build-web-app.cjs; keep names in step with it.
@@ -126,7 +122,7 @@
         .brand{display:flex;align-items:center;flex-shrink:0;font-size:18px;font-weight:850;letter-spacing:.035em;white-space:nowrap}.brand>span:not(.brand-icon){color:#ffad66}
         .brand-icon{display:grid;place-items:center;margin-right:11px;background:#ffad66;color:#231a14;width:32px;height:34px;border-radius:10px;font-size:23px}.brand-icon svg{width:76%;height:76%}
         .brand small{font-size:9px;letter-spacing:.12em;font-weight:500;color:#9bacc5;max-width:100px;line-height:1.6;margin-left:18px;padding-left:18px;border-left:1px solid #354257;white-space:normal}
-        .account{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}.identity{min-width:0;text-align:right}
+        .account{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
         #name,#detail{display:block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#name{color:#d2dcee;font-size:12px;font-weight:600}#detail{color:#9bacc5;font-size:11px;margin-top:4px}
         .account a,.account button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#1b2639;border:1px solid #35455d;border-radius:10px;color:#d9e3f2;min-height:44px;padding:10px 13px;font-size:12px;white-space:nowrap}
         .account a:hover,.account button:hover{background:#2a3950;color:#fff}.account button:disabled{opacity:.6;cursor:wait}.account svg{width:16px;height:16px}
@@ -174,13 +170,12 @@
       </style><header>
         <a class="skip" href="#mainContent">본문 바로가기</a>
         <div class="wrap top"><a class="brand" href="/" aria-label="PartyGame 홈"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z"/><path fill="#ffad66" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/><circle cx="16.1" cy="13.1" r="1.15" fill="#ffad66"/><circle cx="18.4" cy="10.8" r="1.15" fill="#ffad66"/></svg></span>PARTY<span>GAME</span><small>PLAY IN YOUR BROWSER</small></a>
-          <div class="account" aria-label="로그인 정보"><div class="identity" role="status" aria-live="polite"><span id="name">로그인 확인 중…</span><span id="detail">계정 상태를 확인하고 있습니다.</span></div>
+          <div class="account">
             ${langLink()}<button id="shareButton" class="app-action" type="button" aria-label="이 페이지 공유하기" title="공유하기">${icon(shareIcon)}<span>공유</span></button><button id="installButton" class="app-action" type="button" aria-label="휴대폰 홈 화면에 추가" title="홈 화면에 추가" hidden>${icon(homeIcon)}<span>홈 화면 추가</span></button>
-            <a id="accountLink" href="/account.html">${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>')}<span id="accountLabel">회원 계정</span></a><button id="logout" type="button" hidden>로그아웃</button>
           </div>
         </div>
         <div class="menu-bar">
-          <button class="wrap menu-toggle" type="button" aria-expanded="false" aria-controls="menuPanel"><span class="current-label"><span class="current-dot" aria-hidden="true"></span>${menus.find(item => active(item.url))?.label || ({'/account.html':'회원 계정','/contact.html':'문의하기','/privacy.html':'개인정보처리방침','/terms.html':'이용약관','/404.html':'페이지 안내'}[currentPath] || 'PartyGame 둘러보기')}</span><span class="toggle-action"><span class="toggle-text">전체 메뉴</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+          <button class="wrap menu-toggle" type="button" aria-expanded="false" aria-controls="menuPanel"><span class="current-label"><span class="current-dot" aria-hidden="true"></span>${menus.find(item => active(item.url))?.label || ({'/contact.html':'문의하기','/privacy.html':'개인정보처리방침','/terms.html':'이용약관','/404.html':'페이지 안내'}[currentPath] || 'PartyGame 둘러보기')}</span><span class="toggle-action"><span class="toggle-text">전체 메뉴</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
           <div id="menuPanel" class="menu-panel">
           <div class="wrap panel-heading"><strong>PARTYGAME 둘러보기</strong><span>원하는 메뉴를 선택하세요</span></div>
           <nav id="primaryMenu" class="wrap" aria-label="주요 메뉴">${menuGroups.map(group => {
@@ -247,27 +242,6 @@
         document.documentElement.style.setProperty('--site-header-height', `${this.getBoundingClientRect().height + 12}px`);
       });
       this.sizeObserver.observe(this);
-      root.querySelector('#logout').addEventListener('click', async () => {
-        const button = root.querySelector('#logout');
-        button.disabled = true;
-        try { const client = await firebase(); await client.signOut(client.auth); }
-        catch { root.querySelector('#detail').textContent = '로그아웃에 실패했습니다. 다시 시도해 주세요.'; }
-        finally { button.disabled = false; }
-      });
-      this.profileChanged = () => firebase().then(client => this.renderUser(client.auth.currentUser)).catch(() => {});
-      window.addEventListener('partygame:profile', this.profileChanged);
-      // Render navigation immediately, even when the authentication CDN is unavailable.
-      this.checkTimer = setTimeout(() => {
-        root.querySelector('#detail').textContent = '계정 확인이 지연되고 있습니다. 회원 계정에서 확인하세요.';
-      }, 8000);
-      firebase().then(async client => {
-        await client.authReady;
-        if (!this.isConnected) return;
-        this.unsubscribe = client.onAuthStateChanged(client.auth, user => {
-          clearTimeout(this.checkTimer);
-          this.renderUser(user);
-        }, () => this.authFailed());
-      }).catch(() => this.authFailed());
     }
     setupAppActions(root) {
       const sheet = root.querySelector('#appSheet');
@@ -360,30 +334,11 @@
       addEventListener('partygame:install', this.updateInstall);
       this.updateInstall();
     }
-    renderUser(user) {
-      const root = this.shadowRoot;
-      const name = root.querySelector('#name');
-      const detail = root.querySelector('#detail');
-      name.textContent = user ? (user.displayName || 'PartyGame 회원') : '로그아웃 상태';
-      detail.textContent = user ? (user.email || '로그인됨') : '로그인하면 게임 기록을 저장할 수 있습니다.';
-      name.title = name.textContent;
-      detail.title = detail.textContent;
-      root.querySelector('#accountLabel').textContent = user ? '내 계정' : '로그인·회원가입';
-      root.querySelector('#logout').hidden = !user;
-    }
-    authFailed() {
-      clearTimeout(this.checkTimer);
-      this.shadowRoot.querySelector('#name').textContent = '로그인 확인 불가';
-      this.shadowRoot.querySelector('#detail').textContent = '회원 계정에서 다시 확인해 주세요.';
-    }
     disconnectedCallback() {
-      clearTimeout(this.checkTimer);
-      this.unsubscribe?.();
       this.sizeObserver?.disconnect();
       document.removeEventListener('click', this.outsideClick);
       document.removeEventListener('focusin', this.outsideFocus);
       this.menuBreakpoint?.removeEventListener('change', this.resetMenu);
-      window.removeEventListener('partygame:profile', this.profileChanged);
       window.removeEventListener('partygame:install', this.updateInstall);
     }
   }
@@ -395,7 +350,7 @@
         footer{padding-top:22px!important;padding-bottom:24px!important}nav{display:flex;gap:12px 22px;flex-wrap:wrap}p{margin:16px 0 0;line-height:1.6}
 
         :host{margin-top:42px;background:#101722;border-color:#293448;color:#8396b2}footer{display:flex;justify-content:space-between;gap:24px;align-items:center;min-height:100px}nav{gap:10px 20px}nav a{font-size:11px;color:#a5b6cf}nav a:hover{color:#ffbf8a}p{font-size:10px;line-height:1.8;margin:0;max-width:245px;text-align:right}@media(max-width:650px){footer{align-items:start;flex-direction:column;gap:18px;padding-top:24px!important;padding-bottom:24px!important}p{text-align:left;max-width:none}nav{gap:10px 18px}}
-      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/account.html">회원 계정</a><a href="/arcade/space-shooter.html">1945EX</a><a href="/arcade/navy-defense.html">학익진 디펜스</a><a href="/arcade/random-defense.html">랜덤타워디펜스</a><a href="/arcade/shadow-sniper.html">윌리를 찾아 보자</a>${i18n.hasEnglish(currentPath) ? `<a href="${i18n.urlFor(otherLang, currentPath)}" hreflang="${otherLang}" lang="${otherLang}" translate="no" data-lang="${otherLang}">${otherLang === 'en' ? 'English' : '한국어'}</a>` : ''}</nav><p>© ${new Date().getFullYear()} PartyGame. 무료 브라우저 게임 모음.</p></footer>`;
+      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/arcade/space-shooter.html">1945EX</a><a href="/arcade/navy-defense.html">학익진 디펜스</a><a href="/arcade/random-defense.html">랜덤타워디펜스</a><a href="/arcade/shadow-sniper.html">윌리를 찾아 보자</a>${i18n.hasEnglish(currentPath) ? `<a href="${i18n.urlFor(otherLang, currentPath)}" hreflang="${otherLang}" lang="${otherLang}" translate="no" data-lang="${otherLang}">${otherLang === 'en' ? 'English' : '한국어'}</a>` : ''}</nav><p>© ${new Date().getFullYear()} PartyGame. 무료 브라우저 게임 모음.</p></footer>`;
       this.shadowRoot.querySelector('[data-lang]')?.addEventListener('click', event => { event.preventDefault(); i18n.switchTo(otherLang); });
     }
   }

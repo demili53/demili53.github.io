@@ -7,7 +7,7 @@
 // <game-rank><b id="bestScore">아직 기록이 없습니다</b></game-rank>
 //
 // Every menu has the same buttons in the same order: 일시정지 · 배속 · 효과음 · 설정 | 순위 · 방법 · 전체 화면.
-// Rankings for every game go through scripts/firebase-game-ranking.js (Firestore gameRankings/<id>/players).
+// Rankings for every game go through scripts/game-ranking.js (SQLite on ship.partygame.pe.kr/rank, nickname only, no sign-up).
 (() => {
   if (customElements.get('game-menu')) return;
   const style = document.createElement('style');
@@ -33,7 +33,11 @@
     game-rank{display:block;padding:16px 18px;border:1px solid #29384e;border-radius:12px;background:#151e2d;color:#c9d6e8;font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;scroll-margin-top:var(--site-header-height,90px)}
     game-rank .gm-rank-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
     game-rank h2{margin:0;font-size:15px;font-weight:800;color:#f1f5fd}game-rank h2 small{margin-left:6px;font-size:11px;font-weight:600;color:#8fa2bd}
-    game-rank .gm-login{font-size:11px;color:#ffbf8a;text-decoration:underline;text-underline-offset:3px}game-rank[data-user="1"] .gm-login{display:none}
+    game-rank .gm-name{display:flex;align-items:center;gap:6px;margin:0 0 10px}game-rank .gm-name label{flex-shrink:0;font-size:11px;color:#8fa2bd}
+    game-rank .gm-name input{flex:1;min-width:0;min-height:36px;padding:6px 10px;border:1px solid #35455d;border-radius:8px;background:#0f1724;color:#f1f5fd;font:inherit;font-size:13px;font-weight:700}
+    game-rank .gm-name input:focus-visible{outline:2px solid #ffca9d;outline-offset:1px}
+    game-rank .gm-name button{flex-shrink:0;min-height:36px;padding:6px 12px;border:1px solid #8a5a36;border-radius:8px;background:#3a2a1e;color:#ffd1a9;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+    game-rank .gm-name button:hover{background:#4a3424}
     game-rank .gm-best{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#0f1724;border:1px solid #243246}
     game-rank .gm-best>span{flex-shrink:0;font-size:11px;color:#8fa2bd}game-rank .gm-best>:not(span){min-width:0;text-align:right;font-size:14px;font-weight:800;color:#ffbd86;word-break:keep-all}
     game-rank ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -197,6 +201,7 @@
       const gameName = attr('name') || document.title.split('|')[0].trim();
       const bestKey = attr('best-key');
       const best = this.firstElementChild || make('b', '', '아직 기록이 없습니다');
+      const storedBest = () => { try { return Math.max(Number(localStorage.getItem(bestKey || `partygameBest:${gameId}`)) || 0, 0); } catch { return 0; } };
       if (!this.firstElementChild) {
         // Games without their own record line: keep the best score sent with partygame:score.
         let value = 0;
@@ -215,23 +220,32 @@
       const head = make('div', 'gm-rank-head');
       const title = make('h2', '', '🏆 순위');
       title.append(make('small', '', 'TOP 10'));
-      const login = make('a', 'gm-login', '로그인하고 기록 올리기');
-      login.href = '/account.html';
-      head.append(title, login);
+      head.append(title);
+      // Nickname for the ranking (no sign-up); scripts/game-ranking.js saves it and sends scores.
+      const nameForm = make('form', 'gm-name');
+      nameForm.id = 'rankNameForm';
+      const nameLabel = make('label', '', '닉네임');
+      nameLabel.htmlFor = 'rankName';
+      const nameInput = make('input');
+      Object.assign(nameInput, { id: 'rankName', maxLength: 12, placeholder: window.PartyI18n?.t?.('순위에 쓸 이름') ?? '순위에 쓸 이름', autocomplete: 'nickname', enterKeyHint: 'done' });
+      nameInput.setAttribute('translate', 'no');
+      const nameButton = make('button', '', '저장');
+      nameButton.type = 'submit';
+      nameForm.append(nameLabel, nameInput, nameButton);
       const mine = make('div', 'gm-best');
       mine.append(make('span', '', '내 최고 기록'), best);
       const list = make('ol');
-      list.id = 'firebaseRankingList';
+      list.id = 'rankingList';
       list.setAttribute('aria-label', `${gameName} 점수 순위`);
       list.append(make('li', 'gm-empty', '순위를 불러오는 중…'));
       const status = make('p', 'gm-status');
-      status.id = 'firebaseRankingStatus';
+      status.id = 'rankingStatus';
       status.setAttribute('aria-live', 'polite');
-      this.replaceChildren(head, mine, list, status);
+      this.replaceChildren(head, mine, nameForm, list, status);
       this.setAttribute('aria-label', `${gameName} 순위`);
       this.setAttribute('role', 'region');
-      import('/scripts/firebase-game-ranking.js?v=20261207')
-        .then(module => module.initializeGameRanking({ gameId, gameName }))
+      import('/scripts/game-ranking.js?v=20261209')
+        .then(module => module.initializeGameRanking({ gameId, gameName, localBest: storedBest }))
         .catch(() => {
           list.replaceChildren(make('li', 'gm-empty', '온라인 순위를 불러올 수 없습니다.'));
         });

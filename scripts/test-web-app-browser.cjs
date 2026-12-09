@@ -50,8 +50,7 @@ for (const [id, url] of Object.entries(pages)) {
   const errors = [];
   const open = async (options, url = '/arcade/fog-front.html') => {
     const context = await browser.newContext({ ...options, permissions: ['clipboard-read', 'clipboard-write'] });
-    await context.route(/googlesyndication|googletagmanager|gstatic\.com|firebaseio|googleapis/, route => route.abort());
-    await context.route('**/scripts/firebase-client.js', route => route.fulfill({ contentType: 'text/javascript', body: 'export const auth={currentUser:null};export const authReady=Promise.resolve();export function onAuthStateChanged(a,cb){cb(null);return()=>{}};export async function signOut(){}' }));
+    await context.route(/googlesyndication|googletagmanager|gstatic\.com|googleapis|ship\.partygame\.pe\.kr/, route => route.abort());
     const page = await context.newPage();
     page.setDefaultTimeout(6000);
     page.on('pageerror', error => errors.push(`${error.message} @ ${page.url()}`));
@@ -114,7 +113,7 @@ for (const [id, url] of Object.entries(pages)) {
     await context.close();
 
     // KakaoTalk in-app browser: offer to open the page in the phone's own browser.
-    ({ context, page } = await open({ ...devices['Galaxy S9+'], userAgent: devices['Galaxy S9+'].userAgent + ' KAKAOTALK 10.8.0' }, '/account.html'));
+    ({ context, page } = await open({ ...devices['Galaxy S9+'], userAgent: devices['Galaxy S9+'].userAgent + ' KAKAOTALK 10.8.0' }, '/contact.html'));
     assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), '/manifest.webmanifest');
     await page.locator('site-header #installButton').click();
     assert.match(await page.locator('site-header #sheetBody a.primary').getAttribute('href'), /^kakaotalk:\/\/web\/openExternal\?url=/);
@@ -129,7 +128,7 @@ for (const [id, url] of Object.entries(pages)) {
       ({ context, page } = await open({ viewport: { width, height: 700 }, isMobile: true, hasTouch: true, userAgent: devices['Galaxy S9+'].userAgent }));
       const boxes = await page.evaluate(() => {
         const root = document.querySelector('site-header').shadowRoot;
-        return ['.brand', '#shareButton', '#installButton', '#accountLink'].map(selector => root.querySelector(selector).getBoundingClientRect().toJSON());
+        return ['.brand', '#shareButton', '#installButton'].map(selector => root.querySelector(selector).getBoundingClientRect().toJSON());
       });
       for (let i = 1; i < boxes.length; i++) assert(boxes[i].left >= boxes[i - 1].right, `${width}px: header items overlap`);
       assert(boxes.at(-1).right <= width, `${width}px: header fits`);

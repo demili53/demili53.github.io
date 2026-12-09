@@ -21,7 +21,7 @@ const PAGES = [
   { file: 'index.html', url: '/', name: 'home' },
   ...['space-shooter', 'navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front', 'missile-rush',
     'lantern-keeper', 'rift-blade', 'shadow-sniper'].map(id => ({ file: `arcade/${id}.html`, url: `/arcade/${id}.html`, name: id })),
-  ...['account', 'contact', 'privacy', 'terms'].map(id => ({ file: `${id}.html`, url: `/${id}.html`, name: id }))
+  ...['contact', 'privacy', 'terms'].map(id => ({ file: `${id}.html`, url: `/${id}.html`, name: id }))
 ];
 const URLS = new Set(PAGES.map(page => page.url));
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');

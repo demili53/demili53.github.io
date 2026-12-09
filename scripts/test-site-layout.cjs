@@ -29,13 +29,17 @@ function walk(dir) {
       const globalLinks = new Set([...nav[0].matchAll(/href="(\/|\/arcade\/|\/blog\/|\/account\.html|\/contact\.html|\/ai-ranking\/|\/game-ranking\/|\/webtoon-ranking\/)"/g)].map(m => m[1]));
       assert(globalLinks.size < 3, `${label}: duplicate global navigation`);
     }
-    assert(!html.includes('const firebaseConfig'), `${label}: duplicated Firebase configuration`);
+    assert(!/firebase|\/account\.html/i.test(html), `${label}: Firebase or the removed account page is still referenced`);
     checked++;
   }
 }
 walk(root);
-for (const file of ['account.html', 'scripts/firebase-game-ranking.js']) {
-  assert(fs.readFileSync(path.join(root, file), 'utf8').includes('/scripts/firebase-client.js'), file);
+// Accounts and Firebase were removed on 2026-12-09; rankings go to SQLite through scripts/game-ranking.js.
+for (const file of ['account.html', 'en/account.html', 'scripts/firebase-client.js', 'scripts/firebase-game-ranking.js', 'firestore.rules', 'firebase.json']) {
+  assert(!fs.existsSync(path.join(root, file)), `${file} should be deleted`);
+}
+for (const file of ['scripts/site-layout.js', 'scripts/game-ui.js', 'scripts/game-ranking.js', 'sw.js']) {
+  assert(!/firebase/i.test(fs.readFileSync(path.join(root, file), 'utf8')), `${file} still mentions Firebase`);
 }
 assert(checked > 0);
-console.log(`PASS: ${checked} pages share header/main/footer; no duplicate global menus or auth initialization`);
+console.log(`PASS: ${checked} pages share header/main/footer; no duplicate global menus; no Firebase or account page`);

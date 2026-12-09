@@ -93,7 +93,7 @@ function iconHtml(app, size, kind) {
     </div></body></html>`;
 }
 
-// Opens each page from the working folder (ads and Firebase blocked) and saves a phone and a desktop screenshot.
+// Opens each page from the working folder (ads and the ranking server blocked) and saves a phone and a desktop screenshot.
 async function takeScreenshots(browser) {
   const http = require('node:http');
   const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.mp3': 'audio/mpeg' };
@@ -110,8 +110,7 @@ async function takeScreenshots(browser) {
   try {
     for (const shot of SHOTS) {
       const context = await browser.newContext({ viewport: { width: shot.width, height: shot.height }, deviceScaleFactor: shot.scale, serviceWorkers: 'block' });
-      await context.route(/googlesyndication|googletagmanager|doubleclick|firebaseio|googleapis|gstatic\.com\/firebasejs/, route => route.abort());
-      await context.route('**/scripts/firebase-client.js', route => route.fulfill({ contentType: 'text/javascript', body: 'export const auth={currentUser:null};export const authReady=Promise.resolve();export function onAuthStateChanged(a,cb){cb(null);return()=>{}};export async function signOut(){}' }));
+      await context.route(/googlesyndication|googletagmanager|doubleclick|googleapis|ship\.partygame\.pe\.kr/, route => route.abort());
       const page = await context.newPage();
       for (const app of APPS) {
         await page.goto(`http://127.0.0.1:${server.address().port}${app.url}`, { waitUntil: 'load' });

@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.TO
  const server=http.createServer((req,res)=>{const uri=new URL(req.url,'http://localhost').pathname,file=path.resolve(root,'.'+decodeURIComponent(uri));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
   try{res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/arcade/town-defense.html`;let browser;
- const prep=async ctx=>{await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());await ctx.route('**/scripts/firebase-client.js',r=>r.fulfill({contentType:'text/javascript',body:'export const app={},auth={currentUser:null},authReady=Promise.resolve();export function onAuthStateChanged(a,cb){queueMicrotask(()=>cb(null));return()=>{}}export async function signOut(){}'}));};
+ const prep=async ctx=>{await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());};
  const cellPoint=async(page,c,r)=>{const b=await page.locator('#townCanvas').boundingBox();return{x:b.x+(c+.5)*b.width/9,y:b.y+(r+.5)*b.height/13};};
  const clickCell=async(page,c,r)=>{const p=await cellPoint(page,c,r);await page.mouse.click(p.x,p.y);};
  // Free lots next to the road.

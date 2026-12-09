@@ -1,8 +1,0 @@
-firebaseConfig:
-  apiKey: "AIzaSyCtCAly3XVVZTu0szIHAoQwYu0QaaXoNRM"
-  authDomain: "gitpage-93dfb.firebaseapp.com"
-  projectId: "gitpage-93dfb"
-  storageBucket: "gitpage-93dfb.firebasestorage.app"
-  messagingSenderId: "590509724278"
-  appId: "1:590509724278:web:cb26ed63e8733ffa240557"
-  measurementId: "G-0JPQ9J5Y18"

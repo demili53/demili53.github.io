@@ -13,10 +13,6 @@ const fixture = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 </head><body><site-header></site-header><main id="mainContent" tabindex="-1">
 <h1>PartyGame</h1><p>공통 메뉴의 화면 크기와 키보드 동작을 확인하는 검증 화면입니다.</p>
 <button id="contentAction">본문으로 이동</button></main><site-footer></site-footer></body></html>`;
-const firebaseMock = `export const auth={currentUser:null}; export const authReady=Promise.resolve();
-let changed; export function onAuthStateChanged(a, cb){changed=cb;queueMicrotask(()=>cb(a.currentUser));return()=>{changed=null;}};
-export function setUser(user){auth.currentUser=user;changed?.(user);}
-export async function signOut(){setUser(null);}`;
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -39,9 +35,6 @@ export async function signOut(){setUser(null);}`;
     const errors = [];
     const failures = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.route('**/scripts/firebase-client.js', route => route.fulfill({
-      contentType: 'text/javascript', body: firebaseMock
-    }));
     const origin = `http://127.0.0.1:${server.address().port}`;
     const toggle = page.locator('site-header .menu-toggle');
     const panel = page.locator('site-header .menu-panel');
@@ -54,14 +47,9 @@ export async function signOut(){setUser(null);}`;
       const header = document.querySelector('site-header').shadowRoot;
       return header.activeElement === header.querySelector(selector);
     }, selector);
-    const setUser = user => page.evaluate(async user => {
-      const client = await import('/scripts/firebase-client.js');
-      client.setUser(user);
-    }, user);
-    const user = { displayName: '매우 긴 이름을 사용하는 PartyGame 플레이어 '.repeat(8), email: 'long-player-address@example.com' };
 
     await page.goto(`${origin}/arcade/rift-blade.html`);
-    await page.waitForFunction(() => document.querySelector('site-header')?.shadowRoot?.querySelector('#accountLabel')?.textContent === '로그인·회원가입');
+    await page.waitForFunction(() => document.querySelector('site-header')?.shadowRoot?.querySelector('#shareButton'));
     assert.equal(await menuLinks.count(), 6);
     assert.equal(await page.locator('site-header nav h2#gamesLabel').count(), 1);
     assert.equal(await page.locator('site-header nav h2#toolsLabel').count(), 1);
@@ -151,8 +139,7 @@ export async function signOut(){setUser(null);}`;
 
     for (const width of [320, 390, 760, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const loggedIn of [false, true]) {
-        await setUser(loggedIn ? user : null);
+      {
         if (width <= 760 && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
         const geometry = await page.evaluate(() => {
           const header = document.querySelector('site-header');
@@ -170,7 +157,7 @@ export async function signOut(){setUser(null);}`;
             })
           };
         });
-        const label = `${width}px ${loggedIn ? 'logged-in' : 'logged-out'}`;
+        const label = `${width}px`;
         assert(geometry.documentWidth <= geometry.viewport + 1, `${label}: document overflows`);
         assert(!geometry.overflow && !geometry.linksOutside, `${label}: menu overflows: ${JSON.stringify(geometry)}`);
         assert(geometry.brandRight + 4 <= geometry.accountLeft, `${label}: brand overlaps account`);
@@ -178,7 +165,6 @@ export async function signOut(){setUser(null);}`;
       }
     }
 
-    await setUser(null);
     fs.mkdirSync(path.join(root, 'test-results'), { recursive: true });
     await page.setViewportSize({ width: 768, height: 900 });
     await page.screenshot({ path: path.join(root, 'test-results/site-menu-tablet.png') });
@@ -204,12 +190,9 @@ export async function signOut(){setUser(null);}`;
       await page.goto(origin + pathname);
       assert.equal(await page.locator('site-header nav [aria-current="page"]').getAttribute('href'), pathname);
     }
-    await page.goto(`${origin}/account.html`);
-    assert.equal(await page.locator('site-header .current-label').innerText(), '회원 계정');
-    assert.equal(await page.locator('site-header nav [aria-current]').count(), 0);
     assert.deepEqual(errors, [], 'no browser errors');
     assert.deepEqual(failures, [], 'interaction regressions');
-    console.log('PASS: game/tool groups, keyboard isolation/native controls, menu toggle, Escape/focus, skip/outside close, breakpoint reset, current pages, 6 responsive widths, both auth states, and screenshots');
+    console.log('PASS: game/tool groups, keyboard isolation/native controls, menu toggle, Escape/focus, skip/outside close, breakpoint reset, current pages, 6 responsive widths and screenshots');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

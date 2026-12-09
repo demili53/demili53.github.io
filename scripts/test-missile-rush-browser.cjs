@@ -1,4 +1,4 @@
-// NODE_PATH must provide Playwright. Firebase is mocked; the real canvas game runs.
+// NODE_PATH must provide Playwright. The ranking module is mocked; the real canvas game runs.
 // UPDATE_SHARE_IMAGES=1 also regenerates assets/games/missile-rush/share.png.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -23,8 +23,7 @@ const mode = page => page.evaluate(() => window.__missileRush.mode);
     const page = await browser.newPage(options);
     page.on('pageerror', e => errors.push(e.message));
     await page.route(/googletagmanager|googlesyndication|google-analytics/, r => r.abort());
-    await page.route('**/scripts/firebase-client.js', r => r.fulfill({ contentType: 'text/javascript', body: 'export const app={},auth={currentUser:null},authReady=Promise.resolve();export function onAuthStateChanged(a,cb){queueMicrotask(()=>cb(null));return()=>{}}export async function signOut(){}' }));
-    await page.route('**/scripts/firebase-game-ranking.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'export function initializeGameRanking(o){window.rankingGame=o.gameId}' }));
+    await page.route('**/scripts/game-ranking.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'export function initializeGameRanking(o){window.rankingGame=o.gameId}' }));
     await page.goto(`${origin}/arcade/missile-rush.html`);
     await page.waitForFunction(() => window.__missileRush && !document.getElementById('startRush').disabled);
     return page;

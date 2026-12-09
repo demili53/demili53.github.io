@@ -129,8 +129,8 @@ Towers
 랜덤타워디펜스, 무료 랜덤 합성 디펜스 게임
 Random Tower Defense, a free random merge defense game
 
-랜덤타워디펜스는 차원문에서 쏟아져 나온 괴물이 길을 따라 새벽 수정에 닿지 못하게 막는 싱글 플레이 브라우저 게임입니다. 설치나 다운로드 없이 PC와 모바일 브라우저에서 한 손으로 플레이할 수 있으며, 로그인 없이도 이 브라우저의 최고 기록이 저장됩니다.
-Random Tower Defense is a single-player browser game where you stop monsters pouring out of a rift from reaching the Dawn Crystal along the path. You can play one-handed in PC and mobile browsers with nothing to install or download, and your best record in this browser is saved even without logging in.
+랜덤타워디펜스는 차원문에서 쏟아져 나온 괴물이 길을 따라 새벽 수정에 닿지 못하게 막는 싱글 플레이 브라우저 게임입니다. 설치나 다운로드 없이 PC와 모바일 브라우저에서 한 손으로 플레이할 수 있으며, 가입 없이 이 브라우저에 최고 기록이 저장됩니다.
+Random Tower Defense is a single-player browser game where you stop monsters pouring out of a rift from reaching the Dawn Crystal along the path. You can play one-handed in PC and mobile browsers with nothing to install or download, and your best record is saved in this browser with no sign-up.
 
 소환하고 합치세요
 Summon and merge
@@ -180,11 +180,11 @@ Can I play on my phone?
 모바일 브라우저에서 타워를 손가락으로 끌어 합성하고 화면 아래 버튼으로 소환과 강화를 할 수 있습니다.
 In a mobile browser you drag towers with your finger to merge them and use the buttons at the bottom to summon and boost.
 
-회원가입이 꼭 필요한가요?
+회원가입이 필요한가요?
 Do I need an account?
 
-가입 없이 플레이할 수 있습니다. 최고 점수와 최고 웨이브는 이 브라우저에 저장되고, 로그인한 회원은 최고 점수를 온라인 순위에 저장할 수 있습니다.
-You can play without one. Your best score and best wave are saved in this browser, and logged-in members can save their best score to the online ranking.
+회원가입은 없습니다. 최고 점수와 최고 웨이브는 이 브라우저에 저장되고, 순위 카드에서 닉네임을 정하면 최고 점수가 온라인 순위에 올라갑니다.
+There are no accounts. Your best score and best wave are saved in this browser, and once you pick a nickname in the ranking card your best score goes on the online ranking.
 
 칸이 가득 찼는데 합칠 타워가 없으면요?
 What if the board is full and nothing can merge?

@@ -3,20 +3,20 @@
 개인정보처리방침 | PartyGame
 Privacy Policy | PartyGame
 
-랜덤타워디펜스와 1945EX의 로그인, 점수 저장 및 쿠키 처리 안내.
-How Random Tower Defense and 1945EX handle logins, saved scores and cookies.
+PartyGame 게임의 점수 순위 저장과 쿠키 처리 안내.
+How PartyGame games save ranking scores and use cookies.
 
 처리하는 정보와 목적
 What we process and why
 
-회원가입과 로그인에는 이메일 주소, 닉네임, Firebase 사용자 식별자와 인증 관련 정보가 사용됩니다. 비밀번호 인증은 Firebase Authentication에서 처리합니다. 로그인한 회원의 게임 최고 기록에는 닉네임, 사용자 식별자, 게임 구분, 점수, 웨이브, 갱신 시각이 저장되며 온라인 순위에서 닉네임과 점수가 공개됩니다.
-Signing up and logging in use your email address, nickname, Firebase user ID and authentication data. Password sign-in is handled by Firebase Authentication. A logged-in member's best game records store the nickname, user ID, game, score, wave and update time, and the nickname and score are shown publicly in the online rankings.
+PartyGame에는 회원가입과 로그인이 없습니다. 온라인 순위에 점수를 올리면 직접 정한 닉네임, 게임 구분, 점수, 웨이브, 갱신 시각과 이 브라우저가 만든 무작위 식별값의 해시가 PartyGame 순위 서버에 저장되며, 순위에는 닉네임과 점수가 공개됩니다. 이메일 주소와 비밀번호는 받지 않습니다.
+PartyGame has no sign-up or login. When you put a score on an online ranking, the nickname you chose, the game, score, wave and update time, and a hash of a random ID made by this browser are stored on the PartyGame ranking server, and the ranking shows the nickname and score publicly. We do not collect email addresses or passwords.
 
 브라우저 저장 정보
 Data stored in your browser
 
-로그인 유지와 기기별 최고 기록에 브라우저 저장소를 사용합니다. 브라우저 데이터를 삭제하면 로그인 상태와 이 브라우저의 최고 기록이 초기화될 수 있습니다.
-Browser storage keeps you logged in and holds your best records on each device. Clearing your browser data may log you out and reset the best records in this browser.
+기기별 최고 기록, 순위용 닉네임과 무작위 식별값을 브라우저 저장소에 보관합니다. 브라우저 데이터를 삭제하면 이 브라우저의 최고 기록이 초기화되고, 이후 점수는 새 순위 항목으로 올라갑니다.
+Browser storage holds your best records on each device, your ranking nickname and the random ID. Clearing your browser data resets the best records in this browser, and later scores go on the ranking as a new entry.
 
 분석과 광고
 Analytics and ads
@@ -27,8 +27,8 @@ This site uses Google Tag Manager, Google Analytics and Google AdSense. Cookies 
 정보 확인 및 삭제 문의
 Viewing and deleting your data
 
-계정과 게임 기록의 확인·삭제 요청은
-To view or delete your account and game records, write to
+순위 기록의 확인·삭제 요청은 닉네임과 게임 이름을 적어
+To view or delete a ranking record, write with your nickname and the game name to
 
 으로 보내주세요. 본인 확인을 위해 필요한 사항을 안내할 수 있습니다.
 . We may ask for details to confirm it is you.

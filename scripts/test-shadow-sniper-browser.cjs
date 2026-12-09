@@ -17,8 +17,8 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   const open = async options => {
     const page = await browser.newPage(options);
     page.on('pageerror', e => errors.push(e.message));
-    await page.route(/googletagmanager|googlesyndication|gstatic|firebase/, r => r.abort());
-    await page.route('**/scripts/firebase-game-ranking.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'export function initializeGameRanking(){}' }));
+    await page.route(/googletagmanager|googlesyndication|gstatic|partygame\.pe\.kr\/rank/, r => r.abort());
+    await page.route('**/scripts/game-ranking.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'export function initializeGameRanking(){}' }));
     await page.goto(url); await page.waitForFunction(() => window.__shadowSniper?.ready);
     return page;
   };

@@ -17,7 +17,7 @@
 - 연속 격파(`comboMultiplier`)는 점수 배율을 최대 2배까지 올립니다. 종료 화면에 도달 웨이브 기준 등급(`grade`: D~S)을 보여줍니다.
 - 스크립트 주소의 `?v=` 값은 HTML과 JS를 함께 바꾸는 배포 때마다 세 개 모두 올립니다(현재 20261122a)(브라우저 캐시에 예전 JS가 남아 멈추는 문제 방지).
 - 종료 후 `partygame:score`(gameId `missile-rush`)로 순위 저장. 이전 버전과 같은 순위표를 씁니다.
-- Firestore 규칙의 허용 게임 목록에 `missile-rush`가 있어야 온라인 순위가 저장됩니다(`firebase deploy --only firestore:rules`).
+- 순위 서버(`server/src/ranking.ts`의 `RANK_GAMES`)에 `missile-rush`가 있어야 온라인 순위가 저장됩니다.
 - 모바일은 스테이지 크기를 sticky 헤더 아래 화면 높이에 맞추고, 시작 시 스테이지로 스크롤합니다.
 - 테스트: `node scripts/test-missile-rush.cjs`, 브라우저 `node scripts/test-missile-rush-browser.cjs`(공유 이미지 재생성은 UPDATE_SHARE_IMAGES=1). 브라우저 테스트는 `window.__missileRush`의 hold·passGate·dropRow·spawnAbove 같은 훅을 씁니다.
 - 렌더는 기기 해상도(DPR 최대 2)로 그리고, 발광 효과는 캐시한 스프라이트를 가산 합성으로 찍습니다(프레임마다 shadowBlur 금지). 배경은 보스 주기(5웨이브)마다 4개 구역 색이 바뀝니다. 렌더 파일은 상태를 읽기만 하고 바꾸지 않습니다.
