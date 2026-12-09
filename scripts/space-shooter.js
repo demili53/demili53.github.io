@@ -1137,6 +1137,8 @@
   // ---------- 함께 하기(2인 협동) 연결 ----------
   // 방장 브라우저가 판을 돌리고 15번/초 화면 상태를 보낸다. 손님은 자기 기체만 직접 움직여 위치를 보내고, 나머지는 받은 대로 그린다.
   const SNAP_MS = 66, PILOT_MAX = 2;
+  // 지연 보정(coop-net.js Smooth): 받은 위치를 왕복 지연만큼 앞으로 내다보고 화면은 부드럽게 따라간다.
+  const Smooth = window.CoopNet?.Smooth || { track: (o, x, y) => { o.x = x; o.y = y; return o; }, step() {}, lead: () => 0 };
   const coopPanel = document.createElement('div'); coopPanel.id = 'coopPanel'; coopPanel.className = 'hidden';
   shipPanel.after(coopPanel);
   const coopBtn = document.createElement('button'); coopBtn.type = 'button'; coopBtn.className = 'ghost-btn'; coopBtn.id = 'coopBtn'; coopBtn.textContent = '👥 친구와 함께 (2인 협동)';
@@ -1172,7 +1174,8 @@
       if (d.t === 'ship') { picks[slot] = C.SHIPS[d.ship] ? d.ship : 'balanced'; return; }
       if (!net || !net.host || net.conn !== c || !G?.pilots) return;
       const pilot = G.pilots.find(q => q.slot === slot); if (!pilot || pilot.gone) return;
-      if (d.t === 'pos') { const q = pilot === G.curPilot ? G.player : pilot.player; if (q.dead > 0) return; q.x = clamp(Number(d.x) || q.x, 16, W - 16); q.y = clamp(Number(d.y) || q.y, 24, H - 24); q.tilt = clamp(Number(d.tilt) || 0, -1, 1); }
+      // 손님 기체 위치는 초당 30번 오므로, 사이 프레임은 손님 시계(d.c) 기준 속도로 이어 그린다(hostSmooth).
+      if (d.t === 'pos') { const q = pilot === G.curPilot ? G.player : pilot.player; if (q.dead > 0) return; Smooth.track(q, clamp(Number(d.x) || q.x, 16, W - 16), clamp(Number(d.y) || q.y, 24, H - 24), Number(d.c) / 1000, q, 0); q.tilt = clamp(Number(d.tilt) || 0, -1, 1); }
       else if (d.t === 'bomb') asPilot(pilot, useBomb);
       else if (d.t === 'pick' && state === 'upgrade' && G.upChoices?.includes(d.id)) pickUpgrade(d.id);
     });
@@ -1209,7 +1212,7 @@
       return { pid: c.pid, gone: !!c.gone, weapon: get('weapon'), level: get('level'), sub: get('sub'), bombs: get('bombs'), shield: get('shield'), runes: get('runes'), beam: get('beam'), storm: get('storm'), muzzle: get('muzzle'),
         p: { x: q.x, y: q.y, tilt: q.tilt, invuln: q.invuln, dead: q.dead } }; });
     for (const e of G.enemies) e.nid ??= ++serial;
-    return { state, score: G.score, wave: G.wave, lives: G.lives, chain: G.chain, chainT: G.chainT, bestChain: G.bestChain, kills: G.kills, pilotLevel: G.pilotLevel, xp: G.xp, time: G.time, bossDeath: G.bossDeath, flash: G.flash, hurt: G.hurt,
+    return { tm: Math.round(performance.now()), state, score: G.score, wave: G.wave, lives: G.lives, chain: G.chain, chainT: G.chainT, bestChain: G.bestChain, kills: G.kills, pilotLevel: G.pilotLevel, xp: G.xp, time: G.time, bossDeath: G.bossDeath, flash: G.flash, hurt: G.hurt,
       pb: !!G.plan?.boss, pn: G.plan?.events.length || 0, pi: G.planI, up: state === 'upgrade' ? G.upChoices : null, owned: G.owned, mastery: G.mastery,
       pilots, enemies: G.enemies.map(e => { const o = {}; for (const k in e) if (typeof e[k] !== 'object' || e[k] === null) o[k] = e[k]; o.fx = [e.burn?.t > 0 ? 1 : 0, e.chill?.t > 0 ? 1 : 0, e.acid?.t > 0 ? e.acid.n : 0]; return o; }), boss: G.boss,
       bullets: G.bullets.map(b => [b.x, b.y, b.vx, b.vy, b.r, b.kind, b.color, b.fuse || 0]), items: G.items.map(i => ({ x: i.x, y: i.y, kind: i.kind, age: i.age, cycle: i.cycle })),
@@ -1222,6 +1225,7 @@
   const REPLAY = { burst, debris, ring, floatText, arc, shake, announce, sfx, fxAt };
   function applySnap(m) {
     const s = m.g; if (!s || !G?.pilots || !Array.isArray(s.pilots)) return;
+    const t = typeof s.tm === 'number' ? s.tm / 1000 : undefined, lead = Smooth.lead(net.conn);
     for (const k of ['score', 'wave', 'lives', 'chain', 'chainT', 'bestChain', 'kills', 'pilotLevel', 'xp', 'time', 'bossDeath', 'flash', 'hurt']) if (typeof s[k] === 'number') G[k] = s[k];
     G.plan = { boss: !!s.pb, events: { length: s.pn | 0 } }; G.planI = s.pi | 0; G.owned = s.owned || {}; G.mastery = s.mastery || {};
     for (const q of s.pilots) {
@@ -1229,13 +1233,14 @@
       for (const k of ['weapon', 'level', 'sub', 'bombs', 'shield', 'beam', 'storm', 'muzzle']) set(k, q[k] ?? null);
       set('runes', Array.isArray(q.runes) ? q.runes.slice(0, C.RUNE_SLOTS).map(r => r && C.RUNES[r.id] ? { id: r.id, at: r.at | 0, lv: clamp(r.lv | 0, 1, C.RUNE_MAX) } : null) : [null, null, null, null, null]);
       c.gone = q.gone; const p = own ? G.player : c.player; p.invuln = q.p.invuln; p.dead = q.p.dead;
-      if (!own) { p.tx = q.p.x; p.ty = q.p.y; p.tilt = q.p.tilt; if (p.x === undefined) { p.x = q.p.x; p.y = q.p.y; } }
+      if (!own) { Smooth.track(p, q.p.x, q.p.y, t, p, lead); p.tilt = q.p.tilt; }
     }
     if (el('bombBtn').textContent !== `💣 봄 ${G.bombs}`) syncControls();
     const old = new Map(G.enemies.map(e => [e.nid, e]));
-    G.enemies = (s.enemies || []).map(e => { const o = old.get(e.nid); e.tx = e.x; e.ty = e.y; if (o) { e.x = o.x; e.y = o.y; } return e; });
-    if (s.boss) { const b = s.boss; b.tx = b.x; b.ty = b.y; if (G.boss) { b.x = G.boss.x; b.y = G.boss.y; } G.boss = b; } else G.boss = null;
-    G.bullets = (s.bullets || []).map(([x, y, vx, vy, r, kind, color, fuse]) => ({ x, y, vx, vy, r, kind, color, fuse, age: 0 }));
+    G.enemies = (s.enemies || []).map(e => Smooth.track(e, e.x, e.y, t, old.get(e.nid), lead));
+    if (s.boss) G.boss = Smooth.track(s.boss, s.boss.x, s.boss.y, t, G.boss, lead); else G.boss = null;
+    // 적 탄은 곧게 날아가므로 왕복 지연만큼 앞으로 옮겨 두면 방장이 판정하는 자리와 맞는다.
+    G.bullets = (s.bullets || []).map(([x, y, vx, vy, r, kind, color, fuse]) => ({ x: x + vx * lead, y: y + vy * lead, vx, vy, r, kind, color, fuse, age: 0 }));
     G.items = s.items || []; G.gems = (s.gems || []).map(([x, y, vx, vy, age]) => ({ x, y, vx, vy, age }));
     if (Array.isArray(m.ev)) for (const [name, ...args] of m.ev) if (REPLAY[name]) try { REPLAY[name](...args); } catch {}
     if (s.state !== state) {
@@ -1244,6 +1249,13 @@
       else if (s.state === 'over') { state = 'over'; G.ended = true; if (G.score > best) { best = G.score; store.set('spaceShooterBest', best); } showOverlay('over'); }
       syncControls();
     }
+  }
+  // 방장 화면: 손님 기체를 받은 위치 사이로 이어 그린다(위치가 0.3초 넘게 안 오면 멈춰 둔다).
+  function hostSmooth(dt) {
+    if (!G?.pilots || state !== 'playing') return;
+    const now = performance.now() / 1000;
+    for (const c of G.pilots) { if (!c.slot || c.gone) continue; const q = c === G.curPilot ? G.player : c.player;
+      if (q.dead > 0 || q.sAt === undefined || now - q.sAt > .3) continue; Smooth.step(q, dt, 0); q.x = clamp(q.x, 16, W - 16); q.y = clamp(q.y, 24, H - 24); }
   }
   function guestStep(dt) {
     clock += dt;
@@ -1257,10 +1269,10 @@
     for (const a of G.arcs) a.life -= dt; G.arcs = G.arcs.filter(a => a.life > 0);
     for (const ghost of G.ghosts) ghost.life -= dt; G.ghosts = G.ghosts.filter(ghost => ghost.life > 0);
     if (state !== 'playing') return;
-    const k = Math.min(1, dt * 16), ease = o => { if (o.tx === undefined) return; if (Math.abs(o.tx - o.x) > 120 || Math.abs(o.ty - o.y) > 120) { o.x = o.tx; o.y = o.ty; } else { o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; } };
+    const lead = Smooth.lead(net.conn), ease = o => Smooth.step(o, dt, lead);
     // 내 기체는 바로 움직이고 위치를 방장에게 보낸다
     const me = G.player;
-    if (me.dead <= 0) { moveLocal(me, C.SHIPS[G.ship], dt); me.invuln = Math.max(0, me.invuln - dt); net.posT -= dt; if (net.posT <= 0) { net.posT = .033; net.conn.send({ t: 'pos', x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, tilt: Math.round(me.tilt * 100) / 100 }); } }
+    if (me.dead <= 0) { moveLocal(me, C.SHIPS[G.ship], dt); me.invuln = Math.max(0, me.invuln - dt); net.posT -= dt; if (net.posT <= 0) { net.posT = .033; net.conn.send({ t: 'pos', c: Math.round(performance.now()), x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, tilt: Math.round(me.tilt * 100) / 100 }); } }
     for (const c of G.pilots) if (c !== G.curPilot) ease(c.player);
     for (const e of G.enemies) ease(e); if (G.boss) ease(G.boss);
     for (const b of G.bullets) { b.x += b.vx * dt; b.y += b.vy * dt; }
@@ -1287,7 +1299,7 @@
   window.addEventListener('resize', resize); resize();
   let last = 0, running = true;
   function frame(now) {
-    if (running) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000) || .016); if (net && !net.host) guestStep(dt); else update(dt); if (net) netFrame(now); draw(); }
+    if (running) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000) || .016); if (net && !net.host) guestStep(dt); else { if (net) hostSmooth(dt); update(dt); } if (net) netFrame(now); draw(); }
     last = now; requestAnimationFrame(frame);
   }
   showOverlay('title'); syncControls();

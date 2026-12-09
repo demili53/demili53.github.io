@@ -244,6 +244,8 @@ function drawHUD(g,t){
 // ---------------- co-op (함께 하기) ----------------
 // The host's browser runs RiftGame with every hero in game.squad; guests send inputs and draw the host's snapshots.
 let net=null,lobby=null;
+// 지연 보정(coop-net.js Smooth): 남의 영웅·적은 스냅샷 사이를 속도로 이어 그리고, 내 영웅은 스틱대로 먼저 움직인다(predictMe).
+const Smooth=window.CoopNet?.Smooth||{track:(o,x,y)=>{o.x=x;o.y=y;return o;},step(){},lead:()=>0};
 const SNAP_MS=50,DROP=new Set(['hitBy','hit','def','dashHits','buffer','input']);
 const coopView=document.createElement('section');coopView.id='coopView';coopView.hidden=true;
 coopView.innerHTML='<div class="rb-kicker">CO-OP</div><h2>함께 하기</h2><p class="rb-desc" id="coopHero"></p><div id="coopLobby"></div>';
@@ -293,14 +295,14 @@ function beginGuest(c,m){
  for(const q of list.filter(q=>q.pid>0).sort((a,b)=>a.pid-b.pid))game.addAlly(q.hero,q.weapon,String(q.name||''));
  if(!game.squad)game.addAlly('blade');game.squad[0].name=String(first.name||'');
  game.start();game.drainEvents();game._swap(game.squad[mine.pid]||game.squad[0]);
- net={conn:c,host:false,me:mine.pid,lastIn:0,inKey:'',lastSnap:performance.now()};
+ net={conn:c,host:false,me:mine.pid,lastIn:0,inKey:'',lastSnap:performance.now(),srv:null,pred:null,movedAt:0};
  prevState='playing';fx=[];texts=[];hpTrail=1;show(null);canvas.focus();
 }
 function leaveNet(){if(lobby)lobby.leave();net=null;}
 const round=(k,v)=>DROP.has(k)?undefined:typeof v==='number'?Math.round(v*100)/100:v;
 function snapshot(){
  const g=game;
- return{state:g.state,region:g.region,fight:g.fight,score:g.score,kills:g.kills,combo:g.combo,comboT:g.comboT,maxCombo:g.maxCombo,time:g.time,slow:g.slow,perfects:g.perfects,offers:g.offers,blessings:g.blessings,
+ return{tm:Math.round(performance.now()),state:g.state,region:g.region,fight:g.fight,score:g.score,kills:g.kills,combo:g.combo,comboT:g.comboT,maxCombo:g.maxCombo,time:g.time,slow:g.slow,perfects:g.perfects,offers:g.offers,blessings:g.blessings,
   sq:g.squad.map(c=>{const p=c.player;return{p:{x:p.x,y:p.y,z:p.z,face:p.face,hp:p.hp,maxHp:p.maxHp,mp:p.mp,maxMp:p.maxMp,rift:p.rift,inv:p.inv,hurt:p.hurt,dash:p.dash,dashCd:p.dashCd,skillCd:p.skillCd,moving:p.moving,down:p.down,act:p.act?{kind:p.act.kind,t:p.act.t,dur:p.act.dur,step:p.act.step}:null},w:c===g._cur?g.wlv:c.wlv,gone:!!c.gone};}),
   en:g.enemies.map(e=>({...e,boss:e.boss?e.boss.id:null})),hz:g.hazards,sh:g.shots,bl:g.blasts,rn:g.rains};
 }
@@ -308,23 +310,46 @@ function applySnap(m){
  const s=m.g;if(!s||!Array.isArray(s.sq))return;const g=game;
  for(const k of ['state','region','fight','score','kills','combo','comboT','maxCombo','time','slow','perfects'])if(s[k]!==undefined)g[k]=s[k];
  g.offers=Array.isArray(s.offers)?s.offers:[];g.blessings=s.blessings||{};
- s.sq.forEach((q,i)=>{const c=g.squad[i];if(!c||!q.p)return;const p=c.player,first=p.tx===undefined;Object.assign(p,q.p);p.tx=q.p.x;p.ty=q.p.y;if(!first){p.x=p.dx;p.y=p.dy;}c.gone=q.gone;if(c===g._cur)g.wlv=q.w;else c.wlv=q.w;});
+ // 적·동료는 방향이 자주 꺾여(넉백·돌진) 앞을 내다보면 떨리므로 받은 사이만 이어 그리고, 곧게 나는 탄과 예고 장판만 지연만큼 앞당긴다.
+ const t=typeof s.tm==='number'?s.tm/1000:undefined,lead=Smooth.lead(net.conn,.12);
+ s.sq.forEach((q,i)=>{const c=g.squad[i];if(!c||!q.p)return;const p=c.player,prev={x:p.x,y:p.y,sT:p.sT,sX:p.sX,sY:p.sY,sVx:p.sVx,sVy:p.sVy},seen=p.sT!==undefined||c.pid===net.me&&net.srv;
+  Object.assign(p,q.p);
+  if(c.pid===net.me){net.srv={x:q.p.x,y:q.p.y};if(net.pred){p.x=net.pred.x;p.y=net.pred.y;}}
+  else Smooth.track(p,q.p.x,q.p.y,t,seen?prev:null,0);
+  c.gone=q.gone;if(c===g._cur)g.wlv=q.w;else c.wlv=q.w;});
  const old=new Map(g.enemies.map(e=>[e.id,e]));
- g.enemies=(s.en||[]).map(e=>{const o=old.get(e.id);e.boss=e.boss?RIFT_BOSSES.find(b=>b.id===e.boss)||null:null;e.tx=e.x;e.ty=e.y;if(o){e.x=o.x;e.y=o.y;}return e;});
- g.hazards=s.hz||[];g.shots=s.sh||[];g.blasts=s.bl||[];g.rains=s.rn||[];
+ g.enemies=(s.en||[]).map(e=>{e.boss=e.boss?RIFT_BOSSES.find(b=>b.id===e.boss)||null:null;return Smooth.track(e,e.x,e.y,t,old.get(e.id),0);});
+ // 탄은 곧게 날아가고 예고 장판은 시간이 정해져 있으니, 왕복 지연만큼 앞당겨 내 영웅(먼저 움직인 위치)과 맞춘다.
+ g.shots=(s.sh||[]).map(o=>(o.x+=(o.vx||0)*lead,o.y+=(o.vy||0)*lead,o));
+ g.hazards=(s.hz||[]).map(h=>(h.wind>0&&(h.wind=Math.max(0,h.wind-lead)),h));g.blasts=s.bl||[];g.rains=s.rn||[];
  if(Array.isArray(m.ev))for(const e of m.ev)g.events.push(e);
 }
 function guestFrame(dt){
- const g=game,k=Math.min(1,dt*14);
- const ease=o=>{if(o.tx===undefined)return;if(Math.abs(o.tx-o.x)>160||Math.abs(o.ty-o.y)>120){o.x=o.tx;o.y=o.ty;}else{o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;}};
- // my own hero leads toward where my stick is taking it, so moving does not wait for the host's reply
+ const g=game;
  const mv=moveVector(),mine=g.squad[net.me];
- for(const c of g.squad){const p=c.player;if(c===mine&&p.tx!==undefined&&!p.down&&!p.act){const sp=(RIFT_HEROES[c.heroId]?.speed||230)*.12,tx=p.tx,ty=p.ty;p.tx+=mv.x*sp;p.ty+=mv.y*sp*.6;if(Math.abs(mv.x)>.2)p.face=mv.x>0?1:-1;ease(p);p.tx=tx;p.ty=ty;}else ease(p);p.dx=p.x;p.dy=p.y;}
- for(const e of g.enemies){ease(e);if(e.dead)e.deadT=(e.deadT||0)+dt;}
+ for(const c of g.squad){if(c===mine)predictMe(c,dt,mv);else Smooth.step(c.player,dt,0);}
+ for(const e of g.enemies){Smooth.step(e,dt,0);if(e.dead)e.deadT=(e.deadT||0)+dt;}
  if(g.state==='playing'){for(const s of g.shots){s.x+=s.vx*dt;s.y+=s.vy*dt;}for(const h of g.hazards){if(h.wind>0)h.wind-=dt;else h.life-=dt;}for(const b of g.blasts)b.t-=dt;}
  // send my stick/keys to the host (on change, and at least 5 times a second)
  const key=`${mv.x.toFixed(2)},${mv.y.toFixed(2)},${attackHeld?1:0}`,now=performance.now();
  if(key!==net.inKey||now-net.lastIn>200){net.inKey=key;net.lastIn=now;net.conn.send({t:'in',x:+mv.x.toFixed(2),y:+mv.y.toFixed(2),a:attackHeld?1:0});}
+}
+/** 내 영웅 예측(좀비 게임과 같은 방식): 스틱대로 폰에서 먼저 움직이고, 방장 위치와의 차이는
+ *  지연 동안 움직였을 거리까지는 그대로 두고 그 밖의 몫만 조금씩 당긴다. 공격·대시·넉백 중에는 방장 위치를 따라간다. */
+const PREDICT={marginPx:14,stopGraceMs:120,settleMs:180,maxPullPx:520,snapPx:170};
+function predictMe(c,dt,mv){
+ const p=c.player,srv=net.srv;if(!srv)return;
+ if(!net.pred||p.down||game.state!=='playing'){net.pred={x:srv.x,y:srv.y};p.x=srv.x;p.y=srv.y;return;}
+ const pr=net.pred,now=performance.now();let mx=mv.x,my=mv.y;const len=Math.hypot(mx,my);if(len>1){mx/=len;my/=len;}
+ const free=!p.act&&!(p.dash>0)&&!(p.hurt>0),moving=free&&len>.15;
+ const speed=(game._cur===c?game.speed:RIFT_HEROES[c.heroId]?.speed)||230,slow=game.slow>0?.35:1;
+ if(moving){pr.x=Math.max(RIFT_FLOOR.left,Math.min(RIFT_FLOOR.right,pr.x+mx*speed*slow*dt));pr.y=Math.max(RIFT_FLOOR.top,Math.min(RIFT_FLOOR.bottom,pr.y+my*speed*.62*slow*dt));if(Math.abs(mx)>.15)p.face=mx>0?1:-1;net.movedAt=now;}
+ const ex=srv.x-pr.x,ey=srv.y-pr.y,err=Math.hypot(ex,ey),lagMs=SNAP_MS+(net.conn.rtt||120);
+ const lead=speed*slow*(lagMs/1000)+PREDICT.marginPx;
+ if(err>Math.max(PREDICT.snapPx,lead+60)){pr.x=srv.x;pr.y=srv.y;}
+ else{const allow=moving||now-(net.movedAt||0)<lagMs+PREDICT.stopGraceMs?lead:0;
+  if(err>allow&&err>.5){const pull=Math.min((err-allow)*(1-Math.exp(-dt*1000/PREDICT.settleMs)),PREDICT.maxPullPx*dt),k=pull/err;pr.x+=ex*k;pr.y+=ey*k;}}
+ p.x=pr.x;p.y=pr.y;if(free)p.moving=moving;
 }
 function netFrame(ms){
  if(!net.host||!net.conn.connected||game.state==='ready')return;

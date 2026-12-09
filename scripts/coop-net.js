@@ -18,19 +18,23 @@ function connect({game,mode,code,name}){
  const ws=new WebSocket(serverUrl()+'?'+p);
  const handlers={};let byMe=false,errReason='';
  const fire=(t,...a)=>{for(const fn of handlers[t]||[])try{fn(...a);}catch(e){console.error(e);}};
- const conn={slot:-1,code:'',players:[],open:false,mode,get isHost(){return this.slot===0;},get connected(){return ws.readyState===1;},
+ let pingT=0;
+ const conn={slot:-1,code:'',players:[],open:false,mode,rtt:120,rttN:0,get isHost(){return this.slot===0;},get connected(){return ws.readyState===1;},
   on(t,fn){(handlers[t]||(handlers[t]=[])).push(fn);return conn;},
   off(t){delete handlers[t];return conn;},
   send(o){if(ws.readyState===1)ws.send(typeof o==='string'?o:JSON.stringify(o));},
   close(){byMe=true;try{ws.close();}catch{}},
   name(slot){return conn.players.find(x=>x.slot===slot)?.name||`P${slot+1}`;}};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch{return;}
-  if(m.t==='roster'){conn.slot=m.you;conn.code=m.code;conn.players=m.players;conn.open=!!m.open;fire('roster',m);return;}
-  if(m.t==='g'){if(m.d&&typeof m.d==='object')fire('guest',m.s,m.d);return;}
+  if(m.t==='roster'){conn.slot=m.you;conn.code=m.code;conn.players=m.players;conn.open=!!m.open;
+   // 손님은 2초마다 방장에게 핑을 보내 왕복 지연(rtt, ms)을 잰다. 지연 보정(Smooth)이 이 값만큼 앞을 내다본다.
+   if(m.you>0&&!pingT){const ping=()=>conn.send({t:'ping',c:Math.round(performance.now())});ping();pingT=setInterval(ping,2000);}fire('roster',m);return;}
+  if(m.t==='g'){if(m.d&&typeof m.d==='object'){if(m.d.t==='ping'){conn.send({t:'pong',s:m.s,c:m.d.c});return;}fire('guest',m.s,m.d);}return;}
+  if(m.t==='pong'){if(m.s===conn.slot&&typeof m.c==='number'){const ms=Math.min(1000,Math.max(0,performance.now()-m.c));conn.rtt=conn.rttN++?conn.rtt*.7+ms*.3:ms;}return;}
   if(m.t==='error'){errReason=m.reason;return;}
   if(m.t==='closed'){errReason='closed';return;}
   fire(m.t,m);};
- ws.onclose=()=>fire('close',{byMe,reason:errReason||(byMe?'':'network'),text:REASONS[errReason||'network']||'연결이 끊겼습니다'});
+ ws.onclose=()=>{clearInterval(pingT);pingT=0;fire('close',{byMe,reason:errReason||(byMe?'':'network'),text:REASONS[errReason||'network']||'연결이 끊겼습니다'});};
  ws.onerror=()=>{};
  return conn;
 }
@@ -165,8 +169,29 @@ function roomList(root,{game,onJoin,only}={}){
  refresh();timer=setInterval(refresh,5000);document.addEventListener('visibilitychange',refresh);
  return{refresh,stop(){clearInterval(timer);}};
 }
+/** 지연 보정. 방장이 보낸 위치는 (왕복 지연 + 받은 뒤 지난 시간)만큼 늦은 것이라,
+ *  두 스냅샷 사이 속도로 그만큼 앞을 내다본 곳을 목표로 삼는다. 화면 위치가 목표와 어긋난 몫은 순간이동 없이 조금씩 줄인다.
+ *  track(o,x,y,t,prev,lead): 새 스냅샷. t는 보낸 쪽 시계(초), prev는 같은 대상의 이전 객체(없으면 처음 본 것), lead는 내다볼 시간(초).
+ *  step(o,dt,lead): 매 프레임 화면 위치(o.x,o.y)를 갱신. */
+const Smooth={AGE_MAX:.15,TAU:.12,JUMP:140,VMAX:1600,VNEW:.6,
+ lead(conn,max=.25){return conn&&!conn.isHost?Math.min(max,(conn.rtt||0)/1000):0;},
+ track(o,x,y,t,prev,lead=0){
+  const now=performance.now()/1000;if(typeof t!=='number'||!isFinite(t))t=now;
+  let vx=0,vy=0;const rx=prev&&typeof prev.x==='number'?prev.x:x,ry=prev&&typeof prev.y==='number'?prev.y:y;
+  if(prev&&prev.sT!==undefined){const d=t-prev.sT,mx=x-prev.sX,my=y-prev.sY;
+   if(Math.hypot(mx,my)>Smooth.JUMP){vx=vy=0;}
+   else if(d>.005&&d<.6){vx=mx/d*Smooth.VNEW+(prev.sVx||0)*(1-Smooth.VNEW);vy=my/d*Smooth.VNEW+(prev.sVy||0)*(1-Smooth.VNEW);}
+   else{vx=prev.sVx||0;vy=prev.sVy||0;}
+   const v=Math.hypot(vx,vy);if(v>Smooth.VMAX){vx*=Smooth.VMAX/v;vy*=Smooth.VMAX/v;}}
+  o.sX=x;o.sY=y;o.sT=t;o.sAt=now;o.sVx=vx;o.sVy=vy;
+  o.oX=rx-(x+vx*lead);o.oY=ry-(y+vy*lead);if(Math.hypot(o.oX,o.oY)>Smooth.JUMP)o.oX=o.oY=0;
+  o.x=rx;o.y=ry;return o;},
+ step(o,dt,lead=0){
+  if(o.sT===undefined)return;const age=Math.min(Smooth.AGE_MAX,performance.now()/1000-o.sAt),k=Math.exp(-dt/Smooth.TAU),ahead=lead+Math.max(0,age);
+  o.oX*=k;o.oY*=k;o.x=o.sX+o.sVx*ahead+o.oX;o.y=o.sY+o.sVy*ahead+o.oY;}
+};
 /** ?join=1234 로 들어오면 그 방 코드 */
 const joinParam=()=>{const c=new URLSearchParams(location.search).get('join');return c&&/^\d{4}$/.test(c)?c:null;};
 
-window.CoopNet={connect,lobby,roomList,joinParam,serverUrl,REASONS};
+window.CoopNet={connect,lobby,roomList,joinParam,serverUrl,REASONS,Smooth};
 })();
