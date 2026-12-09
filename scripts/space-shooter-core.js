@@ -235,6 +235,103 @@
     return null;
   }
 
+
+  // ---------- 속성 각인: 아군 탄에 붙이는 속성 5칸과 조합 효과 ----------
+  /** 속성 5종. 가진 속성의 상자를 또 먹으면 칸을 더 쓰지 않고 그 속성이 강해진다(1~5단계, ×1 ~ ×2.4). */
+  const RUNES = {
+    fire: { name: '화염', letter: '화', color: '#fb923c', note: '맞은 적이 2초 동안 불탄다' },
+    frost: { name: '서리', letter: '서', color: '#7dd3fc', note: '맞은 적이 1.5초 동안 느려진다' },
+    shock: { name: '전격', letter: '전', color: '#fde047', note: '확률로 가까운 적에게 전류가 튄다' },
+    acid: { name: '부식', letter: '부', color: '#a3e635', note: '맞을수록 적이 받는 피해가 커진다 (최대 5중첩)' },
+    shard: { name: '파편', letter: '파', color: '#f0abfc', note: '적을 격추하면 파편이 사방으로 튄다' }
+  };
+  const RUNE_KEYS = Object.keys(RUNES);
+  const RUNE_POWER = [0, 1, 1.35, 1.7, 2.05, 2.4];
+  const RUNE_SLOTS = 5, RUNE_MAX = 5;
+  /** 두 속성을 함께 넣으면 생기는 조합 효과 10종. */
+  const SYNERGIES = [
+    { id: 'steam', pair: ['fire', 'frost'], name: '증기 폭발', note: '불타면서 느려진 적을 맞히면 작은 폭발' },
+    { id: 'overheat', pair: ['fire', 'shock'], name: '과열', note: '불타는 적이 격추되면 폭발' },
+    { id: 'acidfire', pair: ['fire', 'acid'], name: '산성 불길', note: '부식된 적은 2배로 불탄다' },
+    { id: 'embers', pair: ['fire', 'shard'], name: '불씨 파편', note: '파편이 적을 불태운다' },
+    { id: 'superconduct', pair: ['frost', 'shock'], name: '초전도', note: '느려진 적을 맞히면 전류가 반드시 튄다' },
+    { id: 'frostbite', pair: ['frost', 'acid'], name: '동상', note: '느려진 적에게 부식이 2중첩씩 쌓인다' },
+    { id: 'iceshard', pair: ['frost', 'shard'], name: '얼음 파편', note: '파편이 적을 느리게 하고 2기를 꿰뚫는다' },
+    { id: 'corrode', pair: ['shock', 'acid'], name: '부식 전류', note: '튄 전류가 부식을 쌓고 피해 +50%' },
+    { id: 'stormshard', pair: ['shock', 'shard'], name: '번개 파편', note: '파편이 맞힌 적에게서 전류가 튄다' },
+    { id: 'collapse', pair: ['acid', 'shard'], name: '붕괴', note: '부식 3중첩 이상인 적은 파편을 2배로 뿌린다' }
+  ];
+  /** 세 속성 조합 10종: 격추할 때 25% 확률로 세 속성이 한꺼번에 터지는 폭발. 효과는 들어 있는 속성마다 다르다. */
+  const TRIADS = [
+    { id: 'stormfront', set: ['fire', 'frost', 'shock'], name: '폭풍전선', note: '불·얼음·번개가 함께 터진다' },
+    { id: 'acidrain', set: ['fire', 'frost', 'acid'], name: '산성비', note: '불·얼음·부식이 함께 터진다' },
+    { id: 'meteor', set: ['fire', 'frost', 'shard'], name: '운석우', note: '불·얼음·파편이 함께 터진다' },
+    { id: 'furnace', set: ['fire', 'shock', 'acid'], name: '용광로', note: '불·번개·부식이 함께 터진다' },
+    { id: 'fireworks', set: ['fire', 'shock', 'shard'], name: '불꽃놀이', note: '불·번개·파편이 함께 터진다' },
+    { id: 'volcanic', set: ['fire', 'acid', 'shard'], name: '화산탄', note: '불·부식·파편이 함께 터진다' },
+    { id: 'toxicstorm', set: ['frost', 'shock', 'acid'], name: '독성 폭풍', note: '얼음·번개·부식이 함께 터진다' },
+    { id: 'hailstorm', set: ['frost', 'shock', 'shard'], name: '우박 폭풍', note: '얼음·번개·파편이 함께 터진다' },
+    { id: 'glacier', set: ['frost', 'acid', 'shard'], name: '빙하 붕괴', note: '얼음·부식·파편이 함께 터진다' },
+    { id: 'electrolysis', set: ['shock', 'acid', 'shard'], name: '전해 폭발', note: '번개·부식·파편이 함께 터진다' }
+  ];
+  /** 네 속성 조합 5종: 5초마다 화면에서 가장 단단한 적에게 네 속성 폭발이 떨어진다. */
+  const QUADS = [
+    { id: 'cataclysm', set: ['fire', 'frost', 'shock', 'acid'], name: '대재앙', note: '5초마다 가장 단단한 적에게 불·얼음·번개·부식 폭발' },
+    { id: 'starfall', set: ['fire', 'frost', 'shock', 'shard'], name: '별똥별 폭풍', note: '5초마다 가장 단단한 적에게 불·얼음·번개·파편 폭발' },
+    { id: 'primal', set: ['fire', 'frost', 'acid', 'shard'], name: '원시 대지', note: '5초마다 가장 단단한 적에게 불·얼음·부식·파편 폭발' },
+    { id: 'thunderpeak', set: ['fire', 'shock', 'acid', 'shard'], name: '화산 뇌우', note: '5초마다 가장 단단한 적에게 불·번개·부식·파편 폭발' },
+    { id: 'polar', set: ['frost', 'shock', 'acid', 'shard'], name: '극지 폭풍', note: '5초마다 가장 단단한 적에게 얼음·번개·부식·파편 폭발' }
+  ];
+  /** 다섯 속성 모두: 8초마다 화면 전체에 다섯 속성이 터진다. */
+  const QUINT = { id: 'dawn', set: RUNE_KEYS.slice(), name: '오색 개벽', note: '8초마다 화면의 모든 적에게 다섯 속성 폭발' };
+
+  /** 비행사 레벨: 격추하면 경험치가 쌓이고, 레벨 3과 6에서 속성 칸이 하나씩 열린다. */
+  const PILOT_MAX = 20;
+  const xpToNext = level => 20 + (level - 1) * 15;
+  const xpFor = type => type === 'boss' ? 0 : Math.max(1, Math.round(ENEMIES[type].score / 100));
+  const bossXp = tier => 30 + tier * 10;
+  const SLOT_LEVELS = [1, 3, 6, 10, 15];
+  const runeSlotsOpen = level => SLOT_LEVELS.filter(need => level >= need).length;
+  const pilotDamage = level => 1 + (Math.min(PILOT_MAX, level) - 1) * .02;
+  /** 경험치를 더하고 오른 레벨 수를 돌려준다. state는 { pilotLevel, xp }. */
+  function gainXp(state, amount) {
+    let ups = 0; state.xp += amount;
+    while (state.pilotLevel < PILOT_MAX && state.xp >= xpToNext(state.pilotLevel)) { state.xp -= xpToNext(state.pilotLevel); state.pilotLevel += 1; ups += 1; }
+    if (state.pilotLevel >= PILOT_MAX) state.xp = 0;
+    return ups;
+  }
+  /** 지금 켜진 조합 이름: 큰 조합부터. */
+  function comboNames(rs) {
+    const out = [];
+    if (rs.quint) out.push(QUINT.name);
+    if (rs.quad) out.push(QUADS.find(q => q.id === rs.quad).name);
+    for (const id of rs.triads) out.push(TRIADS.find(t => t.id === id).name);
+    for (const id of rs.synergies) out.push(SYNERGIES.find(t => t.id === id).name);
+    return out;
+  }
+  /** 서로 다른 조합 효과의 총수: 두 속성 10 + 세 속성 10 + 네 속성 5 + 다섯 속성 1 = 26. */
+  const COMBO_TOTAL = SYNERGIES.length + TRIADS.length + QUADS.length + 1;
+  /** 속성 상자를 먹었을 때 쓸 칸. 이미 가진 속성이면 그 칸(강화), 아니면 열린 빈칸, 다 차면 열린 칸 가운데 가장 오래된 칸을 바꾼다. */
+  function runeSlotFor(slots, open, id) {
+    for (let i = 0; i < open; i += 1) if (slots[i] && slots[i].id === id) return i;
+    for (let i = 0; i < open; i += 1) if (!slots[i]) return i;
+    let oldest = 0;
+    for (let i = 1; i < open; i += 1) if (slots[i].at < slots[oldest].at) oldest = i;
+    return oldest;
+  }
+  /** 열린 칸의 속성으로 지금 켜진 효과를 계산한다. */
+  function runeSetup(slots, open) {
+    const count = {}, power = {};
+    for (let i = 0; i < Math.min(RUNE_SLOTS, open); i += 1) if (slots[i]) count[slots[i].id] = Math.max(count[slots[i].id] || 0, clamp(slots[i].lv || 1, 1, RUNE_MAX));
+    for (const key of RUNE_KEYS) power[key] = RUNE_POWER[count[key] || 0];
+    /** 조합의 세기: 들어간 속성 단계의 평균을 배율로 쓴다. */
+    const comboPower = set => set.reduce((sum, key) => sum + power[key], 0) / set.length;
+    const all = set => set.every(key => count[key]);
+    const synergies = SYNERGIES.filter(s => all(s.pair)).map(s => s.id);
+    const triads = TRIADS.filter(t => all(t.set)).map(t => t.id), quad = (QUADS.find(q => all(q.set)) || {}).id || null, quint = all(QUINT.set);
+    return { count, power, synergies, triads, quad, quint, comboPower, has: id => synergies.includes(id), empty: !Object.keys(count).length };
+  }
+
   // ---------- 점수와 강화 ----------
   const chainMultiplier = chain => 1 + Math.min(35, Math.max(0, chain)) * .2;
   const UPGRADES = [
@@ -260,5 +357,6 @@
   const grade = score => score >= 200000 ? 'S' : score >= 80000 ? 'A' : score >= 25000 ? 'B' : 'C';
 
   return Object.freeze({ W, H, MAX_LEVEL, SHIPS, WEAPONS, WEAPON_KEYS, ENEMIES, BOSSES, ATTACK_NAMES, UPGRADES, clamp, rng, shots, subLevel, masteryTier, MASTERY_STEPS, fireInterval, makeEnemy, stepEnemy, wavePlan, isBossWave,
-    makeBoss, bossKind, bossKindFor, bossTier, bossEnraged, nextAttack, stepBoss, stepBullet, chainMultiplier, upgradeChoices, grade, aimed, ringOf });
+    makeBoss, bossKind, bossKindFor, bossTier, bossEnraged, nextAttack, stepBoss, stepBullet, chainMultiplier, upgradeChoices, grade, aimed, ringOf,
+    RUNES, RUNE_KEYS, RUNE_POWER, RUNE_SLOTS, RUNE_MAX, SYNERGIES, TRIADS, QUADS, QUINT, COMBO_TOTAL, comboNames, SLOT_LEVELS, PILOT_MAX, xpToNext, xpFor, bossXp, runeSlotsOpen, pilotDamage, gainXp, runeSlotFor, runeSetup });
 });
