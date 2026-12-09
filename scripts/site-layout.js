@@ -3,6 +3,7 @@
   const menus = [
     { url: '/arcade/space-shooter.html', label: '1945EX', description: '비행기 슈팅', group: 'games', paths: '<path d="m12 3 8 17-8-4-8 4 8-17Zm0 0v13"/>' },
     { url: 'https://ship.partygame.pe.kr/', label: '리그오브배틀쉽', description: '해상 전투 팀 대전', group: 'games', paths: '<path d="M3 15h18l-3 5H6l-3-5Z"/><path d="M6 15v-4h9l3 4M9 11V7h4v4M13 9h6"/>' },
+    { url: 'https://zombie.partygame.pe.kr/', label: 'EXODUS LINE', description: '좀비 생존 탈출', group: 'games', paths: '<path d="M12 3a6 6 0 0 0-6 6v3l-2 3h16l-2-3V9a6 6 0 0 0-6-6Z"/><path d="M9 10h.01M15 10h.01M10 18v3m4-3v3"/>' },
     { url: '/arcade/navy-defense.html', label: '학익진 디펜스', description: '수군 함대 디펜스', group: 'games', paths: '<path d="M4 15h16l-2.5 4.5h-11L4 15Z"/><path d="M12 3v12M12 4l6 7h-6M12 6 7 11h5"/>' },
     { url: '/arcade/random-defense.html', label: '랜덤타워디펜스', description: '타워 디펜스', group: 'games', paths: '<path d="M4 21V7h4V3h8v4h4v14M3 21h18M8 11h1m6 0h1M10 21v-6h4v6"/>' },
     { url: '/arcade/rift-blade.html', label: '던전엔드레곤 RPG', description: '액션 · 성장', group: 'games', paths: '<path d="m4 3 7 7m2 3 7 7M3 3l1 5 12 12 4-4L8 4 3 3Zm0 18 5-5m8-8 5-5m-5 0h5v5M3 16l5 5"/>' },

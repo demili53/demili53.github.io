@@ -17,6 +17,7 @@ PartyI18n.add({
   '무료 타로점': 'Free Tarot Reading',
   '비행기 슈팅': 'Plane shooter',
   '해상 전투 팀 대전': 'Naval team battles',
+  '좀비 생존 탈출': 'Zombie survival extraction',
   '수군 함대 디펜스': 'Naval fleet defense',
   '타워 디펜스': 'Tower defense',
   '액션 · 성장': 'Action · RPG',
