@@ -1,290 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>https://partygame.pe.kr/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/site-share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/site-share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/space-shooter.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/space-shooter.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/space-shooter.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/space-shooter.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/space-shooter/share-v2.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/space-shooter.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/space-shooter.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/space-shooter.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/space-shooter.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/space-shooter/share-v2.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/exaone/</loc>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/main.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/space-shooter.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/exaone.xml</loc>
     <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/navy-defense.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/navy-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/navy-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/navy-defense.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/navy-defense/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/navy-defense.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/navy-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/navy-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/navy-defense.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/navy-defense/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/random-defense.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/random-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/random-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/random-defense.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/random-defense/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/random-defense.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/random-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/random-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/random-defense.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/random-defense/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/town-defense.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/town-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/town-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/town-defense.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/town-defense/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/town-defense.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/town-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/town-defense.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/town-defense.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/town-defense/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/exam-sneak.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/exam-sneak.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/exam-sneak.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/exam-sneak.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/exam-sneak/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/exam-sneak.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/exam-sneak.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/exam-sneak.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/exam-sneak.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/exam-sneak/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/fog-front.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/fog-front.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/fog-front.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/fog-front.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/fog-front/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/fog-front.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/fog-front.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/fog-front.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/fog-front.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/fog-front/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/missile-rush.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/missile-rush.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/missile-rush.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/missile-rush.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/missile-rush/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/missile-rush.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/missile-rush.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/missile-rush.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/missile-rush.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/missile-rush/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/lantern-keeper.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/lantern-keeper.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/lantern-keeper.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/lantern-keeper.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/lantern-keeper/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/lantern-keeper.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/lantern-keeper.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/lantern-keeper.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/lantern-keeper.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/lantern-keeper/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/rift-blade.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/rift-blade.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/rift-blade.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/rift-blade.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/rift-blade/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/rift-blade.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/rift-blade.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/rift-blade.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/rift-blade.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/rift-blade/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/arcade/shadow-sniper.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/shadow-sniper.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/shadow-sniper.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/shadow-sniper.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/shadow-sniper/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/en/arcade/shadow-sniper.html</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://partygame.pe.kr/arcade/shadow-sniper.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://partygame.pe.kr/en/arcade/shadow-sniper.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://partygame.pe.kr/arcade/shadow-sniper.html"/>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/games/shadow-sniper/share.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://partygame.pe.kr/fortune/tarot.html</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://partygame.pe.kr/assets/tarot/share.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://ship.partygame.pe.kr/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://ship.partygame.pe.kr/og.png</image:loc>
-    </image:image>
-  </url>
-</urlset>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/navy-defense.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/random-defense.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/town-defense.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/exam-sneak.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/fog-front.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/missile-rush.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/lantern-keeper.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/rift-blade.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/shadow-sniper.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/tarot.xml</loc>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+</sitemapindex>

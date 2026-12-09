@@ -33,7 +33,14 @@ for (const file of ['arcade/index.html', 'arcade/dawn-bastion.html']) {
   assert.match(read(file), /http-equiv="refresh" content="0;url=\/arcade\/random-defense.html"/);
   assert(read(file).includes(`rel="canonical" href="${origin}/arcade/random-defense.html"`));
 }
-const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+// sitemap.xml is an index of one sitemap per game in sitemaps/ (scripts/build-sitemap.cjs).
+const sitemapIndex = read('sitemap.xml');
+assert.match(sitemapIndex, /<sitemapindex /);
+const sitemapFiles = [...sitemapIndex.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => { assert(m[1].startsWith(origin + '/sitemaps/'), m[1]); return m[1].slice(origin.length + 1); });
+assert.deepEqual(fs.readdirSync(path.join(root, 'sitemaps')).map(name => 'sitemaps/' + name).sort(), [...sitemapFiles].sort(), 'no stray sitemap files');
+const sitemaps = sitemapFiles.map(read).join('\n');
+for (const [, url] of games) assert(read('sitemaps/' + url.match(/([^/]+)\.html$/)[1] + '.xml').includes(`<loc>${origin}/en${url}</loc>`), `own sitemap for ${url}`);
+const urls = [...sitemaps.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 const tarot = read('fortune/tarot.html');
 assert(tarot.includes(`rel="canonical" href="${origin}/fortune/tarot.html"`));
 assert.match(tarot, /<meta name="description" content="[^"]{30,}"/);
@@ -44,8 +51,8 @@ assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin +
 assert(!read('robots.txt').includes('blog'));
 assert.match(read('404.html'), /noindex, follow/);
 for (const dir of ['blog', 'ai-ranking', 'game-ranking', 'webtoon-ranking', 'downloads']) assert(!fs.existsSync(path.join(root, dir)), dir);
-for (const file of ['2048.html', 'send-volume-calculator.html', 'ffmpeg-video-joiner.html', 'arcade/zombi-shot.html', 'arcade/vampire-survival.html']) assert(!fs.existsSync(path.join(root, file)), file);
-for (const file of ['fortune/tarot.html', 'arcade/navy-defense.html', 'arcade/town-defense.html', 'arcade/exam-sneak.html', 'arcade/fog-front.html', 'arcade/missile-rush.html', 'arcade/lantern-keeper.html', 'arcade/rift-blade.html', 'arcade/random-defense.html', 'index.html', 'arcade/space-shooter.html', 'arcade/shadow-sniper.html', 'account.html', 'privacy.html', 'terms.html', 'contact.html', '404.html']) {
+for (const file of ['2048.html', 'send-volume-calculator.html', 'ffmpeg-video-joiner.html', 'arcade/zombi-shot.html', 'arcade/vampire-survival.html', 'account.html', 'en/account.html']) assert(!fs.existsSync(path.join(root, file)), file);
+for (const file of ['fortune/tarot.html', 'arcade/navy-defense.html', 'arcade/town-defense.html', 'arcade/exam-sneak.html', 'arcade/fog-front.html', 'arcade/missile-rush.html', 'arcade/lantern-keeper.html', 'arcade/rift-blade.html', 'arcade/random-defense.html', 'index.html', 'arcade/space-shooter.html', 'arcade/shadow-sniper.html', 'privacy.html', 'terms.html', 'contact.html', '404.html']) {
   const html = read(file);
   for (const match of html.matchAll(/(?:href|src)="(\/[^"#?]*)[^\"]*"/g)) {
     const url = match[1];
@@ -73,9 +80,9 @@ for (const [file, url] of [...games, ['fortune/tarot.html', '/fortune/tarot.html
   assert(main.image && main.publisher && main.offers, `${file}: schema image/publisher/offers`);
   assert(entities.some(d => d['@type'] === 'BreadcrumbList'), `${file}: breadcrumb`);
 }
-assert.equal((read('sitemap.xml').match(/<image:loc>/g) || []).length, (games.length + 1) * 2 + 2); // games and home in both languages + tarot + 리그오브배틀쉽
+assert.equal((sitemaps.match(/<image:loc>/g) || []).length, (games.length + 1) * 2 + 2); // games and home in both languages + tarot + 리그오브배틀쉽
 // English copies (scripts/build-en.cjs): same page at /en/<path>, linked both ways with hreflang, no Korean left outside scripts.
-for (const [file, url] of [...games, ['index.html', '/'], ['account.html', '/account.html'], ['contact.html', '/contact.html'], ['privacy.html', '/privacy.html'], ['terms.html', '/terms.html']]) {
+for (const [file, url] of [...games, ['index.html', '/'], ['contact.html', '/contact.html'], ['privacy.html', '/privacy.html'], ['terms.html', '/terms.html']]) {
   const ko = read(file), en = read('en/' + file);
   for (const html of [ko, en]) {
     assert(html.includes(`<link rel="alternate" hreflang="ko" href="${origin}${url}">`), file);

@@ -1,4 +1,6 @@
-// Rebuilds sitemap.xml: node scripts/build-sitemap.cjs
+// Rebuilds the sitemaps: node scripts/build-sitemap.cjs
+// sitemap.xml is a sitemap index (robots.txt points to it). Each game has its own file in sitemaps/ with its Korean
+// and English page, so Search Console shows index status per game; sitemaps/main.xml holds the home page and 리그오브배틀쉽.
 // lastmod is the page's last commit date, or today when the page has uncommitted changes.
 // The image of each page is its own og:image. Add new games to PAGES (keep test-site-seo.cjs in step).
 const fs = require('node:fs');
@@ -7,16 +9,17 @@ const { execFileSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const origin = 'https://partygame.pe.kr';
 
+// group = the file name in sitemaps/ (without .xml).
 const PAGES = [
-  { file: 'index.html', url: '/', changefreq: 'daily', priority: '1.0' }, // game list and open rooms
-  { file: 'arcade/space-shooter.html', url: '/arcade/space-shooter.html', changefreq: 'weekly', priority: '0.9' },
-  { file: 'exaone/index.html', url: '/exaone/', changefreq: 'weekly', priority: '0.9', image: false },
+  { group: 'main', file: 'index.html', url: '/', changefreq: 'daily', priority: '1.0' }, // game list and open rooms
+  { group: 'space-shooter', file: 'arcade/space-shooter.html', url: '/arcade/space-shooter.html', changefreq: 'weekly', priority: '0.9' },
+  { group: 'exaone', file: 'exaone/index.html', url: '/exaone/', changefreq: 'weekly', priority: '0.9', image: false },
   ...['navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front', 'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper']
-    .map(id => ({ file: `arcade/${id}.html`, url: `/arcade/${id}.html`, changefreq: 'monthly', priority: '0.8' })),
-  { file: 'fortune/tarot.html', url: '/fortune/tarot.html', changefreq: 'monthly', priority: '0.8' },
+    .map(id => ({ group: id, file: `arcade/${id}.html`, url: `/arcade/${id}.html`, changefreq: 'monthly', priority: '0.8' })),
+  { group: 'tarot', file: 'fortune/tarot.html', url: '/fortune/tarot.html', changefreq: 'monthly', priority: '0.8' },
   // 리그오브배틀쉽 lives on its own subdomain (another repository). Search engines may skip a URL on another host
   // unless that host is verified in the same Search Console property; listed on request.
-  { href: 'https://ship.partygame.pe.kr/', image: 'https://ship.partygame.pe.kr/og.png', changefreq: 'weekly', priority: '0.8' }
+  { group: 'main', href: 'https://ship.partygame.pe.kr/', image: 'https://ship.partygame.pe.kr/og.png', changefreq: 'weekly', priority: '0.8' }
 ];
 
 const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -28,7 +31,8 @@ const lastmod = file => git(['status', '--porcelain', '--', file]) ? today : git
 const ENGLISH = new Set(['/', ...['space-shooter', 'navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front',
   'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper'].map(id => `/arcade/${id}.html`)]);
 
-const entries = PAGES.flatMap(page => {
+const groups = new Map(); // group -> { entries: [], dates: [] }
+for (const page of PAGES) {
   const html = page.file ? fs.readFileSync(path.join(root, page.file), 'utf8') : '';
   const image = page.image === false ? null : page.image || (html.match(/<meta property="og:image" content="([^"]+)">/) || [])[1];
   if (page.image !== false && !image) throw new Error(`${page.file}: no og:image`);
@@ -38,22 +42,44 @@ const entries = PAGES.flatMap(page => {
     `    <xhtml:link rel="alternate" hreflang="en" href="${origin}/en${page.url}"/>`,
     `    <xhtml:link rel="alternate" hreflang="x-default" href="${origin + page.url}"/>`
   ] : [];
-  const entry = (loc, file) => [
-    '  <url>',
-    `    <loc>${loc}</loc>`,
-    ...(file ? [`    <lastmod>${lastmod(file)}</lastmod>`] : []),
-    `    <changefreq>${page.changefreq}</changefreq>`,
-    `    <priority>${page.priority}</priority>`,
-    ...alternates,
-    ...(image ? ['    <image:image>', `      <image:loc>${image}</image:loc>`, '    </image:image>'] : []),
-    '  </url>'
-  ].join('\n');
-  return [entry(page.href || origin + page.url, page.file), ...(english ? [entry(`${origin}/en${page.url}`, `en/${page.file}`)] : [])];
-});
+  if (!groups.has(page.group)) groups.set(page.group, { entries: [], dates: [] });
+  const group = groups.get(page.group);
+  const entry = (loc, file) => {
+    const date = file && lastmod(file);
+    if (date) group.dates.push(date);
+    group.entries.push([
+      '  <url>',
+      `    <loc>${loc}</loc>`,
+      ...(date ? [`    <lastmod>${date}</lastmod>`] : []),
+      `    <changefreq>${page.changefreq}</changefreq>`,
+      `    <priority>${page.priority}</priority>`,
+      ...alternates,
+      ...(image ? ['    <image:image>', `      <image:loc>${image}</image:loc>`, '    </image:image>'] : []),
+      '  </url>'
+    ].join('\n'));
+  };
+  entry(page.href || origin + page.url, page.file);
+  if (english) entry(`${origin}/en${page.url}`, `en/${page.file}`);
+}
 
-fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+const dir = path.join(root, 'sitemaps');
+fs.mkdirSync(dir, { recursive: true });
+for (const name of fs.readdirSync(dir)) if (name.endsWith('.xml') && !groups.has(name.slice(0, -4))) fs.unlinkSync(path.join(dir, name));
+const index = [];
+let total = 0;
+for (const [name, { entries, dates }] of groups) {
+  fs.writeFileSync(path.join(dir, `${name}.xml`), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entries.join('\n')}
 </urlset>
 `);
-console.log(`sitemap.xml: ${entries.length} URLs`);
+  const newest = dates.sort().pop();
+  index.push(['  <sitemap>', `    <loc>${origin}/sitemaps/${name}.xml</loc>`, ...(newest ? [`    <lastmod>${newest}</lastmod>`] : []), '  </sitemap>'].join('\n'));
+  total += entries.length;
+}
+fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${index.join('\n')}
+</sitemapindex>
+`);
+console.log(`sitemap.xml: index of ${groups.size} sitemaps, ${total} URLs`);
