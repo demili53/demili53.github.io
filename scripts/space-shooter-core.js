@@ -42,7 +42,7 @@
   };
   function makeEnemy(type, wave, x, y, extra) {
     const base = ENEMIES[type], hp = Math.round(base.hp * (1 + (Math.max(1, wave) - 1) * .12));
-    return Object.assign({ type, x, y, hp, maxHp: hp, r: base.r, score: base.score, age: 0, vx: 0, vy: 0, move: 'down', speed: 95 + wave * 3, fire: 1.2 }, extra);
+    return Object.assign({ type, x, y, hp, maxHp: hp, r: base.r, score: base.score, age: 0, vx: 0, vy: 0, move: 'down', speed: 95 + wave * 3, fire: type === 'grunt' ? .6 + (Math.abs(Math.round(x * 13)) % 19) / 10 : .9 }, extra);
   }
   const aimed = (x, y, px, py, speed, count, spread, extra) => {
     const base = Math.atan2(py - y, px - x), out = [];
@@ -54,6 +54,25 @@
     for (let i = 0; i < count; i += 1) { const a = offset + i * Math.PI * 2 / count; out.push(Object.assign({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, r: 5, kind: 'orb', color: '#fda4af', age: 0 }, extra)); }
     return out;
   };
+
+  // ---------- 적 사격: 웨이브가 오를수록 더 자주, 더 많이 쏜다 ----------
+  const FIRES = { grunt: 2.6, shooter: 1.25, elite: 1.05, armored: 1.35, rusher: 0, splitter: 2.2, carrier: 1.6 };
+  const fireScale = wave => Math.max(.55, 1 - (Math.max(1, wave) - 1) * .035);
+  /** 적 종류별 한 번의 사격. */
+  function enemyVolley(e, player, wave, speed) {
+    const lv = Math.max(1, wave);
+    if (e.type === 'grunt') return aimed(e.x, e.y, player.x, player.y, speed * .9, lv >= 8 ? 2 : 1, .14, { color: '#fda4af' });
+    if (e.type === 'shooter') return e.volley % 3 === 0
+      ? ringOf(e.x, e.y, 8 + Math.min(6, Math.floor(lv / 3)), speed * .7, e.volley * .3, { color: '#e879f9' })
+      : aimed(e.x, e.y, player.x, player.y, speed, 3 + Math.min(4, Math.floor(lv / 3)), .17, { color: '#e879f9' });
+    if (e.type === 'elite') return e.volley % 2
+      ? aimed(e.x, e.y, player.x, player.y, speed * 1.1, 5 + Math.min(4, Math.floor(lv / 4)), .13, { color: '#fde047' })
+      : ringOf(e.x, e.y, 12 + Math.min(8, Math.floor(lv / 3)), speed * .75, e.volley * .2, { color: '#fde047' });
+    if (e.type === 'armored') return aimed(e.x, e.y, e.x, e.y + 100, speed * .9, 5 + Math.min(4, Math.floor(lv / 4)), .28, { color: '#cbd5e1' });
+    if (e.type === 'splitter') return ringOf(e.x, e.y, 6, speed * .65, e.volley * .5, { color: '#fdba74' });
+    if (e.type === 'carrier') return ringOf(e.x, e.y, 10, speed * .6, e.volley * .3, { color: '#a5f3fc' });
+    return [];
+  }
 
   /** 적 한 기를 dt만큼 움직인다. 새로 쏜 탄 목록을 돌려준다. */
   function stepEnemy(e, dt, player, wave) {
@@ -70,7 +89,7 @@
       else e.y += e.speed * 1.6 * dt;
     } else if (e.move === 'dive') {
       if (e.y < 80 && !e.locked) e.y += e.speed * 1.6 * dt;
-      else if (!e.locked) { e.locked = true; e.wait = .6; e.aimX = player.x; e.aimY = player.y; const dx = player.x - e.x, dy = Math.max(120, player.y - e.y), d = Math.hypot(dx, dy); e.vx = dx / d * (400 + wave * 6); e.vy = dy / d * (400 + wave * 6); }
+      else if (!e.locked) { e.locked = true; e.wait = .6; bullets.push(...aimed(e.x, e.y, player.x, player.y, bulletSpeed, 3, .22, { color: '#fda4af' })); e.aimX = player.x; e.aimY = player.y; const dx = player.x - e.x, dy = Math.max(120, player.y - e.y), d = Math.hypot(dx, dy); e.vx = dx / d * (400 + wave * 6); e.vy = dy / d * (400 + wave * 6); }
       else if (e.wait > 0) e.wait -= dt;
       else { e.x += e.vx * dt; e.y += e.vy * dt; }
     } else if (e.move === 'cross') { e.x += e.vx * dt; e.y += Math.sin(e.age * 2) * 12 * dt; }
@@ -79,14 +98,14 @@
 
     const onScreen = e.y > 10 && e.y < H * .7;
     if (e.type === 'sniper') {
-      if (e.aim > 0) { e.aim -= dt; if (e.aim <= 0) { bullets.push({ x: e.x, y: e.y, vx: Math.cos(e.aimAngle) * 470, vy: Math.sin(e.aimAngle) * 470, r: 4, kind: 'needle', color: '#f87171', age: 0 }); e.fire = 2.2; } }
-      else if (onScreen && e.y >= e.holdY) { e.fire -= dt; if (e.fire <= 0) { e.aim = .8; e.aimAngle = Math.atan2(player.y - e.y, player.x - e.x); } }
-    } else if (onScreen && (e.type === 'shooter' || e.type === 'elite' || e.type === 'armored')) {
+      if (e.aim > 0) { e.aim -= dt; if (e.aim <= 0) { bullets.push({ x: e.x, y: e.y, vx: Math.cos(e.aimAngle) * 470, vy: Math.sin(e.aimAngle) * 470, r: 4, kind: 'needle', color: '#f87171', age: 0 }); if (wave >= 8) for (const side of [-1, 1]) { const a = e.aimAngle + side * .12; bullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 440, vy: Math.sin(a) * 440, r: 4, kind: 'needle', color: '#f87171', age: 0 }); } e.fire = 1.6 * fireScale(wave); } }
+      else if (onScreen && e.y >= e.holdY) { e.fire -= dt; if (e.fire <= 0) { e.aim = .7; e.aimAngle = Math.atan2(player.y - e.y, player.x - e.x); } }
+    } else if (onScreen && FIRES[e.type]) {
       e.fire -= dt;
       if (e.fire <= 0) {
-        if (e.type === 'armored') bullets.push(...aimed(e.x, e.y, e.x, e.y + 100, bulletSpeed * .9, 3, .35, { color: '#cbd5e1' }));
-        else bullets.push(...aimed(e.x, e.y, player.x, player.y, bulletSpeed, e.type === 'elite' ? 3 : 1 + Math.min(2, Math.floor(wave / 4)), .2, { color: e.type === 'elite' ? '#fde047' : '#e879f9' }));
-        e.fire = e.type === 'elite' ? 1.6 : 1.9;
+        e.volley = (e.volley || 0) + 1;
+        bullets.push(...enemyVolley(e, player, wave, bulletSpeed));
+        e.fire = FIRES[e.type] * fireScale(wave);
       }
     }
     if (e.y > H + 40 || e.x < -70 || e.x > W + 70) e.gone = true;
@@ -161,24 +180,24 @@
     const attack = kind.attacks[boss.attack], x = boss.x, y = boss.y + 30;
     boss.attackT -= dt; boss.emit -= dt;
     const every = interval => { if (boss.emit > 0) return false; boss.emit += interval * pace; boss.volley += 1; return true; };
-    if (attack === 'fan') { if (every(.7)) out.push(...aimed(x, y, player.x, player.y, speed, 7 + Math.min(6, boss.tier * 2), .16, { color: '#f0abfc' })); }
-    else if (attack === 'missiles') { if (every(.9)) for (let i = 0; i < Math.min(5, 1 + boss.tier); i += 1) out.push({ x: x + (i - Math.min(4, boss.tier) / 2) * 22, y, vx: 0, vy: speed * .75, r: 7, kind: 'missile', color: '#fb923c', homing: 1.3 + boss.tier * .1, age: 0 }); }
-    else if (attack === 'rain') { if (every(.085)) out.push({ x: 20 + random() * (W - 40), y: boss.y - 10, vx: (random() - .5) * 40, vy: speed * (.9 + random() * .4), r: 4.5, kind: 'orb', color: '#f0abfc', age: 0 }); }
-    else if (attack === 'spiral') { if (every(.075)) { const swing = Math.sin(boss.volley * .32) * 1.0; for (const side of [-1, 1]) out.push({ x: x + side * 18, y, vx: Math.cos(Math.PI / 2 + side * swing) * speed * .85, vy: Math.sin(Math.PI / 2 + side * swing) * speed * .85, r: 5, kind: 'orb', color: '#5eead4', age: 0 }); } }
-    else if (attack === 'cross') { if (every(.55)) for (const side of [-1, 1]) for (let k = 0; k < 6; k += 1) { const a = Math.PI / 2 + side * (.1 + k * .15) * (boss.volley % 2 ? 1 : .7); out.push({ x: x + side * 60, y: y - 10, vx: Math.cos(a) * speed * .9, vy: Math.sin(a) * speed * .9, r: 5, kind: 'orb', color: '#99f6e4', age: 0 }); } }
-    else if (attack === 'rings') { if (every(.62)) out.push(...ringOf(x, y, 12 + Math.min(8, boss.tier * 2), speed * .75, boss.volley * .26, { color: '#5eead4' })); }
+    if (attack === 'fan') { if (every(.5)) out.push(...aimed(x, y, player.x, player.y, speed, 9 + Math.min(8, boss.tier * 2), .14, { color: '#f0abfc' })); }
+    else if (attack === 'missiles') { if (every(.7)) for (let i = 0; i < Math.min(6, 2 + boss.tier); i += 1) out.push({ x: x + (i - Math.min(4, boss.tier) / 2) * 22, y, vx: 0, vy: speed * .75, r: 7, kind: 'missile', color: '#fb923c', homing: 1.3 + boss.tier * .1, age: 0 }); }
+    else if (attack === 'rain') { if (every(.05)) out.push({ x: 20 + random() * (W - 40), y: boss.y - 10, vx: (random() - .5) * 40, vy: speed * (.9 + random() * .4), r: 4.5, kind: 'orb', color: '#f0abfc', age: 0 }); }
+    else if (attack === 'spiral') { if (every(.055)) { const swing = Math.sin(boss.volley * .32) * 1.0; for (const side of [-1, 1]) out.push({ x: x + side * 18, y, vx: Math.cos(Math.PI / 2 + side * swing) * speed * .85, vy: Math.sin(Math.PI / 2 + side * swing) * speed * .85, r: 5, kind: 'orb', color: '#5eead4', age: 0 }); } }
+    else if (attack === 'cross') { if (every(.42)) for (const side of [-1, 1]) for (let k = 0; k < 7; k += 1) { const a = Math.PI / 2 + side * (.1 + k * .15) * (boss.volley % 2 ? 1 : .7); out.push({ x: x + side * 60, y: y - 10, vx: Math.cos(a) * speed * .9, vy: Math.sin(a) * speed * .9, r: 5, kind: 'orb', color: '#99f6e4', age: 0 }); } }
+    else if (attack === 'rings') { if (every(.45)) out.push(...ringOf(x, y, 16 + Math.min(10, boss.tier * 2), speed * .75, boss.volley * .26, { color: '#5eead4' })); }
     else if (attack === 'wall') {
-      if (every(1.15)) {
+      if (every(.95)) {
         const gap = boss.wallGap === null ? W / 2 : boss.wallGap;
         for (let bx = 15; bx <= W - 15; bx += 30) if (Math.abs(bx - gap) >= 50) out.push({ x: bx, y: boss.y + 20, vx: 0, vy: speed * .72, r: 6, kind: 'orb', color: '#fbbf24', age: 0 });
         boss.wallGap = clamp(gap + (random() < .5 ? -1 : 1) * (70 + random() * 50), 70, W - 70);   // 다음 벽의 틈을 미리 알린다
       }
-    } else if (attack === 'mines') { if (every(.9)) for (let i = 0; i < Math.min(5, 2 + boss.tier); i += 1) { const tx = 40 + random() * (W - 80), ty = 230 + random() * 230; out.push({ x, y, vx: (tx - x) * 1.4, vy: (ty - y) * 1.4, r: 9, kind: 'mine', color: '#fb923c', fuse: 1.5, burst: speed * .65, age: 0 }); } }
+    } else if (attack === 'mines') { if (every(.7)) for (let i = 0; i < Math.min(6, 3 + boss.tier); i += 1) { const tx = 40 + random() * (W - 80), ty = 230 + random() * 230; out.push({ x, y, vx: (tx - x) * 1.4, vy: (ty - y) * 1.4, r: 9, kind: 'mine', color: '#fb923c', fuse: 1.5, burst: speed * .65, age: 0 }); } }
     else if (attack === 'beam') {
       if (!boss.beam && every(1.6)) boss.beam = { x: clamp(player.x, 40, W - 40), width: 54, phase: 'warning', t: .9 };
       else if (boss.beam) { boss.beam.t -= dt; if (boss.beam.t <= 0) { if (boss.beam.phase === 'warning') { boss.beam.phase = 'active'; boss.beam.t = .5; } else boss.beam = null; } }
     }
-    if (boss.attackT <= 0) { boss.rest = rage ? .7 : 1.1; boss.beam = null; if (attack === 'wall') boss.wallGap = null; }
+    if (boss.attackT <= 0) { boss.rest = rage ? .5 : .85; boss.beam = null; if (attack === 'wall') boss.wallGap = null; }
     return out;
   }
   /** 적탄 한 발을 진행한다. 기뢰가 터지면 새 탄 목록을 돌려주고 bullet.dead를 세운다. */

@@ -571,7 +571,7 @@
     for (const e of G.enemies) {
       e.flash = Math.max(0, (e.flash || 0) - dt);
       if (!reduced && e.maxHp >= 6 && e.hp < e.maxHp * .4 && Math.random() < dt * 9 && G.particles.length < 280) G.particles.push({ x: e.x + rand(-6, 6), y: e.y - 8, vx: rand(-14, 14), vy: -50, life: rand(.3, .55), color: Math.random() < .4 ? '#fb923c' : '#64748b', size: rand(2, 4) });
-      for (const b of C.stepEnemy(e, tickStatus(e, dt), nearestShip(e.x, e.y), G.wave)) if (G.bullets.length < 220) G.bullets.push(b);
+      for (const b of C.stepEnemy(e, tickStatus(e, dt), nearestShip(e.x, e.y), G.wave)) if (G.bullets.length < 420) G.bullets.push(b);
       eachPilot(() => { const p = G.player; if (e.hp > 0 && !e.gone && p.dead <= 0 && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < (e.r + 9) ** 2) { hitPlayer(); if (p.invuln > 0 || G.lives <= 0) e.hp = Math.min(e.hp, 0); } });
     }
     const dead = G.enemies.filter(e => e.hp <= 0);
@@ -591,7 +591,7 @@
           dropItem(boss.x - 20, boss.y, 'power'); dropItem(boss.x + 20, boss.y, 'rune'); dropItem(boss.x, boss.y + 26, 'rune'); addXp(C.bossXp(boss.tier), boss.x, boss.y); G.boss = null; G.pause = 1.5;
         }
       } else {
-        for (const b of C.stepBoss(boss, boss.entering ? dt : tickStatus(boss, dt), G.pilots ? nearestShip(boss.x, boss.y + 300) : G.player, Math.random)) if (G.bullets.length < 220) G.bullets.push(b);
+        for (const b of C.stepBoss(boss, boss.entering ? dt : tickStatus(boss, dt), G.pilots ? nearestShip(boss.x, boss.y + 300) : G.player, Math.random)) if (G.bullets.length < 420) G.bullets.push(b);
         eachPilot(() => { const p = G.player; if (p.dead > 0) return;
           if (boss.beam?.phase === 'active' && p.y > boss.y + 20 && Math.abs(p.x - boss.beam.x) < boss.beam.width / 2 + 3) hitPlayer();
           if (!boss.entering && Math.abs(p.x - boss.x) < 66 && Math.abs(p.y - boss.y) < 38) hitPlayer(); });
