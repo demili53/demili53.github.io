@@ -50,7 +50,7 @@
 
   // ---------- 함께 하기(2인 협동): 기체마다 자기 몫(위치·무기·단계·봄)을 갖고, 규칙은 G.player 등을 바꿔 끼워 그대로 돌린다 ----------
   let net = null;   // { conn, host, me, ev[], last, posT }
-  const PER = ['player', 'ship', 'weapon', 'level', 'sub', 'subT', 'optionT', 'muzzle', 'ghostT', 'beam', 'storm', 'bombs', 'shield', 'runes', 'quadT', 'quintT'];
+  const PER = ['player', 'ship', 'weapon', 'level', 'optionT', 'muzzle', 'ghostT', 'beam', 'storm', 'bombs', 'shield', 'runes', 'quadT', 'quintT'];
   function swapTo(c) { const o = G.curPilot; if (o) for (const k of PER) o[k] = G[k]; G.curPilot = c; for (const k of PER) G[k] = c[k]; }
   function asPilot(c, fn) { if (!G.pilots || !c || c === G.curPilot) return fn(); const prev = G.curPilot; swapTo(c); try { return fn(); } finally { swapTo(prev); } }
   function eachPilot(fn) { if (!G.pilots) return fn(); for (const c of G.pilots) if (!c.gone) asPilot(c, fn); }
@@ -67,7 +67,7 @@
       pilotLevel: 1, xp: 0, runes: [null, null, null, null, null], runeAt: 0, quadT: 5, quintT: 8,
       chain: 0, chainT: 0, bestChain: 0, kills: 0, hits: 0, grazes: 0, time: 0, drought: 0, waveHits: 0,
       player: { x: W / 2, y: H - 90, invuln: 2, cooldown: 0, tilt: 0, dead: 0 },
-      shots: [], enemies: [], bullets: [], items: [], gems: [], particles: [], blasts: [], rings: [], texts: [], arcs: [], fx: [], scorePop: 0, muzzle: 0, optionT: 0, delayed: [], ghosts: [], hitstop: 0, ghostT: 0, critT: 0, sub: null, subT: 0, beam: null, storm: null, mastery: {},
+      shots: [], enemies: [], bullets: [], items: [], gems: [], particles: [], blasts: [], rings: [], texts: [], arcs: [], fx: [], scorePop: 0, muzzle: 0, optionT: 0, delayed: [], ghosts: [], hitstop: 0, ghostT: 0, critT: 0, beam: null, storm: null,
       boss: null, bossDeath: 0, plan: null, planT: 0, planI: 0, pause: 0, banner: '', bannerT: 0, shake: 0, flash: 0, hurt: 0, ended: false
     };
   }
@@ -140,9 +140,8 @@
   function ring(x, y, max, color) { rec('ring', arguments); if (reduced) return; if (G.rings.length >= 24) G.rings.shift(); G.rings.push({ x, y, max, color, life: .35 }); if (max >= 80) addFx('fx_shock', x, y, max * .45, { life: .38, grow: 3.6, alpha: .75 }); }
   function shake(amount) { rec('shake', arguments); if (!reduced) G.shake = Math.max(G.shake, amount); }
   function dropItem(x, y, kind) {
-    // 무기 상자는 지금 무기를 뺀 것 가운데 세 가지를 돌아가며 보여 준다.
     // 속성 상자는 속성 5종 가운데 세 가지를 돌아가며 보여 준다.
-    const pool = kind === 'rune' ? C.RUNE_KEYS.slice() : C.WEAPON_KEYS.filter(key => key !== G.weapon), cycle = [];
+    const pool = C.RUNE_KEYS.slice(), cycle = [];
     while (cycle.length < 3 && pool.length) cycle.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     G.items.push({ x, y, kind, age: 0, cycle });
   }
@@ -169,7 +168,7 @@
   function killEnemy(e) {
     G.kills += 1; G.chain += 1; G.chainT = 2.6; G.bestChain = Math.max(G.bestChain, G.chain);
     addScore(e.score, e.x, e.y);
-    const big = C.ENEMIES[e.type].hp >= 10, tint = C.WEAPONS[G.weapon].color;
+    const big = C.ENEMIES[e.type].hp >= 10, tint = C.missileColor(runeNow());
     burst(e.x, e.y, '#fca5a5', e.type === 'mini' ? 10 : 18); debris(e.x, e.y, e.type === 'mini' ? 2 : 5); ring(e.x, e.y, e.type === 'mini' ? 26 : 48, '#fecaca');
     sparks(e.x, e.y, tint, e.type === 'mini' ? 3 : 7, 0, Math.PI, 300);
     if (!reduced && G.blasts.length < 30) G.blasts.push({ x: e.x, y: e.y, color: '#ffffff', r: e.r * 1.6, life: .1, small: true });
@@ -179,7 +178,7 @@
       ring(e.x, e.y, 90, tint); shake(5); G.hitstop = Math.max(G.hitstop, .045);
     }
     if (G.chain > 0 && G.chain % 10 === 0) { floatText(`${G.chain} CHAIN!`, e.x, e.y - 26, '#fb923c'); ring(G.player.x, G.player.y, 130, '#fb923c'); sfx('power'); }
-    addMastery(); addXp(C.xpFor(e.type), e.x, e.y);
+    addXp(C.xpFor(e.type), e.x, e.y);
     runeDeath(e);
     dropGems(e.x, e.y, e.type === 'mini' ? 1 : e.type === 'grunt' ? 2 : 4); sfx('kill');
     if (e.type === 'splitter') for (const side of [-1, 1]) G.enemies.push(C.makeEnemy('mini', G.wave, clamp(e.x + side * 16, 16, W - 16), e.y, { move: 'bounce', vx: side * 80, speed: 130 + G.wave * 3 }));
@@ -188,13 +187,13 @@
     if (e.type === 'carrier') dropItem(e.x + 18, e.y, 'bomb');
     const roll = Math.random();
     if (!power && roll < .05) power = true;
-    else if (roll < .11) dropItem(e.x, e.y, 'weapon');
+    else if (roll < .11) dropItem(e.x, e.y, 'rune');
     else if (roll < .125 && G.lives < 6) dropItem(e.x, e.y, 'life');
     G.drought = power ? 0 : G.drought + 1;
     if (G.drought >= 14) { power = true; G.drought = 0; }
     if (power) dropItem(e.x - (e.type === 'carrier' ? 18 : 0), e.y, 'power');
-    // 속성 상자: 수송기는 확정, 정예기 35%, 그 밖은 2.5%.
-    if (e.type === 'carrier' || (e.type === 'elite' && Math.random() < .35) || Math.random() < .025) dropItem(e.x, e.y - 22, 'rune');
+    // 속성 상자: 수송기는 확정, 정예기 35% (그 밖은 위의 6%).
+    if (e.type === 'carrier' || (e.type === 'elite' && Math.random() < .35)) dropItem(e.x, e.y - 22, 'rune');
   }
   // ---------- 비행사 레벨과 속성 각인 ----------
   function addXp(amount, x, y) {
@@ -207,18 +206,40 @@
   }
   const runeOpen = () => C.runeSlotsOpen(G.pilotLevel);
   const runeNow = () => C.runeSetup(G.runes, runeOpen());
+  /** 속성 상자를 먹었을 때. 가진 속성이면 강화, 빈칸이면 넣고, 칸이 다 찼으면 혼자 할 때는 뺄 속성을 고른다(협동은 가장 오래된 칸). */
   function addRune(id) {
-    const p = G.player, rune = C.RUNES[id], before = C.comboNames(runeNow()), open = runeOpen();
-    const i = C.runeSlotFor(G.runes, open, id), cur = G.runes[i];
+    const p = G.player, rune = C.RUNES[id], open = runeOpen(), list = G.runes.slice(0, open);
+    const has = list.findIndex(r => r && r.id === id), empty = list.findIndex(r => !r);
+    if (has >= 0) {
+      if (G.runes[has].lv >= C.RUNE_MAX) { addScore(2000, p.x, p.y - 40, rune.color); return; }
+      placeRune(has, id); return;
+    }
+    if (empty >= 0) { placeRune(empty, id); return; }
+    if (!G.pilots && state === 'playing') { openSocket(id); return; }
+    placeRune(C.runeSlotFor(G.runes, open, id), id);
+  }
+  function placeRune(i, id) {
+    const p = G.player, rune = C.RUNES[id], before = C.comboNames(runeNow()), cur = G.runes[i];
     G.runes = G.runes.slice();
-    if (cur && cur.id === id) {
-      if (cur.lv >= C.RUNE_MAX) { addScore(2000, p.x, p.y - 40, rune.color); return; }
-      G.runes[i] = { id, at: cur.at, lv: cur.lv + 1 };
-    } else G.runes[i] = { id, at: ++G.runeAt, lv: 1 };
+    G.runes[i] = cur && cur.id === id ? { id, at: cur.at, lv: Math.min(C.RUNE_MAX, cur.lv + 1) } : { id, at: ++G.runeAt, lv: 1 };
     const lv = G.runes[i].lv, now = runeNow(), fresh = C.comboNames(now).filter(name => !before.includes(name));
     floatText(lv > 1 ? `${rune.name} ${lv}단계` : `${rune.name} 각인`, p.x, p.y - 40, rune.color); ring(p.x, p.y, 90 + lv * 10, rune.color); sparks(p.x, p.y, rune.color, 10 + lv * 3, 0, Math.PI, 300); fxAt(RUNE_FX[id], p.x, p.y, 110 + lv * 14, { life: .65, grow: .5, spin: 1 });
     if (fresh.length) { announce(`조합 · ${fresh[0]}`); say(`새 조합 ${fresh.join(', ')}`); }
-    else say(lv > 1 ? `${rune.name} ${lv}단계` : `${rune.name} 각인. ${rune.note}`);
+    else say(lv > 1 ? `${rune.name} ${lv}단계` : `${rune.name} 각인. ${rune.trait}`);
+  }
+  /** 칸이 다 찼을 때(혼자 하기): 잠시 멈추고 뺄 속성을 고르거나 새 속성을 버린다. */
+  function openSocket(id) {
+    state = 'socket'; G.pendingRune = id;
+    const rune = C.RUNES[id], choices = G.runes.slice(0, runeOpen()).map((r, i) => ({ id: i, name: `${C.RUNES[r.id].name} ${r.lv}단계 빼기`, note: `대신 ${rune.name} 1단계를 넣습니다` }));
+    choices.push({ id: -1, name: `${rune.name} 버리기`, note: '지금 속성을 그대로 둡니다' });
+    buildUpgradeCards(choices, pickSocket, 'socket');
+  }
+  function pickSocket(i) {
+    if (state !== 'socket' || !G.pendingRune) return;
+    const id = G.pendingRune; G.pendingRune = null; state = 'playing'; showOverlay(null);
+    if (i >= 0 && G.runes[i]) { G.runes = G.runes.slice(); G.runes[i] = null; placeRune(i, id); }
+    else floatText(`${C.RUNES[id].name} 버림`, G.player.x, G.player.y - 40, '#94a3b8');
+    G.player.invuln = Math.max(G.player.invuln, .8); syncControls(); canvas.focus({ preventScroll: true });
   }
   /** 조합 폭발: 들어 있는 속성마다 효과가 붙는다. 세 속성 · 네 속성 · 다섯 속성 조합이 쓴다. */
   function elementBurst(x, y, set, base, radius, targets, label) {
@@ -283,7 +304,6 @@
       if (pw.fire) addBurn(e, dealt * .3 * pw.fire, rs.has('acidfire'));
       if (pw.acid) addAcid(e, rs.has('frostbite') && chilled ? 2 : 1, pw.acid);
       if (pw.frost) addChill(e, pw.frost);
-      if (pw.shock && (Math.random() < .18 * pw.shock || (rs.has('superconduct') && chilled))) shockArc(e, dealt, targets, .5 * pw.shock * (rs.has('corrode') ? 1.5 : 1), rs.has('corrode') ? pw.acid : 0);
       if (rs.has('steam') && e.burn?.t > 0 && e.chill?.t > 0 && !(e.steamT > 0)) {
         e.steamT = .6; e.chill.t = 0; fxAt('fx_steam', e.x, e.y, 120, { life: .6, grow: .6, alpha: .8 }); explode(e.x, e.y, 50, dealt * 1.2 * rs.comboPower(['fire', 'frost']), '#e0f2fe', targets, null);
       }
@@ -330,7 +350,8 @@
   function useBomb() {
     if (net && !net.host) { if (state === 'playing' && G && G.bombs > 0 && G.player.dead <= 0) net.conn.send({ t: 'bomb' }); return; }
     if (state !== 'playing' || !G || G.bombs <= 0 || G.player.dead > 0 || G.bossDeath > 0) return;
-    const p = G.player, weapon = C.WEAPONS[G.weapon], color = weapon.color;
+    const p = G.player, dom = C.dominantRune(runeNow()), color = C.missileColor(runeNow()), bombName = dom ? C.RUNES[dom].bomb : '전방위 탄막';
+    G.weapon = C.missileKind(runeNow());   // 봄 마무리는 미사일 모양(가장 높은 속성)을 따른다
     G.bombs -= 1; p.invuln = Math.max(p.invuln, 1.8); G.flash = .35; shake(10); sfx('bomb');
     G.bullets.forEach(b => { dropGems(b.x, b.y, 1); sparks(b.x, b.y, '#fde047', 2, -Math.PI / 2, Math.PI, 120); }); G.bullets = [];   // 적탄은 점수 보석으로 바뀐다
     const targets = G.boss && !G.boss.entering ? [...G.enemies, G.boss] : G.enemies;
@@ -347,7 +368,7 @@
     else if (G.weapon === 'chain') G.storm = { t: 1.2, tick: 0, dmg: 14 * power };
     else if (G.weapon === 'wave') for (let i = 0; i < 4; i += 1) G.shots.push({ x: W / 2, y: p.y + 20 + i * 70, vx: 0, vy: -560, r: 6, dmg: 12 * power, pierce: 99, width: W / 2, cancel: true, kind: 'wave', color, age: 0, hit: [] });
     fxAt('fx_bomb', p.x, p.y, 220, { life: .85, grow: 1.7 });
-    announce(weapon.bomb); ring(p.x, p.y, 430, color); ring(p.x, p.y, 260, '#ffffff'); burst(p.x, p.y, color, 40, 320);
+    announce(bombName); ring(p.x, p.y, 430, color); ring(p.x, p.y, 260, '#ffffff'); burst(p.x, p.y, color, 40, 320);
     syncControls();
   }
   /** 지속형 봄: 레이저 포격과 번개 폭풍. */
@@ -365,19 +386,13 @@
     }
   }
   function powerUp() {
-    const p = G.player, weapon = C.WEAPONS[G.weapon];
+    const p = G.player, color = C.missileColor(runeNow());
     if (G.level >= C.MAX_LEVEL) { addScore(2000, p.x, p.y - 40, '#67e8f9'); return; }
-    G.level += 1; ring(p.x, p.y, 80, weapon.color); sparks(p.x, p.y, weapon.color, 12, -Math.PI / 2, Math.PI, 280);
-    if (G.level === C.MAX_LEVEL) { announce(`EX · ${weapon.name}`); floatText(weapon.ex, p.x, p.y - 40, '#fef08a'); ring(p.x, p.y, 200, '#fef08a'); G.flash = .2; sfx('boss'); say(`${weapon.name} EX 단계. ${weapon.ex}`); }
+    G.level += 1; ring(p.x, p.y, 80, color); sparks(p.x, p.y, color, 12, -Math.PI / 2, Math.PI, 280);
+    if (G.level === C.MAX_LEVEL) { announce('EX · 미사일'); floatText('날개 미사일 추가', p.x, p.y - 40, '#fef08a'); ring(p.x, p.y, 200, '#fef08a'); G.flash = .2; sfx('boss'); say('미사일 EX 단계. 날개 미사일 추가'); }
     else floatText('POWER UP', p.x, p.y - 40, '#67e8f9');
   }
-  const masteryTier = weapon => C.masteryTier(G.mastery[weapon] || 0);
-  const masteryBonus = () => 1 + masteryTier(G.weapon) * .08;
-  function addMastery() {
-    const before = masteryTier(G.weapon); G.mastery[G.weapon] = (G.mastery[G.weapon] || 0) + 1;
-    const tier = masteryTier(G.weapon);
-    if (tier > before) { const weapon = C.WEAPONS[G.weapon], p = G.player; floatText(`${weapon.name} 숙련 ${'★'.repeat(tier)}`, p.x, p.y - 56, '#fde68a'); ring(p.x, p.y, 110, '#fde68a'); sparks(p.x, p.y, '#fde68a', 16, -Math.PI / 2, Math.PI, 320); sfx('power'); say(`${weapon.name} 숙련 ${tier}단계. 피해 +${tier * 8}%`); }
-  }
+  const masteryBonus = () => 1;
   function optionSpots() {
     const p = G.player, count = Math.min(2, G.owned.option || 0), bob = reduced ? 0 : Math.sin(clock * 4) * 3;
     return [-1, 1].slice(0, count).map(side => ({ x: clamp(p.x + side * 34 - p.tilt * 6, 8, W - 8), y: p.y + 14 + bob * side }));
@@ -385,35 +400,30 @@
   function collect(item) {
     const p = G.player; sfx('power');
     if (item.kind === 'power') powerUp();
-    else if (item.kind === 'weapon') {
-      const weapon = itemWeapon(item);
-      if (weapon === G.weapon) powerUp();
-      else { G.sub = G.weapon; G.weapon = weapon; floatText(C.WEAPONS[weapon].name, p.x, p.y - 40, C.WEAPONS[weapon].color); ring(p.x, p.y, 90, C.WEAPONS[weapon].color); sparks(p.x, p.y, C.WEAPONS[weapon].color, 14, 0, Math.PI, 300); say(`무기 교체: ${C.WEAPONS[weapon].name}. ${C.WEAPONS[weapon].note}`); }
-    } else if (item.kind === 'bomb') { if (G.bombs < 5) { G.bombs += 1; floatText('BOMB +1', p.x, p.y - 40, '#c084fc'); } else addScore(2000, p.x, p.y - 40); }
+    else if (item.kind === 'bomb') { if (G.bombs < 5) { G.bombs += 1; floatText('BOMB +1', p.x, p.y - 40, '#c084fc'); } else addScore(2000, p.x, p.y - 40); }
     else if (item.kind === 'life') { G.lives = Math.min(6, G.lives + 1); floatText('LIFE +1', p.x, p.y - 40, '#fb7185'); }
     else if (item.kind === 'rune') addRune(itemRune(item));
     ring(p.x, p.y, 64, ({ power: '#22d3ee', life: '#fb7185', bomb: '#c084fc' })[item.kind] || '#fde68a');
     syncControls();
   }
-  const itemWeapon = item => item.cycle[Math.floor(item.age / 1.4) % item.cycle.length];
 
   function openUpgrade() {
     state = 'upgrade';
-    const choices = C.upgradeChoices(G.owned, G, Math.random);
+    const choices = C.upgradeChoices(G.owned, Object.assign({}, G, { canRuneUp: G.runes.some(r => r && r.lv < C.RUNE_MAX) }), Math.random);
     G.upChoices = choices.map(c => c.id);
     buildUpgradeCards(choices);
   }
-  function buildUpgradeCards(choices) {
+  function buildUpgradeCards(choices, onPick, mode = 'upgrade') {
     upgradePanel.replaceChildren(...choices.map((choice, index) => {
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'upgrade-card';
       const name = document.createElement('strong'); name.textContent = `${index + 1}. ${choice.name}`;
       const note = document.createElement('span'); note.textContent = choice.note;
       button.append(name, note);
-      button.addEventListener('click', () => { if (net && !net.host) { net.conn.send({ t: 'pick', id: choice.id }); return; } pickUpgrade(choice.id); });
+      button.addEventListener('click', () => { if (onPick) { onPick(choice.id); return; } if (net && !net.host) { net.conn.send({ t: 'pick', id: choice.id }); return; } pickUpgrade(choice.id); });
       return button;
     }));
-    showOverlay('upgrade'); syncControls();
+    showOverlay(mode); syncControls();
     upgradePanel.querySelector('button')?.focus({ preventScroll: true });
   }
   function pickUpgrade(id) {
@@ -422,6 +432,7 @@
     if (id === 'life') G.lives = Math.min(6, G.lives + 1);
     else if (id === 'bomb') G.bombs = Math.min(5, G.bombs + 2);
     else if (id === 'shield') G.shield = true;
+    else if (id === 'runeup') eachPilot(() => { const list = G.runes.map((r, i) => [r, i]).filter(([r]) => r && r.lv < C.RUNE_MAX); if (!list.length) return; const [r, i] = list.reduce((a, b) => (b[0].lv < a[0].lv ? b : a)); G.runes = G.runes.slice(); G.runes[i] = Object.assign({}, r, { lv: r.lv + 1 }); });
     state = 'playing'; eachPilot(() => { G.player.invuln = Math.max(G.player.invuln, 1.5); }); sfx('power');
     showOverlay(null); startWave(G.wave + 1); syncControls(); canvas.focus({ preventScroll: true });
   }
@@ -473,18 +484,13 @@
     // 자동 발사
     p.cooldown -= dt; G.muzzle = Math.max(0, G.muzzle - dt);
     const power = ship.damage * (1 + (G.owned.damage || 0) * .15) * C.pilotDamage(G.pilotLevel), rs = runeNow(), rune = rs.empty ? null : rs;
-    const launch = (x, y, shot, scale) => G.shots.push({ rune, x: x + shot.dx, y, vx: shot.vx, vy: shot.vy, r: shot.r, dmg: shot.dmg * power * scale, pierce: shot.pierce + (G.owned.pierce || 0), homing: shot.homing, speed: shot.speed, kind: shot.kind, splash: shot.splash, shards: shot.shards, chain: shot.chain, range: shot.range, width: shot.width, bounce: shot.bounce, cancel: shot.cancel, color: C.WEAPONS[shot.kind].color, age: 0, hit: [] });
+    const launch = (x, y, shot, scale) => G.shots.push({ rune, x: x + shot.dx, y, vx: shot.vx, vy: shot.vy, r: shot.r, dmg: shot.dmg * power * scale, pierce: shot.pierce + (G.owned.pierce || 0), homing: shot.homing, speed: shot.speed, kind: shot.kind, splash: shot.splash, shards: shot.shards, chain: shot.chain, range: shot.range, width: shot.width, bounce: shot.bounce, cancel: shot.cancel, color: shot.color || C.WEAPONS[shot.kind].color, age: 0, hit: [] });
     if (p.cooldown <= 0 && G.bossDeath <= 0) {
-      p.cooldown += C.fireInterval(G.weapon, G.ship, G.owned.rate);
-      for (const shot of C.shots(G.weapon, G.level)) launch(p.x, p.y - 22, shot, 1);
+      G.weapon = C.missileKind(rs); p.cooldown += C.missileInterval(rs, G.ship, G.owned.rate);
+      for (const shot of C.missiles(G.level, rs)) launch(p.x, p.y - 22, shot, 1);
       G.muzzle = .06; sfx('shot');
     }
     if (G.bossDeath <= 0 && p.dead <= 0) stepCombos(dt, rs, power);
-    // 보조 무기: 직전에 쓰던 무기를 낮은 단계, 절반 화력으로 함께 쏜다.
-    if (G.sub && G.bossDeath <= 0) {
-      G.subT -= dt;
-      if (G.subT <= 0) { G.subT += C.fireInterval(G.sub, G.ship, G.owned.rate) * 1.7; for (const shot of C.shots(G.sub, C.subLevel(G.level))) launch(p.x, p.y - 14, shot, .5 + (G.owned.sub || 0) * .25); }
-    }
     // 지원기: 기체 양옆을 따라다니며 발칸을 쏜다.
     if (G.owned.option && G.bossDeath <= 0) {
       G.optionT -= dt;
@@ -537,17 +543,20 @@
         if (G.fx.length < 50) addFx('fx_hit', hx, s.y + rand(-4, 4), crit ? 40 : 22, { life: crit ? .16 : .1, grow: .5 });
         if (s.chain) {
           // 번개: 가까운 적으로 차례로 옮겨 붙는다.
-          let from = e, left = s.chain; const struck = [e];
+          // 초전도: 느려진 적이면 2번 더. 부식 전류: 옮겨 붙을 때 부식을 쌓고 피해 +50%.
+          const rs = s.rune, corrode = rs && rs.has('corrode'), boost = corrode ? 1.5 : 1;
+          let from = e, left = s.chain + (rs && rs.has('superconduct') && e.chill?.t > 0 ? 2 : 0); const struck = [e];
           while (left > 0) {
             let next = null, nearest = s.range * s.range;
             for (const other of targets) { if (other.hp <= 0 || struck.includes(other)) continue; const d = (other.x - from.x) ** 2 + (other.y - from.y) ** 2; if (d < nearest) { nearest = d; next = other; } }
             if (!next) break;
-            damageEnemy(next, dealt * .7); arc(from.x, from.y, next.x, next.y, s.color); struck.push(next); from = next; left -= 1;
+            damageEnemy(next, dealt * .7 * boost * acidTaken(next)); if (corrode) addAcid(next, 1, rs.power.acid); arc(from.x, from.y, next.x, next.y, C.RUNES.shock.color); struck.push(next); from = next; left -= 1;
           }
         }
         if (s.splash) {
           explode(s.x, s.y, s.splash, dealt * .6, s.color, targets, e);
-          if (s.shards) for (let i = 0; i < s.shards; i += 1) { const a = i / s.shards * Math.PI * 2 + .3; fresh.push({ x: s.x, y: s.y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 3.5, dmg: s.dmg * .3, pierce: 0, kind: 'plasma', shard: true, color: s.color, age: 0, hit: [e] }); }
+          // 서리와 함께면 터진 뒤에도 계속 꿰뚫고 나간다.
+          if (s.pierce > 0) { s.pierce -= 1; continue; }
           s.dead = true; break;
         }
         if (s.pierce > 0) s.pierce -= 1; else { s.dead = true; break; }
@@ -579,7 +588,7 @@
         if (G.bossDeath <= 0) {
           burst(boss.x, boss.y, '#ffffff', 60, 380); debris(boss.x, boss.y, 26); ring(boss.x, boss.y, 240, '#ffffff'); ring(boss.x, boss.y, 160, C.bossKind(boss).color);
           G.flash = .35; shake(16); sfx('boss'); G.chain += 5; G.chainT = 2.6; addScore(boss.score, boss.x, boss.y, '#f0abfc'); dropGems(boss.x, boss.y, 24);
-          dropItem(boss.x - 20, boss.y, 'power'); dropItem(boss.x + 20, boss.y, 'weapon'); dropItem(boss.x, boss.y + 26, 'rune'); addXp(C.bossXp(boss.tier), boss.x, boss.y); G.boss = null; G.pause = 1.5;
+          dropItem(boss.x - 20, boss.y, 'power'); dropItem(boss.x + 20, boss.y, 'rune'); dropItem(boss.x, boss.y + 26, 'rune'); addXp(C.bossXp(boss.tier), boss.x, boss.y); G.boss = null; G.pause = 1.5;
         }
       } else {
         for (const b of C.stepBoss(boss, boss.entering ? dt : tickStatus(boss, dt), G.pilots ? nearestShip(boss.x, boss.y + 300) : G.player, Math.random)) if (G.bullets.length < 220) G.bullets.push(b);
@@ -700,8 +709,7 @@
   const SECTORS = [{ name: '청색 성운', tint: '#164e63', planet: ['#7dd3fc', '#0c4a6e', '#bae6fd'] }, { name: '자홍 전선', tint: '#701a75', planet: ['#f0abfc', '#581c87', null] }, { name: '황금 회랑', tint: '#78350f', planet: ['#fcd34d', '#78350f', '#fde68a'] }];
   const sector = () => SECTORS[Math.floor((Math.max(1, G ? G.wave : 1) - 1) / 5) % SECTORS.length];
   function drawBackground() {
-    const base = ctx.createLinearGradient(0, 0, 0, H); base.addColorStop(0, '#0b1026'); base.addColorStop(1, '#05060f');
-    ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(layer('base', g => { const base = g.createLinearGradient(0, 0, 0, H); base.addColorStop(0, '#0b1026'); base.addColorStop(1, '#05060f'); g.fillStyle = base; g.fillRect(0, 0, W, H); }), 0, 0, W, H);
     if (!nebulaTile && nebula.complete && nebula.naturalWidth) {
       // 원본과 상하 반전본을 이어 붙여 끊김 없이 흐르게 한다.
       const w = W + 36, h = Math.round(w * nebula.naturalHeight / nebula.naturalWidth);
@@ -716,18 +724,17 @@
     ctx.fillStyle = body; ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.fill();
     if (look.planet[2]) { ctx.strokeStyle = look.planet[2]; ctx.globalAlpha = .32; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.7, radius * .34, -.35, 0, Math.PI * 2); ctx.stroke(); }
     ctx.restore();
-    const mood = ctx.createLinearGradient(0, 0, 0, H);
-    mood.addColorStop(0, rgba(look.tint, .42)); mood.addColorStop(.55, rgba(look.tint, .12)); mood.addColorStop(1, rgba(look.tint, .22));
-    ctx.fillStyle = mood; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(layer(`mood${look.tint}`, g => { const mood = g.createLinearGradient(0, 0, 0, H); mood.addColorStop(0, rgba(look.tint, .42)); mood.addColorStop(.55, rgba(look.tint, .12)); mood.addColorStop(1, rgba(look.tint, .22)); g.fillStyle = mood; g.fillRect(0, 0, W, H); }), 0, 0, W, H);
     stars.forEach((s, index) => {
       const twinkle = reduced ? 1 : .65 + Math.sin(clock * 3.3 + index * 1.7) * .35;
       if (s.size >= 3) { glow(s.x, s.y, '#a5f3fc', 5, .7 * twinkle); ctx.fillStyle = 'rgba(240,253,255,.95)'; ctx.fillRect(s.x - .75, s.y - (reduced ? .75 : 5), 1.5, reduced ? 1.5 : 7); }
       else { ctx.fillStyle = `rgba(203,213,225,${(.35 + s.size * .18) * twinkle})`; ctx.fillRect(s.x, s.y, s.size * .8, s.size * (reduced ? .8 : 1.6)); }
     });
-    const vignette = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, H * .74);
-    vignette.addColorStop(0, 'rgba(2,6,23,0)'); vignette.addColorStop(1, 'rgba(2,6,23,.55)');
-    ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(layer('vignette', g => { const vignette = g.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, H * .74); vignette.addColorStop(0, 'rgba(2,6,23,0)'); vignette.addColorStop(1, 'rgba(2,6,23,.55)'); g.fillStyle = vignette; g.fillRect(0, 0, W, H); }), 0, 0, W, H);
   }
+  /** 매 프레임 같은 그러데이션 판(바탕·색감·가장자리 어둠)은 반 해상도로 한 번만 그려 둔다. */
+  const layers = new Map();
+  function layer(id, paint) { let c = layers.get(id); if (!c) { c = makeCanvas(W / 2, H / 2); const g = c.getContext('2d'); g.scale(.5, .5); paint(g); layers.set(id, c); } return c; }
 
   const ENGINES = { power: [[-.14, .8], [0, .9], [.14, .8]], balanced: [[-.1, .6], [0, 1], [.1, .6]], speed: [[-.042, .9], [.042, .9]] };
   const THRUST = { power: '#f97316', balanced: '#38bdf8', speed: '#facc15' };
@@ -869,20 +876,29 @@
   }
   function drawItem(item) {
     if (item.kind === 'rune') { drawRuneItem(item); return; }
-    const weapon = item.kind === 'weapon' ? C.WEAPONS[itemWeapon(item)] : null;
+    const weapon = null;
     const color = item.kind === 'power' ? '#22d3ee' : weapon ? weapon.color : item.kind === 'life' ? '#fb7185' : '#c084fc';
     const label = item.kind === 'power' ? 'P' : weapon ? weapon.letter : item.kind === 'life' ? '♥' : 'B', pulse = reduced ? .5 : .5 + Math.sin(clock * 4.5 + item.x) * .5;
     ctx.save(); ctx.translate(item.x, item.y); glow(0, 0, color, 22 + pulse * 5, .55);
     ctx.save(); ctx.rotate(reduced ? 0 : clock * 1.4); ctx.strokeStyle = rgba(color, .8); ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    const icon = Art && Art.get(`ui-${item.kind}`);
+    if (icon) { iconBox(icon, color, 0, pulse); ctx.restore(); return; }
     const box = ctx.createLinearGradient(0, -11, 0, 11); box.addColorStop(0, '#ffffff'); box.addColorStop(.25, color); box.addColorStop(1, rgba(color, .75));
     ctx.fillStyle = box; rounded(-11, -11, 22, 22, 6); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, 1); ctx.restore();
+  }
+  /** FLUX 아이콘 상자: 어두운 유리판에 색 테두리, 아이콘은 살짝 떠오르며 커졌다 작아진다. turn은 판을 돌리는 각도(속성 상자는 마름모). */
+  function iconBox(icon, color, turn, pulse) {
+    ctx.save(); ctx.rotate(turn); ctx.fillStyle = 'rgba(2,6,23,.78)'; rounded(-12, -12, 24, 24, 6); ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+    const size = 25 + pulse * 3; ctx.drawImage(icon, -size / 2, -size / 2 - (reduced ? 0 : pulse * 1.5), size, size);
   }
   /** 속성 상자는 마름모 모양이고 1.4초마다 다른 속성을 보여 준다. */
   function drawRuneItem(item) {
     const rune = C.RUNES[itemRune(item)], pulse = reduced ? .5 : .5 + Math.sin(clock * 5 + item.x) * .5;
     ctx.save(); ctx.translate(item.x, item.y); glow(0, 0, rune.color, 24 + pulse * 6, .6);
     ctx.save(); ctx.rotate(reduced ? 0 : -clock * 1.2); ctx.strokeStyle = rgba(rune.color, .85); ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 6; i += 1) { const a = i * Math.PI / 3; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * 18, Math.sin(a) * 18); } ctx.closePath(); ctx.stroke(); ctx.restore();
+    const icon = Art && Art.get(`ui-${itemRune(item)}`);
+    if (icon) { iconBox(icon, rune.color, Math.PI / 4, pulse); ctx.restore(); return; }
     ctx.rotate(Math.PI / 4); const box = ctx.createLinearGradient(0, -11, 0, 11); box.addColorStop(0, '#ffffff'); box.addColorStop(.3, rune.color); box.addColorStop(1, rgba(rune.color, .7));
     ctx.fillStyle = box; rounded(-10, -10, 20, 20, 4); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.rotate(-Math.PI / 4);
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(rune.letter, 0, 1); ctx.restore();
@@ -915,7 +931,7 @@
       ctx.textAlign = 'center';
       if (rune) {
         ctx.globalAlpha = locked ? .35 : 1; if (!locked) glow(x + size / 2, top + size / 2, rune.color, 8 + slot.lv * 2, .5);
-        ctx.fillStyle = rune.color; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillText(rune.letter, x + size / 2, top + size / 2);
+        const icon = Art && Art.get(`ui-${slot.id}`); if (icon) ctx.drawImage(icon, x + 1, top + 1, size - 2, size - 2); else { ctx.fillStyle = rune.color; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillText(rune.letter, x + size / 2, top + size / 2); }
         for (let k = 0; k < (slot.lv || 1); k += 1) { ctx.fillRect(x + 3 + k * 3.2, top + size - 3.5, 2.2, 2); }
         ctx.globalAlpha = 1;
       } else if (locked) { ctx.fillStyle = 'rgba(148,163,184,.6)'; ctx.font = 'bold 8px system-ui, sans-serif'; ctx.fillText(`Lv${C.SLOT_LEVELS[i]}`, x + size / 2, top + size / 2 + 1); }
@@ -944,8 +960,9 @@
       ctx.fillText(`×${C.chainMultiplier(G.chain).toFixed(1)} · ${G.chain} CHAIN`, 12, 34); bar(12, 53, 96, 3, fresh, '#f59e0b', '#fde68a');
     }
     ctx.textAlign = 'right'; ctx.font = 'bold 13px system-ui, sans-serif';
-    for (let i = 0; i < Math.max(G.lives, C.SHIPS[G.ship].lives); i += 1) { ctx.fillStyle = i < G.lives ? '#fb7185' : 'rgba(148,163,184,.35)'; ctx.fillText('♥', W - 12 - i * 14, 10); }
-    for (let i = 0; i < G.bombs; i += 1) { glow(W - 18 - i * 14, 36, '#c084fc', 7, .9); ctx.fillStyle = '#e9d5ff'; ctx.beginPath(); ctx.arc(W - 18 - i * 14, 36, 4, 0, Math.PI * 2); ctx.fill(); }
+    const lifeIcon = Art && Art.get('ui-life'), bombIcon = Art && Art.get('ui-bomb');
+    for (let i = 0; i < Math.max(G.lives, C.SHIPS[G.ship].lives); i += 1) { if (lifeIcon) { ctx.globalAlpha = i < G.lives ? 1 : .25; ctx.drawImage(lifeIcon, W - 25 - i * 15, 8, 15, 15); ctx.globalAlpha = 1; continue; } ctx.fillStyle = i < G.lives ? '#fb7185' : 'rgba(148,163,184,.35)'; ctx.fillText('♥', W - 12 - i * 14, 10); }
+    for (let i = 0; i < G.bombs; i += 1) { if (bombIcon) { ctx.drawImage(bombIcon, W - 26 - i * 15, 28, 16, 16); continue; } glow(W - 18 - i * 14, 36, '#c084fc', 7, .9); ctx.fillStyle = '#e9d5ff'; ctx.beginPath(); ctx.arc(W - 18 - i * 14, 36, 4, 0, Math.PI * 2); ctx.fill(); }
     ctx.textAlign = 'center';
     if (boss && !boss.entering) {
       const kind = C.bossKind(boss), rage = C.bossEnraged(boss);
@@ -956,13 +973,11 @@
       if (boss.rest > 0 && G.bossDeath <= 0) { ctx.fillStyle = '#fde68a'; ctx.fillText(`다음 · ${C.ATTACK_NAMES[C.nextAttack(boss)]}`, W / 2, 38); }
     } else { ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#a5f3fc'; ctx.fillText(`WAVE ${G.wave}`, W / 2, 10); ctx.font = '11px system-ui'; ctx.fillStyle = '#94a3b8'; ctx.fillText(sector().name, W / 2, 28); }
     // 하단: 무기와 강화 단계
-    const weapon = C.WEAPONS[G.weapon];
-    ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillStyle = weapon.color; ctx.fillText(weapon.name, 12, H - 24);
-    const offset = ctx.measureText(weapon.name).width + 20;
+    const dom = C.dominantRune(runeNow()), label = `${dom ? C.RUNES[dom].name : '기본'} 미사일`, weapon = { color: C.missileColor(runeNow()) };
+    ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillStyle = weapon.color; ctx.fillText(label, 12, H - 24);
+    const offset = ctx.measureText(label).width + 20;
     for (let i = 0; i < C.MAX_LEVEL - 1; i += 1) { ctx.fillStyle = i < G.level ? weapon.color : 'rgba(148,163,184,.3)'; rounded(offset + i * 11, H - 22, 8, 8, 2); ctx.fill(); }
-    if (G.sub) { const subWeapon = C.WEAPONS[G.sub]; ctx.fillStyle = rgba(subWeapon.color, .85); ctx.font = '11px system-ui, sans-serif'; ctx.fillText(`+ ${subWeapon.name}`, offset + 82, H - 23); ctx.font = 'bold 12px system-ui, sans-serif'; }
-    const stars = masteryTier(G.weapon); if (stars) { ctx.fillStyle = '#fde68a'; ctx.fillText('★'.repeat(stars), 12, H - 40); }
-    if (G.pilots) for (const c of G.pilots) { if (c === G.curPilot || c.gone) continue; const w = C.WEAPONS[c.weapon]; ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.fillStyle = w.color; ctx.fillText(`${c.name || '동료'} · ${w.name} ${c.level >= C.MAX_LEVEL ? 'EX' : 'Lv' + c.level} · 💣${c.bombs}`, W - 12, H - 66); ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; }
+    if (G.pilots) for (const c of G.pilots) { if (c === G.curPilot || c.gone) continue; const cs = C.runeSetup(c.runes || [], runeOpen()), cd = C.dominantRune(cs), w = { color: C.missileColor(cs), name: `${cd ? C.RUNES[cd].name : '기본'} 미사일` }; ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.fillStyle = w.color; ctx.fillText(`${c.name || '동료'} · ${w.name} ${c.level >= C.MAX_LEVEL ? 'EX' : 'Lv' + c.level} · 💣${c.bombs}`, W - 12, H - 66); ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; }
     const ex = G.level >= C.MAX_LEVEL; if (ex) glow(offset + 67, H - 18, '#fef08a', 12, reduced ? .6 : .5 + Math.sin(clock * 6) * .3);
     ctx.fillStyle = ex ? '#fef08a' : 'rgba(148,163,184,.4)'; ctx.fillText('EX', offset + 58, H - 24);
     drawRunes();
@@ -1044,8 +1059,9 @@
   function showOverlay(mode) {
     overlay.classList.toggle('hidden', !mode);
     shipPanel.classList.toggle('hidden', mode !== 'title' && mode !== 'over');
-    upgradePanel.classList.toggle('hidden', mode !== 'upgrade');
-    startBtn.classList.toggle('hidden', mode === 'upgrade');
+    const picking = mode === 'upgrade' || mode === 'socket';
+    upgradePanel.classList.toggle('hidden', !picking);
+    startBtn.classList.toggle('hidden', picking);
     quitBtn.classList.toggle('hidden', mode !== 'pause' && !(net && mode === 'over'));
     const coopP = el('coopPanel'), coopB = el('coopBtn');
     el('roomBox')?.classList.toggle('hidden', !!net || (mode !== 'title' && mode !== 'over'));
@@ -1055,13 +1071,14 @@
     if (mode === 'title') { overlayTitle.textContent = '1945EX'; overlayText.textContent = `기체를 고르고 출격하세요. 최고 ${best.toLocaleString('en-US')}점`; startBtn.textContent = '출격'; }
     else if (mode === 'pause') { overlayTitle.textContent = '일시정지'; overlayText.textContent = `점수 ${G.score.toLocaleString('en-US')} · 웨이브 ${G.wave}`; startBtn.textContent = '계속하기'; }
     else if (mode === 'upgrade') { overlayTitle.textContent = '보스 격파'; overlayText.textContent = '강화 하나를 고르세요.'; }
+    else if (mode === 'socket') { overlayTitle.textContent = '속성 칸이 가득 찼습니다'; overlayText.textContent = `새 속성: ${C.RUNES[G.pendingRune].name} (${C.RUNES[G.pendingRune].trait}). 뺄 속성을 고르세요.`; }
     else if (mode === 'over') {
       overlayTitle.textContent = `게임 오버 · ${C.grade(G.score)}`; startBtn.textContent = net ? (net.host ? '같은 짝으로 다시 출격' : '방장을 기다리는 중') : '다시 출격'; startBtn.disabled = !!net && !net.host; quitBtn.textContent = net ? '방 나가기' : '그만하기';
       if (net) shipPanel.classList.add('hidden');
       overlayText.textContent = `점수 ${G.score.toLocaleString('en-US')} · 최고 ${best.toLocaleString('en-US')} · 웨이브 ${G.wave} · 격추 ${G.kills} · 최대 ${G.bestChain} 연쇄`;
       say(`게임 오버. 점수 ${G.score}`);
     }
-    if (mode && mode !== 'upgrade') startBtn.focus({ preventScroll: true });
+    if (mode && !picking) startBtn.focus({ preventScroll: true });
   }
   function syncControls() {
     const playing = state === 'playing';
@@ -1083,7 +1100,13 @@
 
   shipPanel.querySelectorAll('.ship-choice').forEach(button => {
     const art = button.querySelector('canvas');
-    if (art) Sprites.render(art.getContext('2d'), `player-${button.dataset.ship}`, art.width, art.height);
+    if (art) {
+      // 기체 고르기 카드: 코드 그림을 먼저 그리고, FLUX 그림이 받아지면 바꿔 그린다.
+      const key = `player-${button.dataset.ship}`, g = art.getContext('2d');
+      Sprites.render(g, key, art.width, art.height);
+      const swap = tries => { const img = Art && Art.get(key); if (img) { g.clearRect(0, 0, art.width, art.height); g.drawImage(img, 0, 0, art.width, art.height); } else if (tries > 0) setTimeout(() => swap(tries - 1), 250); };
+      swap(40);
+    }
     button.setAttribute('aria-pressed', String(button.dataset.ship === selectedShip));
     button.addEventListener('click', () => {
       selectedShip = button.dataset.ship; store.set('spaceShooterShip', selectedShip);
@@ -1101,7 +1124,7 @@
   // ---------- 입력 ----------
   document.addEventListener('keydown', event => {
     if (event.target?.matches?.('input, select, textarea')) return;
-    if (state === 'upgrade' && /^(Digit|Numpad)[1-3]$/.test(event.code)) { event.preventDefault(); if (!event.repeat) upgradePanel.children[Number(event.code.slice(-1)) - 1]?.click(); return; }
+    if ((state === 'upgrade' || state === 'socket') && /^(Digit|Numpad)[1-6]$/.test(event.code)) { event.preventDefault(); if (!event.repeat) upgradePanel.children[Number(event.code.slice(-1)) - 1]?.click(); return; }
     if (event.target?.closest?.('button') && ['Space', 'Enter'].includes(event.code)) return;
     keys[event.code] = true;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(event.code)) event.preventDefault();
@@ -1209,11 +1232,11 @@
   let serial = 0;
   function snapshot() {
     const pilots = G.pilots.map(c => { const get = k => c === G.curPilot ? G[k] : c[k], q = get('player');
-      return { pid: c.pid, gone: !!c.gone, weapon: get('weapon'), level: get('level'), sub: get('sub'), bombs: get('bombs'), shield: get('shield'), runes: get('runes'), beam: get('beam'), storm: get('storm'), muzzle: get('muzzle'),
+      return { pid: c.pid, gone: !!c.gone, weapon: get('weapon'), level: get('level'), bombs: get('bombs'), shield: get('shield'), runes: get('runes'), beam: get('beam'), storm: get('storm'), muzzle: get('muzzle'),
         p: { x: q.x, y: q.y, tilt: q.tilt, invuln: q.invuln, dead: q.dead } }; });
     for (const e of G.enemies) e.nid ??= ++serial;
     return { tm: Math.round(performance.now()), state, score: G.score, wave: G.wave, lives: G.lives, chain: G.chain, chainT: G.chainT, bestChain: G.bestChain, kills: G.kills, pilotLevel: G.pilotLevel, xp: G.xp, time: G.time, bossDeath: G.bossDeath, flash: G.flash, hurt: G.hurt,
-      pb: !!G.plan?.boss, pn: G.plan?.events.length || 0, pi: G.planI, up: state === 'upgrade' ? G.upChoices : null, owned: G.owned, mastery: G.mastery,
+      pb: !!G.plan?.boss, pn: G.plan?.events.length || 0, pi: G.planI, up: state === 'upgrade' ? G.upChoices : null, owned: G.owned,
       pilots, enemies: G.enemies.map(e => { const o = {}; for (const k in e) if (typeof e[k] !== 'object' || e[k] === null) o[k] = e[k]; o.fx = [e.burn?.t > 0 ? 1 : 0, e.chill?.t > 0 ? 1 : 0, e.acid?.t > 0 ? e.acid.n : 0]; return o; }), boss: G.boss,
       bullets: G.bullets.map(b => [b.x, b.y, b.vx, b.vy, b.r, b.kind, b.color, b.fuse || 0]), items: G.items.map(i => ({ x: i.x, y: i.y, kind: i.kind, age: i.age, cycle: i.cycle })),
       gems: G.gems.slice(0, 60).map(g => [g.x, g.y, g.vx, g.vy, g.age]) };
@@ -1227,10 +1250,10 @@
     const s = m.g; if (!s || !G?.pilots || !Array.isArray(s.pilots)) return;
     const t = typeof s.tm === 'number' ? s.tm / 1000 : undefined, lead = Smooth.lead(net.conn);
     for (const k of ['score', 'wave', 'lives', 'chain', 'chainT', 'bestChain', 'kills', 'pilotLevel', 'xp', 'time', 'bossDeath', 'flash', 'hurt']) if (typeof s[k] === 'number') G[k] = s[k];
-    G.plan = { boss: !!s.pb, events: { length: s.pn | 0 } }; G.planI = s.pi | 0; G.owned = s.owned || {}; G.mastery = s.mastery || {};
+    G.plan = { boss: !!s.pb, events: { length: s.pn | 0 } }; G.planI = s.pi | 0; G.owned = s.owned || {};
     for (const q of s.pilots) {
       const c = G.pilots.find(x => x.pid === q.pid); if (!c) continue; const own = c === G.curPilot, set = (k, v) => { c[k] = v; if (own) G[k] = v; };
-      for (const k of ['weapon', 'level', 'sub', 'bombs', 'shield', 'beam', 'storm', 'muzzle']) set(k, q[k] ?? null);
+      for (const k of ['weapon', 'level', 'bombs', 'shield', 'beam', 'storm', 'muzzle']) set(k, q[k] ?? null);
       set('runes', Array.isArray(q.runes) ? q.runes.slice(0, C.RUNE_SLOTS).map(r => r && C.RUNES[r.id] ? { id: r.id, at: r.at | 0, lv: clamp(r.lv | 0, 1, C.RUNE_MAX) } : null) : [null, null, null, null, null]);
       c.gone = q.gone; const p = own ? G.player : c.player; p.invuln = q.p.invuln; p.dead = q.p.dead;
       if (!own) { Smooth.track(p, q.p.x, q.p.y, t, p, lead); p.tilt = q.p.tilt; }
@@ -1282,7 +1305,7 @@
     eachPilot(() => {
       const p = G.player; G.muzzle = Math.max(0, G.muzzle - dt); if (p.dead > 0 || G.bossDeath > 0) return;
       p.cooldown -= dt;
-      if (p.cooldown <= 0) { p.cooldown += C.fireInterval(G.weapon, G.ship, G.owned.rate); for (const shot of C.shots(G.weapon, G.level)) if (G.shots.length < 300) G.shots.push({ x: p.x + shot.dx, y: p.y - 22, vx: shot.vx, vy: shot.vy, r: shot.r, kind: shot.kind, width: shot.width, pierce: shot.pierce, color: C.WEAPONS[shot.kind].color, age: 0, hit: [] }); G.muzzle = .06; if (isLocal()) sfx('shot'); }
+      if (p.cooldown <= 0) { const rs = runeNow(); p.cooldown += C.missileInterval(rs, G.ship, G.owned.rate); for (const shot of C.missiles(G.level, rs)) if (G.shots.length < 300) G.shots.push({ x: p.x + shot.dx, y: p.y - 22, vx: shot.vx, vy: shot.vy, r: shot.r, kind: shot.kind, pierce: shot.pierce, color: shot.color, age: 0, hit: [] }); G.muzzle = .06; if (isLocal()) sfx('shot'); }
     });
     const targets = G.boss ? [...G.enemies, G.boss] : G.enemies;
     for (const s of G.shots) {
@@ -1309,6 +1332,7 @@
   window.ShooterGame = {
     get state() { return state; }, get run() { return G; }, get best() { return best; },
     start(ship) { if (ship && C.SHIPS[ship]) selectedShip = ship; startGame(); }, update, draw, startWave, useBomb, hitPlayer, pickUpgrade, togglePause, toTitle,
+    pickSocket, get pendingRune() { return G && G.pendingRune; },
     give(kind, pick) { collect({ kind, age: 0, cycle: [pick || (kind === 'rune' ? 'fire' : G.weapon)] }); },
     xp(amount) { addXp(amount, G.player.x, G.player.y); }, runeSetup: () => runeNow(),
     spawn(type, x, y, extra) { const e = C.makeEnemy(type, G.wave, x, y, extra); G.enemies.push(e); return e; },

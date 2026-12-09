@@ -63,10 +63,11 @@ const root = path.resolve(__dirname, '..');
     await run(() => { const G = ShooterGame.run; G.plan = { boss: false, events: [{ t: 99, type: 'grunt', x: 0, y: 0 }] }; G.planI = 0; G.planT = 0; G.gems = []; G.items = [{ x: G.player.x, y: G.player.y - 30, kind: 'power', age: 0, cycle: ['spread'] }]; });
     await tick(.5);
     assert.equal(await run(() => ShooterGame.run.level), 2);
-    await run(() => { const G = ShooterGame.run; G.weapon = 'vulcan'; G.items = [{ x: G.player.x, y: G.player.y - 30, kind: 'weapon', age: 1.5, cycle: ['laser', 'spread', 'wave'] }]; });   // 1.4초가 지나 두 번째 무기로 바뀐 상자
+    await run(() => { const G = ShooterGame.run; G.runes = [null, null, null, null, null]; G.items = [{ x: G.player.x, y: G.player.y - 30, kind: 'rune', age: 1.5, cycle: ['frost', 'shock', 'acid'] }]; });   // 1.4초가 지나 두 번째 속성으로 바뀐 상자
     await tick(.4);
-    assert.equal(await run(() => ShooterGame.run.weapon), 'spread');
-    pass('강화 아이템과 무기 교체 아이템');
+    assert.deepEqual(await run(() => [ShooterGame.run.runes[0]?.id, ShooterGame.run.weapon]), ['shock', 'chain']);   // 전격 미사일이 된다
+    await run(() => { ShooterGame.run.runes = [null, null, null, null, null]; });
+    pass('파워 아이템과 속성 상자');
 
     await run(() => { const G = ShooterGame.run; G.player.invuln = 0; G.level = 3; G.chain = 9; G.bullets = [{ x: G.player.x, y: G.player.y, vx: 0, vy: 0, r: 5 }]; });
     await tick(.05);
@@ -86,47 +87,45 @@ const root = path.resolve(__dirname, '..');
     assert.match(await page.locator('#bombBtn').textContent(), /1/);
     pass('봄은 적탄을 보석으로 바꾼다');
 
-    // 무기: 교체하면 직전 무기가 보조 무기가 되고, 6단계에서 EX가 된다.
-    await run(() => { const G = ShooterGame.run; G.enemies = []; G.weapon = 'vulcan'; G.sub = null; G.level = 5; G.items = [{ x: G.player.x, y: G.player.y - 30, kind: 'weapon', age: 0, cycle: ['chain'] }]; });
-    await tick(.4);
-    assert.deepEqual(await run(() => [ShooterGame.run.weapon, ShooterGame.run.sub]), ['chain', 'vulcan']);
-    await tick(.6);
-    assert.ok(await run(() => ShooterGame.run.shots.some(s => s.kind === 'vulcan') && ShooterGame.run.shots.some(s => s.kind === 'chain')));
-    await run(() => ShooterGame.give('power'));
+    // 파워 6단계는 EX(날개 미사일)
+    await run(() => { const G = ShooterGame.run; G.enemies = []; G.level = 5; G.runes = [null, null, null, null, null]; ShooterGame.give('power'); });
     assert.equal(await run(() => ShooterGame.run.level), 6);
     await run(() => ShooterGame.give('power'));
     assert.equal(await run(() => ShooterGame.run.level), 6);
-    pass('보조 무기와 EX 단계');
+    pass('파워 단계와 EX');
 
-    await run(() => { const G = ShooterGame.run; G.shots = []; G.sub = null; G.player.x = 240; const a = ShooterGame.spawn('armored', 240, 300, { move: 'hover', holdY: 300 }), b = ShooterGame.spawn('armored', 300, 280, { move: 'hover', holdY: 280 }); a.hp = a.maxHp = b.hp = b.maxHp = 900; });
+    // 속성 특성이 한 발에 겹친다: 전격은 옆 적으로, 화염은 폭발로 닿는다.
+    await run(() => { const G = ShooterGame.run; G.shots = []; G.level = 1; G.pilotLevel = 6; G.runes = [{ id: 'shock', at: 1, lv: 2 }, null, null, null, null]; G.player.x = 240; const a = ShooterGame.spawn('armored', 240, 300, { move: 'hover', holdY: 300, leaveAt: 99 }), b = ShooterGame.spawn('armored', 300, 280, { move: 'hover', holdY: 280, leaveAt: 99 }); a.hp = a.maxHp = b.hp = b.maxHp = 900; a.fire = b.fire = 99; });
     await tick(1);
-    assert.ok(await run(() => ShooterGame.run.enemies.every(e => e.hp < 900)));   // 번개가 옆의 적으로 옮겨 붙었다
-    await run(() => { const G = ShooterGame.run; G.weapon = 'plasma'; G.shots = []; G.enemies.forEach(e => { e.hp = 900; }); });
+    assert.ok(await run(() => ShooterGame.run.enemies.every(e => e.hp < 900)));   // 전류가 옆의 적으로 옮겨 붙었다
+    await run(() => { const G = ShooterGame.run; G.runes = [{ id: 'fire', at: 1, lv: 3 }, null, null, null, null]; G.shots = []; G.enemies.forEach((e, i) => { e.hp = 900; e.burn = null; e.chill = null; e.acid = null; e.x = 240 + i * 45; e.y = 300; e.move = 'still'; e.speed = 0; }); });
     await tick(1.5);
     assert.ok(await run(() => ShooterGame.run.enemies.every(e => e.hp < 900)));   // 폭발이 옆의 적까지 닿았다
-    pass('번개 연쇄와 플라즈마 폭발');
+    await run(() => { const G = ShooterGame.run; G.runes = [{ id: 'fire', at: 1, lv: 1 }, { id: 'frost', at: 2, lv: 2 }, { id: 'acid', at: 3, lv: 1 }, null, null]; });
+    assert.deepEqual(await run(() => { const s = ShooterCore.missiles(1, ShooterGame.runeSetup())[0]; return [s.splash > 0, s.pierce, s.homing > 0]; }), [true, 2, true]);
+    pass('속성 특성이 한 미사일에 겹친다');
 
-    for (const weapon of await run(() => ShooterCore.WEAPON_KEYS)) {
-      const left = await run(w => { const G = ShooterGame.run; G.weapon = w; G.bombs = 1; G.shots = []; G.player.invuln = 0; G.player.x = 240; G.player.y = 540; G.enemies = []; for (const x of [200, 280]) { const e = ShooterGame.spawn('armored', x, 300, { move: 'hover', holdY: 300 }); e.hp = e.maxHp = 900; } ShooterGame.useBomb(); return G.bombs; }, weapon);
-      assert.equal(left, 0, weapon);
-      assert.ok(await run(() => ShooterGame.run.fx.some(f => f.name === 'fx_bomb')), weapon);   // 봄 그림 이펙트
+    for (const rune of [null, ...await run(() => ShooterCore.RUNE_KEYS)]) {
+      const left = await run(r => { const G = ShooterGame.run; G.runes = [r ? { id: r, at: 1, lv: 1 } : null, null, null, null, null]; G.bombs = 1; G.shots = []; G.player.invuln = 0; G.player.x = 240; G.player.y = 540; G.enemies = []; for (const x of [200, 280]) { const e = ShooterGame.spawn('armored', x, 300, { move: 'hover', holdY: 300 }); e.hp = e.maxHp = 900; e.fire = 99; } ShooterGame.useBomb(); return G.bombs; }, rune);
+      assert.equal(left, 0, rune);
+      assert.ok(await run(() => ShooterGame.run.fx.some(f => f.name === 'fx_bomb')), rune);   // 봄 그림 이펙트
       await tick(1.6);
-      assert.ok(await run(() => ShooterGame.run.enemies.some(e => e.hp < 885)), weapon);   // 기본 피해 15보다 더 들어갔다
+      assert.ok(await run(() => ShooterGame.run.enemies.some(e => e.hp < 885)), rune);   // 기본 피해 15보다 더 들어갔다
     }
-    pass('무기 7종마다 다른 봄');
-
-    await run(() => { const G = ShooterGame.run; G.weapon = 'laser'; G.mastery = { laser: 14 }; G.enemies = []; G.shots = []; G.beam = null; G.storm = null; ShooterGame.spawn('grunt', G.player.x, 300, { move: 'hover', holdY: 300 }).hp = 1; });
-    await tick(1);
-    assert.equal(await run(() => ShooterCore.masteryTier(ShooterGame.run.mastery.laser)), 1);
-    await run(() => { const G = ShooterGame.run; G.enemies = []; G.bullets = []; G.bombs = 2; G.weapon = 'vulcan'; G.gems = []; });
-    pass('무기 숙련');
+    await run(() => { const G = ShooterGame.run; G.enemies = []; G.bullets = []; G.bombs = 2; G.gems = []; G.runes = [null, null, null, null, null]; G.beam = null; G.storm = null; });
+    pass('속성마다 다른 봄');
 
     // 비행사 레벨과 속성 각인
     const runeIds = () => run(() => ShooterGame.run.runes.map(r => r && `${r.id}${r.lv}`));
     await run(() => { const G = ShooterGame.run; G.pilotLevel = 1; G.xp = 0; G.runes = [null, null, null, null, null]; ShooterGame.give('rune', 'fire'); ShooterGame.give('rune', 'fire'); });
     assert.deepEqual(await runeIds(), ['fire2', null, null, null, null]);   // 가진 속성은 강화
     await run(() => ShooterGame.give('rune', 'frost'));
-    assert.deepEqual(await runeIds(), ['frost1', null, null, null, null]);   // 1칸뿐이라 바뀐다
+    assert.deepEqual(await run(() => [ShooterGame.state, ShooterGame.pendingRune, document.querySelectorAll('#upgradeChoices button').length]), ['socket', 'frost', 2]);   // 칸이 가득: 뺄 속성을 고른다
+    await page.locator('#upgradeChoices button').last().click();   // 새 속성 버리기
+    assert.deepEqual([await run(() => ShooterGame.state), await runeIds()], ['playing', ['fire2', null, null, null, null]]);
+    await run(() => ShooterGame.give('rune', 'frost'));
+    await page.keyboard.press('Digit1');   // 화염 빼기
+    assert.deepEqual(await runeIds(), ['frost1', null, null, null, null]);
     assert.deepEqual(await run(() => { const G = ShooterGame.run; ShooterGame.xp(ShooterCore.xpToNext(1) + ShooterCore.xpToNext(2)); return [G.pilotLevel, ShooterCore.runeSlotsOpen(G.pilotLevel)]; }), [3, 2]);
     assert.deepEqual(await run(() => { ShooterGame.give('rune', 'fire'); return ShooterGame.runeSetup().synergies; }), ['steam']);
     await run(() => { const G = ShooterGame.run; G.enemies = []; G.shots = []; G.bullets = []; const e = ShooterGame.spawn('armored', G.player.x, 260, { move: 'hover', holdY: 260, leaveAt: 99 }); e.hp = e.maxHp = 400; e.fire = 99; });
@@ -184,18 +183,19 @@ const root = path.resolve(__dirname, '..');
 
     // 2분 자동 진행: 값이 깨지거나 개체가 한도를 넘지 않는지 본다.
     const sim = await run(() => {
-      const S = ShooterGame; let maxBullets = 0, maxParticles = 0;
+      const S = ShooterGame; let maxBullets = 0, maxParticles = 0, sockets = 0;
       for (let i = 0; i < 120 * 60; i += 1) {
         if (S.state === 'over') S.start('balanced');
         if (S.state === 'upgrade') { S.pickUpgrade('damage'); continue; }
+        if (S.state === 'socket') { S.pickSocket(0); sockets += 1; continue; }
         const G = S.run; G.player.x = 240 + Math.sin(i / 40) * 180; if (i % 600 === 0) G.player.invuln = 6;
         S.update(1 / 60); if (i % 30 === 0) S.draw();
         maxBullets = Math.max(maxBullets, G.bullets.length); maxParticles = Math.max(maxParticles, G.particles.length);
       }
-      const G = S.run; return { maxBullets, maxParticles, finite: [G.player.x, G.player.y, G.score, G.time].every(Number.isFinite), wave: G.wave };
+      const G = S.run; return { maxBullets, maxParticles, finite: [G.player.x, G.player.y, G.score, G.time].every(Number.isFinite), wave: G.wave, sockets, runes: G.runes.filter(Boolean).map(r => r.id + r.lv).join(' '), level: G.pilotLevel };
     });
     assert.ok(sim.finite && sim.maxBullets <= 260 && sim.maxParticles <= 300, JSON.stringify(sim));
-    pass(`2분 자동 진행 (웨이브 ${sim.wave}, 적탄 최대 ${sim.maxBullets})`);
+    pass(`2분 자동 진행 (웨이브 ${sim.wave}, 레벨 ${sim.level}, 속성 ${sim.runes || '없음'}, 칸 고르기 ${sim.sockets}번, 적탄 최대 ${sim.maxBullets})`);
     assert.deepEqual(page.errors, []);
     pass('스크립트 오류 없음');
 

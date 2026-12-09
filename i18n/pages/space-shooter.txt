@@ -6,8 +6,8 @@
 1945EX, 우주 슈팅 게임, 슈팅 게임, 비행기 슈팅, 탄막 게임, 세로 스크롤 슈팅, 브라우저 게임, 온라인 PC게임, 미니게임, partygame
 1945EX, space shooter, shooting game, plane shooter, bullet hell, vertical scrolling shooter, browser game, free online game, mini game, partygame
 
-1945EX · 비행기 슈팅 게임 | PartyGame
-1945EX · Free Plane Shooter Game | PartyGame
+1945EX · 비행기 슈팅 게임 | 무료 온라인 멀티 오락실
+1945EX · Free Plane Shooter Game | Free Online Multiplayer Arcade
 
 기체를 조종해 적을 격추하고 웨이브와 보스를 돌파하는 세로 스크롤 슈팅 게임
 Fly your plane, shoot down enemies and break through waves and bosses in a vertical-scrolling shooter
@@ -39,20 +39,20 @@ Move
 마우스, 터치 드래그, 방향키·WASD. Shift를 누르면 느리게 움직이고 피격 지점이 보입니다.
 Mouse, touch drag, arrow keys or WASD. Hold Shift to move slowly and see your hitbox.
 
-무기 7종
-7 weapons
+속성 미사일
+Rune missile
 
-발칸·스프레드·레이저·미사일·플라즈마·번개·파동. 글자가 바뀌는 상자를 먹으면 교체되고, 직전에 쓰던 무기는 보조 무기로 함께 나갑니다.
-Vulcan, Spread, Laser, Missile, Plasma, Lightning and Wave. Grab the box with the changing letter to switch; your previous weapon keeps firing as a sub-weapon.
+무기는 하나, 미사일입니다. 마름모 상자를 먹으면 그 순간 보이는 속성(화염 폭발·서리 관통·전격 연쇄·부식 유도·파편 산탄)이 미사일에 붙고, 여러 속성을 넣으면 특성이 한 발에 겹칩니다. 가진 속성을 또 먹으면 5단계까지 강해지고, 칸이 가득 차면 뺄 속성을 직접 고릅니다.
+You have one weapon: your missile. Grab a diamond box to add the rune it shows at that moment (Fire blast, Frost pierce, Shock chain, Acid homing or Shard spread); several runes stack their traits in every shot. Grabbing a rune you already have raises it up to level 5, and when the slots are full you pick which rune to drop.
 
-화력
-Firepower
+파워
+Power
 
-P 또는 같은 무기 상자로 5단계까지 오르고, 한 번 더 먹으면 무기 성질이 바뀌는 EX 단계가 됩니다. 한 무기로 많이 격추하면 숙련(★)이 올라 피해가 늘어납니다. 피격되면 한 단계 내려갑니다.
-P or a box of the same weapon raises it up to level 5; one more gives the EX level, which changes how the weapon works. Many kills with one weapon raise its mastery (★) for more damage. Getting hit drops one level.
+P를 먹으면 미사일 줄 수와 피해가 5단계까지 오르고, 한 번 더 먹으면 날개 미사일이 붙는 EX 단계가 됩니다. 피격되면 한 단계 내려갑니다.
+P adds missiles and damage up to level 5; one more gives the EX level with wing missiles. Getting hit drops one level.
 
-B 키 또는 버튼. 적탄을 모두 점수로 바꾸고, 지금 무기에 맞는 큰 공격이 나갑니다.
-B key or button. Turns every enemy bullet into points and fires a big attack that suits your weapon.
+B 키 또는 버튼. 적탄을 모두 점수로 바꾸고, 가장 높은 단계의 속성에 맞는 큰 공격이 나갑니다.
+B key or button. Turns every enemy bullet into points and fires a big attack that suits your highest-level rune.
 
 연쇄
 Chain
@@ -66,8 +66,8 @@ Appears every 5 waves. Beat it to pick one upgrade, such as a wingman, piercing 
 💣 봄 2
 💣 Bomb 2
 
-속성 각인
-Runes
+속성 조합
+Rune combos
 
-격추하면 비행사 레벨이 오르고, 레벨 3·6·10·15에서 속성 칸이 하나씩 열려 최대 5칸이 됩니다. 마름모 상자를 먹으면 그 순간 보이는 속성(화염·서리·전격·부식·파편)이 칸에 들어가고, 가진 속성을 또 먹으면 그 속성이 5단계까지 강해집니다. 속성 2~5개의 조합 26가지가 모두 다른 효과를 냅니다.
-Kills raise your pilot level; levels 3, 6, 10 and 15 each open one more rune slot, up to 5. Grab a diamond box to set the rune it shows at that moment (Fire, Frost, Shock, Acid or Shard); grabbing a rune you already have raises it up to level 5. All 26 combinations of 2 to 5 runes have their own effect.
+격추하면 비행사 레벨이 오르고, 레벨 3·6·10·15에서 속성 칸이 하나씩 열려 최대 5칸이 됩니다. 속성 2~5개의 조합 26가지가 모두 다른 효과를 냅니다.
+Kills raise your pilot level; levels 3, 6, 10 and 15 each open one more rune slot, up to 5. All 26 combinations of 2 to 5 runes have their own effect.

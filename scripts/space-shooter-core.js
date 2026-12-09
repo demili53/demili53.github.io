@@ -16,6 +16,7 @@
     balanced: { name: '균형형', note: '라이프 +1', speed: 330, damage: 1, rate: 1, lives: 4 },
     speed: { name: '스피드형', note: '속도·연사 +20%', speed: 400, damage: .85, rate: .82, lives: 3 }
   };
+  /** 미사일 모양 6가지. 무기를 고르는 게 아니라, 가장 높은 단계의 속성이 미사일 모양과 봄 마무리를 정한다(속성이 없으면 vulcan). */
   const WEAPONS = {
     vulcan: { name: '발칸', letter: 'V', color: '#67e8f9', interval: .11, note: '정면 집중 연사', ex: '날개 사격 추가', bomb: '전방위 탄막' },
     spread: { name: '스프레드', letter: 'S', color: '#fde047', interval: .17, note: '넓게 퍼지는 산탄', ex: '벽에 튕기는 탄', bomb: '도탄 산탄' },
@@ -26,45 +27,6 @@
     wave: { name: '파동', letter: 'W', color: '#f0abfc', interval: .26, note: '폭넓게 훑는 관통 파동', ex: '적탄을 지움', bomb: '대파동' }
   };
   const WEAPON_KEYS = Object.keys(WEAPONS);
-
-  /** 한 번 발사할 때 나가는 탄 목록. dx는 기체 중심에서의 가로 위치. 단계 6은 무기마다 성질이 바뀌는 EX 단계다. */
-  function shots(weapon, level) {
-    const lv = clamp(Math.round(level), 1, MAX_LEVEL), ex = lv >= MAX_LEVEL, out = [];
-    const add = (dx, vx, vy, r, dmg, extra) => out.push(Object.assign({ dx, vx, vy, r, dmg, pierce: 0, kind: weapon }, extra));
-    if (weapon === 'spread') {
-      const count = [3, 5, 5, 7, 7, 9][lv - 1];
-      for (let i = 0; i < count; i += 1) { const n = i - (count - 1) / 2; add(n * 4, n * 62, -560 + Math.abs(n) * 12, 4.5, lv >= 3 ? 1.3 : 1, ex ? { bounce: 2 } : null); }
-    } else if (weapon === 'laser') {
-      const lanes = [1, 1, 2, 2, 3, 3][lv - 1];
-      for (let i = 0; i < lanes; i += 1) add((i - (lanes - 1) / 2) * (ex ? 16 : 12), 0, -900, ex ? 6 : 3.5, 1.4 + lv * .3, { pierce: ex ? 99 : 3 + lv });
-    } else if (weapon === 'missile') {
-      const count = [2, 2, 4, 4, 6, 6][lv - 1];
-      for (let i = 0; i < count; i += 1) { const n = i - (count - 1) / 2; add(n * 10, n * 70, -260, 5, 2.2 + lv * .2, Object.assign({ homing: 4 + lv * .4, speed: 430 + lv * 15 }, ex ? { splash: 46 } : null)); }
-      add(0, 0, -640, 3.5, 1, { kind: 'vulcan' });
-    } else if (weapon === 'plasma') {
-      const count = [1, 1, 2, 2, 3, 3][lv - 1];
-      for (let i = 0; i < count; i += 1) { const n = i - (count - 1) / 2; add(n * 20, n * 46, -390, 8 + lv * .7, 3.6 + lv * 1.1, Object.assign({ splash: 42 + lv * 6 }, ex ? { shards: 6 } : null)); }
-    } else if (weapon === 'chain') {
-      const count = lv >= 4 ? 2 : 1;
-      for (let i = 0; i < count; i += 1) add((i - (count - 1) / 2) * 16, 0, -780, 5, 1.4 + lv * .32, { chain: ex ? 5 : 1 + Math.floor(lv / 2), range: ex ? 170 : 110 + lv * 6 });
-    } else if (weapon === 'wave') {
-      add(0, 0, -520, 6, 1.5 + lv * .4, Object.assign({ pierce: 99, width: 18 + lv * 6 }, ex ? { cancel: true } : null));
-      if (lv >= 4) for (const side of [-1, 1]) add(side * 8, side * 150, -480, 6, .9 + lv * .15, { pierce: 99, width: 14 + lv * 2 });
-    } else {
-      const lanes = Math.min(lv, 5);
-      for (let i = 0; i < lanes; i += 1) add((i - (lanes - 1) / 2) * 9, (i - (lanes - 1) / 2) * 14, -680, 4, ex ? 1.15 : 1);
-      if (ex) for (const side of [-1, 1]) add(side * 22, side * 210, -640, 4, 1.15);
-    }
-    return out;
-  }
-  /** 보조 무기는 주 무기보다 두 단계 낮게, 최대 3단계로 나간다. */
-  const subLevel = level => clamp(level - 2, 1, 3);
-  /** 무기 숙련: 그 무기로 15 / 40 / 80기를 격추하면 한 단계씩 오른다. */
-  const MASTERY_STEPS = [15, 40, 80];
-  const masteryTier = kills => MASTERY_STEPS.filter(step => kills >= step).length;
-  function fireInterval(weapon, ship, rateBonus) {
-    return WEAPONS[weapon].interval * SHIPS[ship].rate * Math.pow(.92, rateBonus || 0);
-  }
 
   // ---------- 적 ----------
   const ENEMIES = {
@@ -239,11 +201,11 @@
   // ---------- 속성 각인: 아군 탄에 붙이는 속성 5칸과 조합 효과 ----------
   /** 속성 5종. 가진 속성의 상자를 또 먹으면 칸을 더 쓰지 않고 그 속성이 강해진다(1~5단계, ×1 ~ ×2.4). */
   const RUNES = {
-    fire: { name: '화염', letter: '화', color: '#fb923c', note: '맞은 적이 2초 동안 불탄다' },
-    frost: { name: '서리', letter: '서', color: '#7dd3fc', note: '맞은 적이 1.5초 동안 느려진다' },
-    shock: { name: '전격', letter: '전', color: '#fde047', note: '확률로 가까운 적에게 전류가 튄다' },
-    acid: { name: '부식', letter: '부', color: '#a3e635', note: '맞을수록 적이 받는 피해가 커진다 (최대 5중첩)' },
-    shard: { name: '파편', letter: '파', color: '#f0abfc', note: '적을 격추하면 파편이 사방으로 튄다' }
+    fire: { name: '화염', letter: '화', color: '#fb923c', note: '맞은 적이 2초 동안 불탄다', trait: '크고 느린 탄이 터지며 주변까지 태운다', shape: 'plasma', bomb: '화염 붕괴' },
+    frost: { name: '서리', letter: '서', color: '#7dd3fc', note: '맞은 적이 1.5초 동안 느려진다', trait: '빠른 얼음 창이 단계만큼 적을 꿰뚫는다', shape: 'laser', bomb: '빙결 포격' },
+    shock: { name: '전격', letter: '전', color: '#fde047', note: '맞힌 적에서 가까운 적에게 전류가 옮겨 붙는다', trait: '단계만큼 주변 적에게 연쇄', shape: 'chain', bomb: '번개 폭풍' },
+    acid: { name: '부식', letter: '부', color: '#a3e635', note: '맞을수록 적이 받는 피해가 커진다 (최대 5중첩)', trait: '적을 쫓아가는 유도탄', shape: 'missile', bomb: '부식 유도탄 일제 사격' },
+    shard: { name: '파편', letter: '파', color: '#f0abfc', note: '적을 격추하면 파편이 사방으로 튄다', trait: '탄 수가 늘고 부채꼴로 퍼진다', shape: 'spread', bomb: '파편 폭풍' }
   };
   const RUNE_KEYS = Object.keys(RUNES);
   const RUNE_POWER = [0, 1, 1.35, 1.7, 2.05, 2.4];
@@ -254,10 +216,10 @@
     { id: 'overheat', pair: ['fire', 'shock'], name: '과열', note: '불타는 적이 격추되면 폭발' },
     { id: 'acidfire', pair: ['fire', 'acid'], name: '산성 불길', note: '부식된 적은 2배로 불탄다' },
     { id: 'embers', pair: ['fire', 'shard'], name: '불씨 파편', note: '파편이 적을 불태운다' },
-    { id: 'superconduct', pair: ['frost', 'shock'], name: '초전도', note: '느려진 적을 맞히면 전류가 반드시 튄다' },
+    { id: 'superconduct', pair: ['frost', 'shock'], name: '초전도', note: '느려진 적을 맞히면 전류가 2번 더 옮겨 붙는다' },
     { id: 'frostbite', pair: ['frost', 'acid'], name: '동상', note: '느려진 적에게 부식이 2중첩씩 쌓인다' },
     { id: 'iceshard', pair: ['frost', 'shard'], name: '얼음 파편', note: '파편이 적을 느리게 하고 2기를 꿰뚫는다' },
-    { id: 'corrode', pair: ['shock', 'acid'], name: '부식 전류', note: '튄 전류가 부식을 쌓고 피해 +50%' },
+    { id: 'corrode', pair: ['shock', 'acid'], name: '부식 전류', note: '옮겨 붙는 전류가 부식을 쌓고 피해 +50%' },
     { id: 'stormshard', pair: ['shock', 'shard'], name: '번개 파편', note: '파편이 맞힌 적에게서 전류가 튄다' },
     { id: 'collapse', pair: ['acid', 'shard'], name: '붕괴', note: '부식 3중첩 이상인 적은 파편을 2배로 뿌린다' }
   ];
@@ -299,6 +261,39 @@
     while (state.pilotLevel < PILOT_MAX && state.xp >= xpToNext(state.pilotLevel)) { state.xp -= xpToNext(state.pilotLevel); state.pilotLevel += 1; ups += 1; }
     if (state.pilotLevel >= PILOT_MAX) state.xp = 0;
     return ups;
+  }
+  // ---------- 속성 미사일: 무기 대신 속성과 파워 단계로 미사일이 정해진다 ----------
+  const BASE_MISSILE = { name: '기본', color: '#67e8f9', interval: .11 };
+  /** 미사일 모양을 정하는 속성: 단계가 가장 높은 것, 같으면 속성 순서. 없으면 null. */
+  function dominantRune(setup) {
+    let best = null;
+    for (const key of RUNE_KEYS) if ((setup && setup.count[key] || 0) > (best ? setup.count[best] : 0)) best = key;
+    return best;
+  }
+  const missileKind = setup => { const d = dominantRune(setup); return d ? RUNES[d].shape : 'vulcan'; };
+  const missileColor = setup => { const d = dominantRune(setup); return d ? RUNES[d].color : BASE_MISSILE.color; };
+  /**
+   * 한 번 발사할 때 나가는 미사일 목록. 넣은 속성의 특성이 한 발에 모두 겹친다.
+   * 파워(1~5, 6은 EX)는 줄 수와 피해, 속성 단계(1~5)는 그 속성 특성의 세기를 정한다.
+   */
+  function missiles(level, setup) {
+    const lv = clamp(Math.round(level), 1, MAX_LEVEL), ex = lv >= MAX_LEVEL, L = key => (setup && setup.count[key]) || 0, out = [];
+    const total = RUNE_KEYS.reduce((sum, key) => sum + L(key), 0), kind = missileKind(setup), color = missileColor(setup);
+    const fire = L('fire'), frost = L('frost'), shock = L('shock'), acid = L('acid'), shard = L('shard');
+    const lanes = Math.min(lv, 5) + (shard ? Math.ceil(shard / 2) : 0), fan = shard ? 22 + shard * 10 : 14;
+    const dmg = (1 + total * .08) * (fire ? 1.25 : 1) * (ex ? 1.15 : 1), speed = 680 * (fire ? .75 : 1) * (frost ? 1.15 : 1);
+    const trait = {
+      kind, color, pierce: frost, r: 4 + (fire ? 2 + fire * .6 : 0),
+      splash: fire ? 26 + fire * 6 : 0, chain: shock, range: shock ? 100 + shock * 12 : 0,
+      homing: acid ? 1.5 + acid * .7 : 0, speed: acid ? speed * .85 : 0
+    };
+    for (let i = 0; i < lanes; i += 1) { const n = i - (lanes - 1) / 2; out.push(Object.assign({ dx: n * 9, vx: n * fan, vy: -speed + Math.abs(n) * (shard ? 14 : 0), dmg }, trait)); }
+    if (ex) for (const side of [-1, 1]) out.push(Object.assign({ dx: side * 22, vx: side * 210, vy: -speed * .95, dmg }, trait));
+    return out;
+  }
+  /** 발사 간격: 화염이 있으면 조금 느려진다. */
+  function missileInterval(setup, ship, rateBonus) {
+    return BASE_MISSILE.interval * ((setup && setup.count.fire) ? 1.18 : 1) * SHIPS[ship].rate * Math.pow(.92, rateBonus || 0);
   }
   /** 지금 켜진 조합 이름: 큰 조합부터. */
   function comboNames(rs) {
@@ -344,19 +339,19 @@
     { id: 'option', name: '지원기', note: '함께 사격하는 지원기 +1 (최대 2)', max: 2 },
     { id: 'pierce', name: '관통탄', note: '모든 탄이 적 1기를 더 꿰뚫음', max: 2 },
     { id: 'crit', name: '치명타', note: '15% 확률로 2배 피해 (중첩 +10%)', max: 3 },
-    { id: 'sub', name: '보조 무기 증폭', note: '보조 무기 화력 +25%', max: 2 },
+    { id: 'runeup', name: '각인 강화', note: '가장 낮은 속성 +1단계', max: 99 },
     { id: 'keep', name: '화력 보존', note: '피격해도 화력이 내려가지 않음', max: 1 }
   ];
   /** 보스 격파 후 고를 강화 세 가지. 이미 한도에 닿은 것은 빼고 고른다. */
   function upgradeChoices(owned, state, random) {
-    const pool = UPGRADES.filter(u => (owned[u.id] || 0) < u.max && !(u.id === 'life' && state.lives >= 6) && !(u.id === 'shield' && state.shield) && !(u.id === 'bomb' && state.bombs >= 5));
+    const pool = UPGRADES.filter(u => (owned[u.id] || 0) < u.max && !(u.id === 'runeup' && !state.canRuneUp) && !(u.id === 'life' && state.lives >= 6) && !(u.id === 'shield' && state.shield) && !(u.id === 'bomb' && state.bombs >= 5));
     const picks = [];
     while (picks.length < 3 && pool.length) picks.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
     return picks;
   }
   const grade = score => score >= 200000 ? 'S' : score >= 80000 ? 'A' : score >= 25000 ? 'B' : 'C';
 
-  return Object.freeze({ W, H, MAX_LEVEL, SHIPS, WEAPONS, WEAPON_KEYS, ENEMIES, BOSSES, ATTACK_NAMES, UPGRADES, clamp, rng, shots, subLevel, masteryTier, MASTERY_STEPS, fireInterval, makeEnemy, stepEnemy, wavePlan, isBossWave,
+  return Object.freeze({ W, H, MAX_LEVEL, SHIPS, WEAPONS, WEAPON_KEYS, ENEMIES, BOSSES, ATTACK_NAMES, UPGRADES, clamp, rng, makeEnemy, stepEnemy, wavePlan, isBossWave,
     makeBoss, bossKind, bossKindFor, bossTier, bossEnraged, nextAttack, stepBoss, stepBullet, chainMultiplier, upgradeChoices, grade, aimed, ringOf,
-    RUNES, RUNE_KEYS, RUNE_POWER, RUNE_SLOTS, RUNE_MAX, SYNERGIES, TRIADS, QUADS, QUINT, COMBO_TOTAL, comboNames, SLOT_LEVELS, PILOT_MAX, xpToNext, xpFor, bossXp, runeSlotsOpen, pilotDamage, gainXp, runeSlotFor, runeSetup });
+    BASE_MISSILE, dominantRune, missileKind, missileColor, missiles, missileInterval, RUNES, RUNE_KEYS, RUNE_POWER, RUNE_SLOTS, RUNE_MAX, SYNERGIES, TRIADS, QUADS, QUINT, COMBO_TOTAL, comboNames, SLOT_LEVELS, PILOT_MAX, xpToNext, xpFor, bossXp, runeSlotsOpen, pilotDamage, gainXp, runeSlotFor, runeSetup });
 });
