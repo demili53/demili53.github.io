@@ -6,6 +6,10 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
+// The expected menu comes from site-layout.js itself, so adding a game does not leave this test stale.
+const menuSource = fs.readFileSync(path.join(root, 'scripts/site-layout.js'), 'utf8');
+const menuItems = [...menuSource.matchAll(/\{ url: '([^']+)', label: '[^']*', description: '[^']*', group: '(\w+)'/g)].map(([, url, group]) => ({ url, group }));
+const menuUrls = group => menuItems.filter(item => item.group === group).map(item => item.url);
 const fixture = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PartyGame 메뉴 검증</title><script src="/scripts/site-layout.js" defer></script>
@@ -50,14 +54,13 @@ const fixture = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 
     await page.goto(`${origin}/arcade/rift-blade.html`);
     await page.waitForFunction(() => document.querySelector('site-header')?.shadowRoot?.querySelector('#shareButton'));
-    assert.equal(await menuLinks.count(), 6);
+    assert(menuItems.length >= 2 && menuUrls('tools').length >= 1, 'menu items read from site-layout.js');
+    assert.equal(await menuLinks.count(), menuItems.length);
     assert.equal(await page.locator('site-header nav h2#gamesLabel').count(), 1);
     assert.equal(await page.locator('site-header nav h2#toolsLabel').count(), 1);
-    assert.equal(await page.locator('site-header nav section[aria-labelledby="gamesLabel"] a').count(), 5);
-    assert.equal(await page.locator('site-header nav section[aria-labelledby="toolsLabel"] a').count(), 1);
-    assert.deepEqual(await menuLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))), [
-      '/arcade/random-defense.html', '/arcade/rift-blade.html', '/arcade/space-shooter.html', '/arcade/missile-rush.html', '/arcade/shadow-sniper.html', '/exaone/'
-    ], 'games stay together before the AI tool');
+    assert.equal(await page.locator('site-header nav section[aria-labelledby="gamesLabel"] a').count(), menuUrls('games').length);
+    assert.equal(await page.locator('site-header nav section[aria-labelledby="toolsLabel"] a').count(), menuUrls('tools').length);
+    assert.deepEqual(await menuLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))), [...menuUrls('games'), ...menuUrls('tools')], 'games stay together before the AI tool');
     assert.equal(await page.locator('site-header nav [aria-current="page"]').getAttribute('href'), '/arcade/rift-blade.html');
     // Real games listen on document/window. Shadow DOM retargets the header's
     // button to SITE-HEADER, so their native-button guards cannot protect it.

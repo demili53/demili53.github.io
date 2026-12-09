@@ -150,7 +150,7 @@
         nav a:hover{background:#1c293d;border-color:#3c4e68;color:#fff}nav a[aria-current]{background:linear-gradient(115deg,#382b25,#24232b);border-color:#926341;color:#ffd1a9}
         nav a[aria-current]::after{content:'';position:absolute;top:9px;right:9px;width:5px;height:5px;border-radius:50%;background:#ffad66}
         .menu-icon{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:10px;background:#1e2c41;color:#acbfdc}.menu-icon svg{width:21px;height:21px}nav a[aria-current] .menu-icon{background:#573a29;color:#ffc18b}
-        .menu-copy{min-width:0}.menu-title{display:block;font-size:13px;font-weight:700;line-height:1.5;word-break:keep-all}.menu-description{display:block;font-size:11px;color:#a0b1c9;margin-top:3px;line-height:1.4;word-break:keep-all}nav a[aria-current] .menu-description{color:#d5af91}
+        .menu-copy{min-width:0}.menu-title{display:block;font-size:13px;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.menu-description{display:block;font-size:11px;color:#a0b1c9;margin-top:3px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}nav a[aria-current] .menu-description{color:#d5af91}
         .skip{position:absolute;left:-9999px;top:5px;background:#fff;color:#14232b;padding:12px;border-radius:6px;z-index:2}.skip:focus{left:12px}
         a:focus-visible,button:focus-visible{outline-color:#ffca9d}
         @media(max-width:1100px){.brand small{display:none}.identity{max-width:230px}nav{gap:12px;grid-template-columns:minmax(0,4fr) minmax(150px,1fr)}.menu-group-tools{padding-left:12px}nav a{padding:10px 7px;gap:7px}.menu-icon{width:28px;height:30px}.menu-title{font-size:12px}.menu-description{font-size:10px}}
