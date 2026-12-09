@@ -21,7 +21,7 @@ for (const [id, url] of Object.entries(pages)) {
   assert.equal(manifest.scope, '/', file);
   assert.equal(manifest.display, 'standalone', file);
   assert(manifest.icons.some(icon => icon.purpose === 'maskable'), `${file}: maskable icon`);
-  for (const icon of manifest.icons) assert.equal(pngSize(path.join(root, icon.src)), icon.sizes, icon.src);
+  for (const icon of manifest.icons) assert.equal(pngSize(path.join(root, icon.src.split('?')[0])), icon.sizes, icon.src);
   assert.equal(pngSize(path.join(root, `assets/app/${id}-180.png`)), '180x180', `${id} apple icon`);
   assert.deepEqual(manifest.launch_handler?.client_mode, ['focus-existing', 'auto'], `${file}: reopening keeps the running game`);
   for (const kind of ['narrow', 'wide']) {
@@ -64,7 +64,7 @@ for (const [id, url] of Object.entries(pages)) {
     // PC: share opens the copy-link sheet, install stays hidden until Chrome offers it.
     let { context, page } = await open({ viewport: { width: 1280, height: 800 } });
     assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), '/manifests/fog-front.webmanifest');
-    assert.equal(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'), '/assets/app/fog-front-180.png');
+    assert.equal(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'), '/assets/app/fog-front-180.png?v=20261209');
     assert.equal(await page.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), '운빨좆망겜');
     assert.equal(await page.locator('site-header #installButton').isVisible(), false);
     await page.locator('site-header #shareButton').click();

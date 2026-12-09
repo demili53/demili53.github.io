@@ -24,7 +24,9 @@ const APPS = [
 ];
 
 const manifestPath = app => app.id === 'partygame' ? 'manifest.webmanifest' : `manifests/${app.id}.webmanifest`;
-const iconUrl = (app, kind) => `/assets/app/${app.id}-${kind}.png`;
+// Bump ICON_VERSION when icons are redrawn: browsers and home screens cache icons by URL.
+const ICON_VERSION = '20261209';
+const iconUrl = (app, kind) => `/assets/app/${app.id}-${kind}.png?v=${ICON_VERSION}`;
 // Install-dialog screenshots: Chrome shows a larger app sheet when a manifest has them.
 const SHOTS = [
   { kind: 'narrow', width: 390, height: 844, scale: 2 },

@@ -59,8 +59,8 @@
   };
   headTag('link', 'rel', 'manifest', { href: appId === 'partygame' ? '/manifest.webmanifest' : `/manifests/${appId}.webmanifest` });
   // Tab icon: the gamepad (favicon.ico) for the site, each game's own icon on its page.
-  if (appId !== 'partygame') document.head.querySelectorAll('link[rel="icon"]').forEach(link => { link.type = 'image/png'; link.href = `/assets/app/${appId}-192.png`; });
-  headTag('link', 'rel', 'apple-touch-icon', { href: `/assets/app/${appId}-180.png` });
+  if (appId !== 'partygame') document.head.querySelectorAll('link[rel="icon"]').forEach(link => { link.type = 'image/png'; link.href = `/assets/app/${appId}-192.png?v=20261209`; });
+  headTag('link', 'rel', 'apple-touch-icon', { href: `/assets/app/${appId}-180.png?v=20261209` });
   headTag('meta', 'name', 'apple-mobile-web-app-capable', { content: 'yes' });
   headTag('meta', 'name', 'mobile-web-app-capable', { content: 'yes' });
   headTag('meta', 'name', 'apple-mobile-web-app-title', { content: appName });

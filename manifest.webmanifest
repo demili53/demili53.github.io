@@ -27,19 +27,19 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/assets/app/partygame-192.png",
+      "src": "/assets/app/partygame-192.png?v=20261209",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/app/partygame-512.png",
+      "src": "/assets/app/partygame-512.png?v=20261209",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/app/partygame-maskable.png",
+      "src": "/assets/app/partygame-maskable.png?v=20261209",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -69,7 +69,7 @@
       "url": "/arcade/space-shooter.html",
       "icons": [
         {
-          "src": "/assets/app/space-shooter-192.png",
+          "src": "/assets/app/space-shooter-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -82,7 +82,7 @@
       "url": "/arcade/navy-defense.html",
       "icons": [
         {
-          "src": "/assets/app/navy-defense-192.png",
+          "src": "/assets/app/navy-defense-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -95,7 +95,7 @@
       "url": "/arcade/rift-blade.html",
       "icons": [
         {
-          "src": "/assets/app/rift-blade-192.png",
+          "src": "/assets/app/rift-blade-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -108,7 +108,7 @@
       "url": "/arcade/missile-rush.html",
       "icons": [
         {
-          "src": "/assets/app/missile-rush-192.png",
+          "src": "/assets/app/missile-rush-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -121,7 +121,7 @@
       "url": "/arcade/fog-front.html",
       "icons": [
         {
-          "src": "/assets/app/fog-front-192.png",
+          "src": "/assets/app/fog-front-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -134,7 +134,7 @@
       "url": "/arcade/lantern-keeper.html",
       "icons": [
         {
-          "src": "/assets/app/lantern-keeper-192.png",
+          "src": "/assets/app/lantern-keeper-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -147,7 +147,7 @@
       "url": "/arcade/exam-sneak.html",
       "icons": [
         {
-          "src": "/assets/app/exam-sneak-192.png",
+          "src": "/assets/app/exam-sneak-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -160,7 +160,7 @@
       "url": "/arcade/town-defense.html",
       "icons": [
         {
-          "src": "/assets/app/town-defense-192.png",
+          "src": "/assets/app/town-defense-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -173,7 +173,7 @@
       "url": "/arcade/random-defense.html",
       "icons": [
         {
-          "src": "/assets/app/random-defense-192.png",
+          "src": "/assets/app/random-defense-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -186,7 +186,7 @@
       "url": "/arcade/shadow-sniper.html",
       "icons": [
         {
-          "src": "/assets/app/shadow-sniper-192.png",
+          "src": "/assets/app/shadow-sniper-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -199,7 +199,7 @@
       "url": "/fortune/tarot.html",
       "icons": [
         {
-          "src": "/assets/app/tarot-192.png",
+          "src": "/assets/app/tarot-192.png?v=20261209",
           "sizes": "192x192",
           "type": "image/png"
         }

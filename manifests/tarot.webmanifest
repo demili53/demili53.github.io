@@ -27,19 +27,19 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/assets/app/tarot-192.png",
+      "src": "/assets/app/tarot-192.png?v=20261209",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/app/tarot-512.png",
+      "src": "/assets/app/tarot-512.png?v=20261209",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/app/tarot-maskable.png",
+      "src": "/assets/app/tarot-maskable.png?v=20261209",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
