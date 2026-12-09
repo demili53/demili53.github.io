@@ -6,7 +6,15 @@ const RiftArt=(()=>{
  const rnd=seed=>()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
  const shade=(hex,amt)=>{const n=parseInt(hex.slice(1,7),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt)));return'#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');};
  const alpha=(hex,a)=>hex.slice(0,7)+Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
- function glow(g,x,y,r,color){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,color);gr.addColorStop(1,alpha(color,0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
+ // 빛 번짐: 색마다 한 번 만든 둥근 그러데이션 그림을 늘려 찍는다(매번 그러데이션을 만들지 않아 빠르다). 투명도는 globalAlpha로.
+ const glowCache=new Map();
+ function glow(g,x,y,r,color){
+  if(!(r>0))return;
+  if(typeof document==='undefined'||color[0]!=='#'||(color.length!==7&&color.length!==9)){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,color);gr.addColorStop(1,alpha(color,0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();return;}
+  const base=color.slice(0,7),a=color.length===9?parseInt(color.slice(7),16)/255:1;if(a<=0)return;
+  let c=glowCache.get(base);if(!c){c=document.createElement('canvas');c.width=c.height=128;const cg=c.getContext('2d'),gr=cg.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,base);gr.addColorStop(1,base+'00');cg.fillStyle=gr;cg.fillRect(0,0,128,128);glowCache.set(base,c);}
+  const ga=g.globalAlpha;g.globalAlpha=ga*a;g.drawImage(c,x-r,y-r,r*2,r*2);g.globalAlpha=ga;
+ }
  function poly(g,pts,fill,stroke,lw=2){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.lineJoin='round';g.stroke();}}
  function ellipse(g,x,y,rx,ry,fill,stroke,lw=2){g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();}}
  const OUT='#0b0d16';
@@ -197,7 +205,7 @@ const RiftArt=(()=>{
   if(art==='dagger'&&state==='attack'){pose.armB=pose.armF-.9;pose.elbowB=-.3;}
   const spinning=a&&kind==='spin';
   g.save();if(spinning){g.translate(p.x,0);g.scale(Math.cos(q*TAU*2)>=0?1:-1,1);g.translate(-p.x,0);}
-  figure(g,{x:p.x,y:p.y,z:p.z,face:p.face,scale:1.08,pose,pal,t,cape:h==='blade'?'#8a2e3a':h==='arcanist'?'#2a1f4a':'#3e5a2a',weapon:art,backWeapon:art==='dagger'?'dagger':null,tier:game.wlv||1,helm:h==='ranger'?'hood':'none',hat:h==='arcanist'?'#3a2a6a':null,band:h==='blade'?'#c43a48':null,eye:'#a6eb8f',robe:h==='arcanist',glow:pal.glow});
+  if(!heroArt(g,p,game,t,flash))figure(g,{x:p.x,y:p.y,z:p.z,face:p.face,scale:1.08,pose,pal,t,cape:h==='blade'?'#8a2e3a':h==='arcanist'?'#2a1f4a':'#3e5a2a',weapon:art,backWeapon:art==='dagger'?'dagger':null,tier:game.wlv||1,helm:h==='ranger'?'hood':'none',hat:h==='arcanist'?'#3a2a6a':null,band:h==='blade'?'#c43a48':null,eye:'#a6eb8f',robe:h==='arcanist',glow:pal.glow});
   g.restore();
  }
  const FLASH_PAL={skin:'#ffffff',hair:'#ffffff',cloth:'#ffffff',cloth2:'#ffffff',metal:'#ffffff',trim:'#ffffff',boot:'#ffffff',glow:'#ffffff',hood:'#ffffff'};
@@ -206,6 +214,7 @@ const RiftArt=(()=>{
   const flash=e.flash>0,pal=flash?FLASH_PAL:ENEMY_PAL[e.type],pose=poseFor(st==='run'?'run':st,0,t+e.id,'');const eye=flash?'#ffffff':ENEMY_PAL[e.type].glow;
   if(e.type==='archer'&&(st==='wind'||st==='idle')){Object.assign(pose,poseFor('attack',0,t,'draw'));}
   const k=e.scale||1;if(e.affix&&!e.dead)eliteAura(g,e,t,k);
+  if(enemyArt(g,e,t,st,flash,k))return;
   if(e.freeze>0)g.filter='saturate(.3) brightness(1.35) hue-rotate(160deg)';
   if(e.type==='imp'){imp(g,e,t,flash,k);g.filter='none';return;}
   if(e.type==='slime'){slime(g,e,t,flash,k);g.filter='none';return;}
@@ -222,6 +231,7 @@ const RiftArt=(()=>{
   const b=e.boss,flash=e.flash>0,st=e.state==='stagger'?'hurt':e.state==='wind'?'wind':e.state==='recover'||e.state==='dash'?'strike':'idle',pose=poseFor(st,0,t,''),dead=e.dead;
   g.save();if(dead){g.globalAlpha=Math.max(0,1-e.deadT/0.9);}
   if(e.enraged&&!flash){g.save();g.globalCompositeOperation='lighter';glow(g,e.x,e.y-90,130,alpha(b.color,.25+.1*Math.sin(t*8)));g.restore();}
+  if(bossArt(g,e,t,flash)){g.restore();return;}
   if(b.id==='warden'){const pal=flash?FLASH_PAL:{skin:'#6a5a50',cloth:'#3a2c24',cloth2:'#5a4430',metal:'#8a7a62',trim:'#e8b85a',boot:'#2a2018',glow:'#ffcf7a'};figure(g,{x:e.x,y:e.y,face:e.face,scale:2,wide:1.3,pose,pal,t,weapon:'hammer',helm:'helm',horns:true,eye:'#ffcf7a',cape:'#6a1e1e'});}
   else if(b.id==='knight'){const pal=flash?FLASH_PAL:{skin:'#4a2a22',cloth:'#2a1410',cloth2:'#4a1e14',metal:'#3c2a2a',trim:'#ff8a3a',boot:'#1a0c0a',glow:'#ff8a3a'};figure(g,{x:e.x,y:e.y,face:e.face,scale:1.95,wide:1.15,pose,pal,t,weapon:'flamesword',helm:'helm',horns:true,eye:'#ffb35c',cape:'#5a1408'});}
   else if(b.id==='witch'){const pal=flash?FLASH_PAL:{skin:'#cfe6f2',cloth:'#2a4a6a',cloth2:'#3a6a90',metal:'#bfe6ff',trim:'#e6fbff',boot:'#20304a',glow:'#9fe2ff',hood:'#1e3450'};figure(g,{x:e.x,y:e.y,z:18+Math.sin(t*2)*8,face:e.face,scale:1.75,pose,pal,t,weapon:'icestaff',helm:'hood',eye:'#e6fbff',noLegs:true,robe:true});
@@ -374,5 +384,63 @@ const RiftArt=(()=>{
   else{g.globalCompositeOperation='lighter';glow(g,0,0,24,'#ff7fd088');poly(g,[[12,0],[-6,-6],[-12,0],[-6,6]],'#ffe0f4');}
   g.restore();
  }
- return{W,H,background,lightsOf,REGION_STYLE,heroFigure,enemyFigure,bossFigure,hazard,shot,status,ward,weapon,tierAura,glow,poly,ellipse,alpha,shade,figure,poseFor,HERO_PAL,torch};
+ // ---------------- FLUX 그림 (2026-12-09) ----------------
+ // 캐릭터마다 서기(idle)·공격(attack), 영웅은 무기마다 달리기(run)까지. 그림은 2배 크기, art.json에 발 위치(ax, ay).
+ // 그림을 받기 전이나 ?art=0이면 위의 관절 그림으로 그린다.
+ const ART_BASE='/assets/games/rift-blade/art/',ART_V='20261209b',FIRST_WEAPON={blade:'steel',arcanist:'star',ranger:'long'};
+ let artOff=typeof location==='undefined'||/[?&]art=0\b/.test(location.search),manifest=null;
+ const imgs=new Map(),tinted=new Map();
+ function loadArt(){if(artOff||manifest||typeof fetch==='undefined')return;manifest={};fetch(ART_BASE+'art.json?v='+ART_V).then(r=>r.ok?r.json():{}).then(m=>{manifest=m;for(const n of Object.keys(m))sprite(n,true);}).catch(()=>{});}
+ function sprite(name,load){if(artOff||!manifest||!manifest[name])return null;let im=imgs.get(name);if(!im){im=new Image();im.decoding='async';im.onload=()=>{im.ready=true;};im.src=ART_BASE+name+'.png?v='+ART_V;imgs.set(name,im);}return im.ready?im:null;}
+ /** 흰 번쩍임·얼음 덮개는 한 번 칠해 둔 그림을 쓴다(g.filter보다 훨씬 싸다). */
+ function variant(name,im,kind){const id=name+':'+kind;let c=tinted.get(id);if(!c){c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const cg=c.getContext('2d');cg.drawImage(im,0,0);cg.globalCompositeOperation='source-atop';cg.fillStyle=kind==='flash'?'#ffffff':'rgba(176,228,255,.6)';cg.fillRect(0,0,c.width,c.height);tinted.set(id,c);}return c;}
+ /** name 그림의 발을 (x, y)에 두고 그린다. o: face, scale, rot(앞쪽으로 기울기), sx, sy(늘이기), flash, freeze */
+ function drawArt(g,name,x,y,o){const im=sprite(name);if(!im)return false;const m=manifest[name],f=o.face||1,k=(o.scale||1)*.5;
+  g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot*f);g.scale(f*k*(o.sx||1),k*(o.sy||1));g.drawImage(o.flash?variant(name,im,'flash'):o.freeze?variant(name,im,'freeze'):im,-m.ax,-m.ay,m.w,m.h);g.restore();return true;}
+ const has=name=>Boolean(sprite(name));
+ function heroArt(g,p,game,t,flash){
+  const h=game.heroId,wid=game.weapon?.id||FIRST_WEAPON[h],a=p.act,q=a?a.t/a.dur:0,base=`${h}-${wid}-`;
+  if(!has(base+'idle')||!has(base+'run')||!has(base+'attack'))return false;
+  let frame='idle',rot=0,sx=1,sy=1,dx=0,dy=0;
+  if(p.dash>0){frame='run';rot=.2;sx=1.08;dy=-2;}
+  else if(p.hurt>0){rot=-.16;dx=-5;}
+  else if(a){const lead=a.kind==='basic'?.16:.1;if(q<lead){rot=-.07;dx=-3;sy=.98;}else{frame='attack';const k=easeOut(Math.min(1,(q-lead)/.35));dx=k*(a.kind==='ult'?4:9);rot=.04*k;}}
+  else if(p.moving){const c=t*10;frame=Math.floor(c/Math.PI)%2?'run':'idle';dy=-Math.abs(Math.sin(c))*4;rot=.06;}
+  else{const b=Math.sin(t*2.6+p.x*.01);sy=1+b*.014;sx=1-b*.008;}
+  if((game.wlv||1)>=3&&!flash){g.save();g.globalCompositeOperation='lighter';const col=game.weapon&&typeof RIFT_ELEMENTS!=='undefined'?RIFT_ELEMENTS[game.weapon.elem].color:HERO_PAL[h].glow;glow(g,p.x,p.y-(p.z||0)-56,(game.wlv>=6?78:58)+Math.sin(t*4)*4,alpha(col.slice(0,7),game.wlv>=6?.3:.16));g.restore();}
+  return drawArt(g,base+frame,p.x+dx*p.face,p.y-(p.z||0)+dy,{face:p.face,scale:1,rot,sx,sy,flash});
+ }
+ const WIND_POSE=new Set(['brute','archer','imp','shaman','slime']);
+ function enemyArt(g,e,t,st,flash,k){
+  const id=e.type;if(!has(id+'-idle')||!has(id+'-attack'))return false;
+  const frame=st==='strike'||(st==='wind'&&WIND_POSE.has(id))?'attack':'idle';
+  let rot=0,sx=1,sy=1,dx=0,dy=0;const ph=t+e.id*.37;
+  if(st==='run'){dy=-Math.abs(Math.sin(ph*10))*3;rot=.05+Math.sin(ph*10)*.03;}
+  else if(st==='hurt'){rot=-.2;dx=-4;}
+  else if(st==='air'){rot=-.55;}
+  else if(st==='wind'&&!WIND_POSE.has(id)){rot=-.08;dx=-3;sy=.97;}
+  else if(st==='idle'){const b=Math.sin(ph*2.4);sy=1+b*.016;sx=1-b*.01;}
+  if(id==='wraith')dy-=14+Math.sin(ph*3)*5;
+  if(id==='imp'){dy-=(18+Math.sin(ph*5)*6)*k;rot+=Math.sin(ph*9)*.05;}
+  if(id==='slime'){const wind=e.state==='wind'?1-Math.max(0,e.t)/.6:0,hop=e.state==='recover'?Math.sin(Math.max(0,e.t)/.35*Math.PI)*16:0,jig=Math.sin(ph*6)*.06;sx*=(1+jig+wind*.25)*(e.small?.62:1);sy*=(1-jig-wind*.3)*(e.small?.62:1);dy-=hop;rot=0;}
+  if(id==='hound'){if(e.state==='wind')sy*=.88;if(e.state==='dash')sx*=1.25;}
+  return drawArt(g,id+'-'+frame,e.x+dx*e.face,e.y-e.z+dy,{face:e.face,scale:k,rot,sx,sy,flash,freeze:e.freeze>0});
+ }
+ function bossArt(g,e,t,flash){
+  const id='boss-'+e.boss.id;if(!has(id+'-idle')||!has(id+'-attack'))return false;
+  const busy=e.state==='wind'||e.state==='recover'||e.state==='dash',frame=busy?'attack':'idle';
+  let rot=0,sx=1,sy=1,dx=0,dy=0;
+  if(e.state==='stagger'){rot=-.12;dx=-6;sy=.97;}
+  else if(!busy){const b=Math.sin(t*2);sy=1+b*.012;sx=1-b*.006;}
+  else if(e.state==='wind'){sy=1.02;}
+  if(e.boss.id==='witch')dy=-(18+Math.sin(t*2)*8);
+  if(e.boss.id==='dragon')A_shadow(g,e);
+  return drawArt(g,id+'-'+frame,e.x+dx*e.face,e.y+dy,{face:e.face,scale:1,rot,sx,sy,flash});
+ }
+ function A_shadow(g,e){ellipse(g,e.x,e.y+2,150,26,'rgba(0,0,0,.4)');}
+ function setArt(on){artOff=!on;if(on)loadArt();}
+ loadArt();
+ /** 축복 카드 아이콘 주소(축복 id 또는 'forge'). 그림을 끄면 null. */
+ const blessIcon=id=>artOff?null:`${ART_BASE}bless-${id}.png?v=${ART_V}`;
+ return{W,H,setArt,blessIcon,hasArt:has,artReady:()=>Boolean(manifest&&Object.keys(manifest).length&&Object.keys(manifest).every(n=>has(n))),background,lightsOf,REGION_STYLE,heroFigure,enemyFigure,bossFigure,hazard,shot,status,ward,weapon,tierAura,glow,poly,ellipse,alpha,shade,figure,poseFor,HERO_PAL,torch};
 })();

@@ -67,7 +67,7 @@ $('quitBtn').onclick=()=>{game=newGame();window.rift=game;buildHeroCards();show(
 $('retryBtn').onclick=()=>{if(net){if(net.host)hostStart(net.conn);return;}game=newGame();window.rift=game;startGame();};
 $('heroBtn').onclick=()=>{if(net)leaveNet();game=newGame();window.rift=game;buildHeroCards();show('menuView');};
 function forgeCard(){const w=game.weapon,n=game.wlv+1;return{icon:'⚒',name:`${w.name} 강화 +${n-1}`,desc:n===3?`각성! ${w.awaken}`:RIFT_WEAPON_LEVELS[n],max:RIFT_WEAPON_MAX};}
-function showChoices(){const box=$('choiceCards');box.replaceChildren();game.offers.forEach((id,i)=>{const b=id==='forge'?forgeCard():RIFT_BLESSINGS.find(x=>x.id===id),r=id==='forge'?game.wlv-1:game.rank(id),el=document.createElement('button');el.className='bless-card'+(id==='forge'?' forge':'');el.dataset.bless=id;const icon=document.createElement('i'),name=document.createElement('b'),desc=document.createElement('small'),pips=document.createElement('em');icon.textContent=b.icon;name.textContent=b.name;desc.textContent=b.desc;pips.textContent='◆'.repeat(r+1)+'◇'.repeat(b.max-r-1);el.append(icon,name,pips,desc);el.onclick=()=>{if(net&&!net.host){net.conn.send({t:'choose',id});audio.play('choose');return;}if(game.choose(id)){audio.play('choose');show(null);canvas.focus();}};el.style.animationDelay=i*.07+'s';box.append(el);});
+function showChoices(){const box=$('choiceCards');box.replaceChildren();game.offers.forEach((id,i)=>{const b=id==='forge'?forgeCard():RIFT_BLESSINGS.find(x=>x.id===id),r=id==='forge'?game.wlv-1:game.rank(id),el=document.createElement('button');el.className='bless-card'+(id==='forge'?' forge':'');el.dataset.bless=id;const icon=document.createElement('i'),name=document.createElement('b'),desc=document.createElement('small'),pips=document.createElement('em');icon.textContent=b.icon;const src=A.blessIcon&&A.blessIcon(id);if(src){const im=new Image();im.alt='';im.onload=()=>icon.replaceChildren(im);im.src=src;}name.textContent=b.name;desc.textContent=b.desc;pips.textContent='◆'.repeat(r+1)+'◇'.repeat(b.max-r-1);el.append(icon,name,pips,desc);el.onclick=()=>{if(net&&!net.host){net.conn.send({t:'choose',id});audio.play('choose');return;}if(game.choose(id)){audio.play('choose');show(null);canvas.focus();}};el.style.animationDelay=i*.07+'s';box.append(el);});
  const nextBoss=game.fight===1,nextRegion=game.fight===2;$('choiceSub').textContent=(net?'누가 골라도 모두에게 적용됩니다 · ':'')+(nextRegion?`${RIFT_REGIONS[game.region].name} 정복! 체력 40% 회복 · ${game.weapon.name} +${game.wlv-1} 강화 · 다음은 ${RIFT_REGIONS[game.region+1].name}`:nextBoss?`다음 전투: ${RIFT_BOSSES[game.region].name}`:'다음 전투를 위한 힘을 고르세요');show('choiceView');setTimeout(()=>box.querySelector('button')?.focus(),30);}
 function showResult(){const won=game.state==='won';window.dispatchEvent(new CustomEvent('partygame:score',{detail:{gameId:'rift-blade',score:game.score,wave:(game.region||0)+1}}));if(game.score>best){best=game.score;try{localStorage.setItem('riftBladeBestV2',String(best));}catch{}}
  $('resultKicker').textContent=won?'THE RIFT IS SEALED':'THE ABYSS REMAINS';$('resultTitle').textContent=won?'균열을 봉인했습니다':'검이 꺾였습니다';
@@ -199,14 +199,18 @@ function drawLighting(g,t,region){
  const dark=[.34,.46,.3,.42,.5][region],s=A.REGION_STYLE[region];
  lctx.globalCompositeOperation='source-over';lctx.clearRect(0,0,480,270);lctx.fillStyle=A.alpha(s.dark,dark);lctx.fillRect(0,0,480,270);
  lctx.globalCompositeOperation='destination-out';
- const hole=(x,y,r,a=1)=>{const gr=lctx.createRadialGradient(x/2,y/2,0,x/2,y/2,r/2);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');lctx.fillStyle=gr;lctx.beginPath();lctx.arc(x/2,y/2,r/2,0,Math.PI*2);lctx.fill();};
+ // 빛 구멍과 가장자리 어둠은 미리 그려 둔 그림을 찍는다(매 프레임 그러데이션을 만들지 않는다).
+ const hole=(x,y,r,a=1)=>{if(!(r>0)||a<=0)return;lctx.globalAlpha=Math.min(1,a);lctx.drawImage(holeSprite(),x/2-r/2,y/2-r/2,r,r);lctx.globalAlpha=1;};
  for(const [x,y,r] of A.lightsOf(region))hole(x,y,r+Math.sin(t*9+x)*6,.9);
  const p=game.player;hole(p.x,p.y-50,230,.95);if(game.squad)for(const c of game.squad)if(c.player!==p&&!c.gone)hole(c.player.x,c.player.y-50,190,.85);
  for(const s2 of game.shots)hole(s2.x,s2.y-40,110,.8);for(const f of flashes)hole(f.x,f.y,f.r,f.life/f.max);for(const h of game.hazards)if(h.wind<=0)hole(h.x??(h.x1+h.x2)/2,h.y??h.y1,260,.7);for(const e of game.alive)if(e.boss)hole(e.x,e.y-120,260,.6);
  g.drawImage(light,0,0,W,H);
  g.save();g.globalCompositeOperation='lighter';for(const f of flashes)A.glow(g,f.x,f.y,f.r*.6,A.alpha(f.color,.35*f.life/f.max));A.glow(g,p.x,p.y-50,120,A.alpha(heroColor(),.08));g.restore();
- const vg=g.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ g.drawImage(vignette(),0,0,W,H);
 }
+let holeCanvas=null,vignetteCanvas=null;
+function holeSprite(){if(!holeCanvas){holeCanvas=document.createElement('canvas');holeCanvas.width=holeCanvas.height=128;const c=holeCanvas.getContext('2d'),gr=c.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,128,128);}return holeCanvas;}
+function vignette(){if(!vignetteCanvas){vignetteCanvas=document.createElement('canvas');vignetteCanvas.width=W/2;vignetteCanvas.height=H/2;const c=vignetteCanvas.getContext('2d');c.scale(.5,.5);const vg=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=vg;c.fillRect(0,0,W,H);}return vignetteCanvas;}
 function bar(g,x,y,w,h,v,col,bg='#0b0d16cc',trail){g.fillStyle=bg;g.fillRect(x-2,y-2,w+4,h+4);if(trail!=null){g.fillStyle='#ffe0e0';g.fillRect(x,y,w*Math.max(0,trail),h);}const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,A.shade(col,.25));gr.addColorStop(1,A.shade(col,-.2));g.fillStyle=gr;g.fillRect(x,y,w*Math.max(0,Math.min(1,v)),h);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x,y,w*Math.max(0,Math.min(1,v)),Math.max(1,h*.35));}
 function txt(g,s,x,y,size,color,align='left',weight=800){g.font=`${weight} ${size}px 'Pretendard Variable',system-ui,sans-serif`;g.textAlign=align;g.fillStyle=color;g.fillText(s,x,y);}
 function drawHUD(g,t){
@@ -374,4 +378,6 @@ function frame(ms){
  requestAnimationFrame(frame);
 }
 buildHeroCards();updateBest();show('menuView');requestAnimationFrame(frame);
+// FLUX 그림이 다 오면 영웅 카드 그림을 한 번 다시 그린다
+(function redrawWhenArt(n){if(A.artReady&&A.artReady()){document.querySelectorAll('[data-hero] canvas').forEach(c=>drawPortrait(c,c.parentElement.dataset.hero));return;}if(n>0)setTimeout(()=>redrawWhenArt(n-1),250);})(60);
 })();
