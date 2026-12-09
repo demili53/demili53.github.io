@@ -1,7 +1,7 @@
 # index.html (/en/)
 
-PartyGame 무료 게임 · 게임 목록과 열린 방
-PartyGame Free Games · All Games and Open Rooms
+무료 온라인 멀티 오락실 · 게임 목록과 열린 방
+Free Online Multiplayer Arcade · All Games and Open Rooms
 
 설치 없이 PC·모바일 브라우저에서 바로 즐기는 무료 게임 모음. 1945EX, 리그오브배틀쉽, 던전엔드레곤, 학익진 디펜스 등 게임을 고르고, 친구가 만든 방에 바로 참가해 함께 플레이하세요.
 Free games you play right in your PC or phone browser, nothing to install. Pick 1945EX, League of Battleship, Dungeon & Dragon, Crane Wing Defense and more, and join a room your friend made to play together.
@@ -9,11 +9,11 @@ Free games you play right in your PC or phone browser, nothing to install. Pick 
 브라우저에서 바로 즐기는 무료 게임 모음. 열린 방에 들어가 친구와 함께 플레이하세요.
 Free games to play right in your browser. Join an open room and play with friends.
 
-PartyGame 무료 게임 목록
-PartyGame free games
+무료 온라인 멀티 오락실 게임 목록
+Free Online Multiplayer Arcade games
 
-PartyGame 무료 게임
-PartyGame Free Games
+무료 온라인 멀티 오락실
+Free Online Multiplayer Arcade
 
 설치 없이 브라우저에서 바로 하는 게임 모음이에요. 친구가 만든 방을 누르면 코드 없이 바로 함께 할 수 있어요.
 Games you play right in your browser, nothing to install. Tap a room your friend made to join them, no code needed.

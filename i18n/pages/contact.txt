@@ -1,7 +1,7 @@
 # contact.html
 
-게임 문의 | PartyGame
-Contact | PartyGame
+게임 문의 | 무료 온라인 멀티 오락실
+Contact | Free Online Multiplayer Arcade
 
 랜덤타워디펜스, 1945EX, 윌리를 찾아 보자 오류와 순위 문의.
 Report bugs in Random Tower Defense, 1945EX and Let's Find Willy, or ask about rankings.

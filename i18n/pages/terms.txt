@@ -1,7 +1,7 @@
 # terms.html
 
-이용약관 | PartyGame
-Terms of Use | PartyGame
+이용약관 | 무료 온라인 멀티 오락실
+Terms of Use | Free Online Multiplayer Arcade
 
 랜덤타워디펜스와 1945EX 이용 안내.
 How to use Random Tower Defense and 1945EX.
@@ -9,8 +9,8 @@ How to use Random Tower Defense and 1945EX.
 제공 서비스
 The service
 
-PartyGame은 무료 브라우저 타워 디펜스 게임 ‘랜덤타워디펜스’를 메인으로 제공하며, 비행기 슈팅 게임 1945EX를 선택해서 즐길 수 있습니다. 회원가입 없이 이용합니다.
-PartyGame mainly offers the free browser tower defense game "Random Tower Defense", and you can also play the plane shooter 1945EX. There is no sign-up.
+무료 온라인 멀티 오락실은 무료 브라우저 타워 디펜스 게임 ‘랜덤타워디펜스’를 메인으로 제공하며, 비행기 슈팅 게임 1945EX를 선택해서 즐길 수 있습니다. 회원가입 없이 이용합니다.
+Free Online Multiplayer Arcade mainly offers the free browser tower defense game "Random Tower Defense", and you can also play the plane shooter 1945EX. There is no sign-up.
 
 닉네임과 게임 기록
 Nicknames and game records

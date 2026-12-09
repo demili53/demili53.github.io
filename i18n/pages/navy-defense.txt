@@ -1,7 +1,7 @@
 # arcade/navy-defense.html
 
-학익진 디펜스 | 판옥선·거북선 조선 수군 함대 디펜스 게임 · PartyGame
-Crane Wing Defense | Panokseon & Turtle Ship Joseon Navy Fleet Defense · PartyGame
+학익진 디펜스 | 판옥선·거북선 조선 수군 함대 디펜스 게임 · 무료 온라인 멀티 오락실
+Crane Wing Defense | Panokseon & Turtle Ship Joseon Navy Fleet Defense · Free Online Multiplayer Arcade
 
 학익진 디펜스. 군영에서 병사를 뽑아 3명씩 합치고, 사후선에서 판옥선·거북선까지 21종 함선을 진화시켜 왜군 함대를 막는 무료 조선 수군 디펜스 게임. 나무·철·엽전을 모으고 섬에 일꾼을 두며, 이순신·이억기 등 장수를 배에 태워 필살기를 씁니다.
 Crane Wing Defense. A free Joseon navy defense game: recruit soldiers at the barracks and combine them three at a time, evolve 21 kinds of ships from the Scout Boat up to the Panokseon and the Turtle Ship, and stop the Japanese fleet. Gather wood, iron and coins, put workers on islands, and board generals such as Yi Sun-sin and Yi Eok-gi to use their specials.

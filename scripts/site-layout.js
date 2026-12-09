@@ -46,7 +46,7 @@
     '/arcade/navy-defense.html': ['navy-defense', '학익진 디펜스'], '/arcade/town-defense.html': ['town-defense', '우리동네 디펜스'],
     '/arcade/shadow-sniper.html': ['shadow-sniper', '윌리를 찾아 보자'], '/arcade/random-defense.html': ['random-defense', '랜덤타워디펜스'], '/fortune/tarot.html': ['tarot', '무료 타로점']
   };
-  const [appId, appName] = apps[currentPath] || ['partygame', 'PartyGame'];
+  const [appId, appName] = apps[currentPath] || ['partygame', '무료 온라인 멀티 오락실'];
   const headTag = (tag, key, value, attrs) => {
     if (document.head.querySelector(`${tag}[${key}="${value}"]`)) return;
     const element = Object.assign(document.createElement(tag), attrs);
@@ -121,7 +121,7 @@
         .top{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:64px;padding-top:10px;padding-bottom:10px}
         .brand{display:flex;align-items:center;flex-shrink:0;font-size:18px;font-weight:850;letter-spacing:.035em;white-space:nowrap}.brand>span:not(.brand-icon){color:#ffad66}
         .brand-icon{display:grid;place-items:center;margin-right:11px;background:#ffad66;color:#231a14;width:32px;height:34px;border-radius:10px;font-size:23px}.brand-icon svg{width:76%;height:76%}
-        .brand small{font-size:9px;letter-spacing:.12em;font-weight:500;color:#9bacc5;max-width:100px;line-height:1.6;margin-left:18px;padding-left:18px;border-left:1px solid #354257;white-space:normal}
+        .brand-pre{font-style:normal;margin-right:.32em}.brand small{font-size:9px;letter-spacing:.12em;font-weight:500;color:#9bacc5;max-width:100px;line-height:1.6;margin-left:18px;padding-left:18px;border-left:1px solid #354257;white-space:normal}
         .account{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
         #name,#detail{display:block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#name{color:#d2dcee;font-size:12px;font-weight:600}#detail{color:#9bacc5;font-size:11px;margin-top:4px}
         .account a,.account button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#1b2639;border:1px solid #35455d;border-radius:10px;color:#d9e3f2;min-height:44px;padding:10px 13px;font-size:12px;white-space:nowrap}
@@ -169,15 +169,15 @@
         @media(prefers-reduced-motion:reduce){nav a,.chevron{transition:none}.menu-panel.is-open{animation:none}}
       </style><header>
         <a class="skip" href="#mainContent">본문 바로가기</a>
-        <div class="wrap top"><a class="brand" href="/" aria-label="PartyGame 홈"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z"/><path fill="#ffad66" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/><circle cx="16.1" cy="13.1" r="1.15" fill="#ffad66"/><circle cx="18.4" cy="10.8" r="1.15" fill="#ffad66"/></svg></span>PARTY<span>GAME</span><small>PLAY IN YOUR BROWSER</small></a>
+        <div class="wrap top"><a class="brand" href="/" aria-label="무료 온라인 멀티 오락실 홈"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z"/><path fill="#ffad66" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/><circle cx="16.1" cy="13.1" r="1.15" fill="#ffad66"/><circle cx="18.4" cy="10.8" r="1.15" fill="#ffad66"/></svg></span><i class="brand-pre">무료 온라인</i><span>멀티 오락실</span><small>PLAY IN YOUR BROWSER</small></a>
           <div class="account">
             ${langLink()}<button id="shareButton" class="app-action" type="button" aria-label="이 페이지 공유하기" title="공유하기">${icon(shareIcon)}<span>공유</span></button><button id="installButton" class="app-action" type="button" aria-label="휴대폰 홈 화면에 추가" title="홈 화면에 추가" hidden>${icon(homeIcon)}<span>홈 화면 추가</span></button>
           </div>
         </div>
         <div class="menu-bar">
-          <button class="wrap menu-toggle" type="button" aria-expanded="false" aria-controls="menuPanel"><span class="current-label"><span class="current-dot" aria-hidden="true"></span>${menus.find(item => active(item.url))?.label || ({'/contact.html':'문의하기','/privacy.html':'개인정보처리방침','/terms.html':'이용약관','/404.html':'페이지 안내'}[currentPath] || 'PartyGame 둘러보기')}</span><span class="toggle-action"><span class="toggle-text">전체 메뉴</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+          <button class="wrap menu-toggle" type="button" aria-expanded="false" aria-controls="menuPanel"><span class="current-label"><span class="current-dot" aria-hidden="true"></span>${menus.find(item => active(item.url))?.label || ({'/contact.html':'문의하기','/privacy.html':'개인정보처리방침','/terms.html':'이용약관','/404.html':'페이지 안내'}[currentPath] || '무료 온라인 멀티 오락실 둘러보기')}</span><span class="toggle-action"><span class="toggle-text">전체 메뉴</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
           <div id="menuPanel" class="menu-panel">
-          <div class="wrap panel-heading"><strong>PARTYGAME 둘러보기</strong><span>원하는 메뉴를 선택하세요</span></div>
+          <div class="wrap panel-heading"><strong>무료 온라인 멀티 오락실 둘러보기</strong><span>원하는 메뉴를 선택하세요</span></div>
           <nav id="primaryMenu" class="wrap" aria-label="주요 메뉴">${menuGroups.map(group => {
             const items = menus.filter(item => item.group === group.id);
             return `<section class="menu-group menu-group-${group.id}" aria-labelledby="${group.id}Label"><h2 class="group-heading" id="${group.id}Label">${group.label}<span class="group-count">${items.length}</span></h2><div class="menu-items">${items.map(({ url, label, description, paths }) => `<a href="${url}"${active(url) ? ' aria-current="page"' : ''}><span class="menu-icon" aria-hidden="true">${icon(paths)}</span><span class="menu-copy"><span class="menu-title">${label}</span><span class="menu-description">${description}</span></span></a>`).join('')}</div></section>`;
@@ -350,7 +350,7 @@
         footer{padding-top:22px!important;padding-bottom:24px!important}nav{display:flex;gap:12px 22px;flex-wrap:wrap}p{margin:16px 0 0;line-height:1.6}
 
         :host{margin-top:42px;background:#101722;border-color:#293448;color:#8396b2}footer{display:flex;justify-content:space-between;gap:24px;align-items:center;min-height:100px}nav{gap:10px 20px}nav a{font-size:11px;color:#a5b6cf}nav a:hover{color:#ffbf8a}p{font-size:10px;line-height:1.8;margin:0;max-width:245px;text-align:right}@media(max-width:650px){footer{align-items:start;flex-direction:column;gap:18px;padding-top:24px!important;padding-bottom:24px!important}p{text-align:left;max-width:none}nav{gap:10px 18px}}
-      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/arcade/space-shooter.html">1945EX</a><a href="/arcade/navy-defense.html">학익진 디펜스</a><a href="/arcade/random-defense.html">랜덤타워디펜스</a><a href="/arcade/shadow-sniper.html">윌리를 찾아 보자</a>${i18n.hasEnglish(currentPath) ? `<a href="${i18n.urlFor(otherLang, currentPath)}" hreflang="${otherLang}" lang="${otherLang}" translate="no" data-lang="${otherLang}">${otherLang === 'en' ? 'English' : '한국어'}</a>` : ''}</nav><p>© ${new Date().getFullYear()} PartyGame. 무료 브라우저 게임 모음.</p></footer>`;
+      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/arcade/space-shooter.html">1945EX</a><a href="/arcade/navy-defense.html">학익진 디펜스</a><a href="/arcade/random-defense.html">랜덤타워디펜스</a><a href="/arcade/shadow-sniper.html">윌리를 찾아 보자</a>${i18n.hasEnglish(currentPath) ? `<a href="${i18n.urlFor(otherLang, currentPath)}" hreflang="${otherLang}" lang="${otherLang}" translate="no" data-lang="${otherLang}">${otherLang === 'en' ? 'English' : '한국어'}</a>` : ''}</nav><p>© ${new Date().getFullYear()} 무료 온라인 멀티 오락실. 설치 없이 바로 하는 브라우저 게임.</p></footer>`;
       this.shadowRoot.querySelector('[data-lang]')?.addEventListener('click', event => { event.preventDefault(); i18n.switchTo(otherLang); });
     }
   }

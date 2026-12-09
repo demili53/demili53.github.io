@@ -1,7 +1,7 @@
 # arcade/town-defense.html
 
-우리동네 디펜스 | 동네 가게 사장님들의 골목 타워 디펜스 게임 · PartyGame
-Neighborhood Defense | An Alley Tower Defense Game of Local Shopkeepers · PartyGame
+우리동네 디펜스 | 동네 가게 사장님들의 골목 타워 디펜스 게임 · 무료 온라인 멀티 오락실
+Neighborhood Defense | An Alley Tower Defense Game of Local Shopkeepers · Free Online Multiplayer Arcade
 
 우리동네 디펜스. 분식집 이모, 철물점 사장, 편의점 알바, 태권도 관장, 세탁소 아저씨, 치킨집 사장이 밤마다 골목으로 몰려오는 잡동사니 괴물 20웨이브를 막는 무료 세로형 타워 디펜스 게임. 업종이 다른 가게를 붙여 지으면 이웃 효과로 더 강해지고, 반상회에서 동네 행사를 골라 판을 키웁니다.
 Neighborhood Defense. A free portrait tower defense game where the snack bar auntie, the hardware boss, the store clerk, the taekwondo master, the laundry uncle and the chicken shop boss stop 20 waves of junk monsters that flood the alley every night. Shops of different trades built side by side grow stronger with the neighbor bonus, and you pick town events at the neighborhood meeting to power up your run.

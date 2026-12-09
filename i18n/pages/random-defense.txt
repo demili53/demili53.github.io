@@ -1,7 +1,7 @@
 # arcade/random-defense.html
 
-무료 랜덤 합성 디펜스 게임 | 랜덤타워디펜스 · PartyGame
-Free Random Merge Defense Game | Random Tower Defense · PartyGame
+무료 랜덤 합성 디펜스 게임 | 랜덤타워디펜스 · 무료 온라인 멀티 오락실
+Free Random Merge Defense Game | Random Tower Defense · Free Online Multiplayer Arcade
 
 설치 없이 PC·모바일에서 즐기는 무료 랜덤 합성 디펜스 게임 랜덤타워디펜스. 타워를 소환하고 같은 타워끼리 합쳐 등급을 올리며 끝없이 몰려오는 적과 군주를 막아보세요.
 Random Tower Defense is a free random merge defense game for PC and mobile with nothing to install. Summon towers, merge matching towers to raise their tier, and hold off endless enemies and lords.
@@ -12,8 +12,8 @@ random defense,merge defense,tower defense,merge game,browser game,free game
 랜덤타워디펜스 타워 디펜스 게임 전투 화면
 Random Tower Defense battle screen
 
-PartyGame · 랜덤타워디펜스
-PartyGame · Random Tower Defense
+무료 온라인 멀티 오락실
+Free Online Multiplayer Arcade
 
 합성 디펜스
 Merge Defense

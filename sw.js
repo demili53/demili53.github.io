@@ -6,7 +6,7 @@
 // On the first visit the page loads before this worker runs, so the page posts its URL and loaded files
 // ({ type: 'cache', urls }) and the worker saves them: one visit is enough to play offline later.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
-const VERSION = '20261209r';
+const VERSION = '20261209t';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;
@@ -129,7 +129,7 @@ async function offlinePage() {
   const saved = keys.map(request => new URL(request.url).pathname).filter(path => PAGE_NAMES[path]);
   const links = saved.map(path => `<li><a href="${path}">${PAGE_NAMES[path]}</a></li>`).join('');
   return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>오프라인 · PartyGame</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1117;color:#e8eefa;font-family:system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+<title>오프라인 · 무료 온라인 멀티 오락실</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1117;color:#e8eefa;font-family:system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
 main{max-width:360px}h1{font-size:22px;margin:0 0 10px}p{color:#9fb0c2;line-height:1.7;font-size:14px}ul{list-style:none;padding:0;display:grid;gap:8px}
 a,button{display:block;padding:12px;border-radius:10px;background:#1b2639;border:1px solid #35455d;color:#ffd1a9;text-decoration:none;font:inherit;width:100%;box-sizing:border-box}</style></head>
 <body><main><h1>인터넷에 연결되어 있지 않아요</h1><p>${links ? '전에 열었던 게임은 지금도 할 수 있어요.' : '연결되면 다시 시도해 주세요. 한 번 열었던 게임은 다음부터 오프라인에서도 열립니다.'}</p>

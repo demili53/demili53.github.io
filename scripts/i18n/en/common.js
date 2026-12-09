@@ -35,7 +35,10 @@ PartyI18n.add({
 
   // Site header
   '본문 바로가기': 'Skip to content',
-  'PartyGame 홈': 'PartyGame home',
+  '무료 온라인 멀티 오락실 홈': 'Free Online Multiplayer Arcade home',
+  '무료 온라인': 'Free Online',
+  '멀티 오락실': 'Multiplayer Arcade',
+  '무료 온라인 멀티 오락실': 'Free Online Multiplayer Arcade',
   '이 페이지 공유하기': 'Share this page',
   '공유하기': 'Share',
   '공유': 'Share',
@@ -46,8 +49,7 @@ PartyI18n.add({
   '개인정보처리방침': 'Privacy policy',
   '이용약관': 'Terms of use',
   '페이지 안내': 'Page info',
-  'PartyGame 둘러보기': 'Browse PartyGame',
-  'PARTYGAME 둘러보기': 'BROWSE PARTYGAME',
+  '무료 온라인 멀티 오락실 둘러보기': 'Browse Free Online Multiplayer Arcade',
   '전체 메뉴': 'Menu',
   '메뉴 닫기': 'Close menu',
   '원하는 메뉴를 선택하세요': 'Pick where to go',
@@ -106,7 +108,7 @@ PartyI18n.add({
   '주소창 오른쪽의 설치 아이콘을 누르거나, 브라우저 메뉴를 엽니다.': 'Click the install icon at the right of the address bar, or open the browser menu.',
   '바로가기 만들기': 'Create shortcut',
   '사이트 안내': 'Site links',
-  '© {0} PartyGame. 무료 브라우저 게임 모음.': '© {0} PartyGame. Free browser games.',
+  '© {0} 무료 온라인 멀티 오락실. 설치 없이 바로 하는 브라우저 게임.': '© {0} Free Online Multiplayer Arcade. Browser games, nothing to install.',
   '언어': 'Language',
 
   // Game menu bar

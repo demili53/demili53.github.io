@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "PartyGame 무료 게임",
-  "short_name": "PartyGame",
+  "name": "무료 온라인 멀티 오락실",
+  "short_name": "멀티 오락실",
   "description": "무료 브라우저 게임 모음과 함께 할 열린 방",
   "lang": "ko",
   "dir": "ltr",
@@ -51,14 +51,14 @@
       "sizes": "780x1688",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "PartyGame 무료 게임 게임 화면"
+      "label": "무료 온라인 멀티 오락실 게임 화면"
     },
     {
       "src": "/assets/app/shots/partygame-wide.jpg",
       "sizes": "1280x800",
       "type": "image/jpeg",
       "form_factor": "wide",
-      "label": "PartyGame 무료 게임 게임 화면"
+      "label": "무료 온라인 멀티 오락실 게임 화면"
     }
   ],
   "shortcuts": [

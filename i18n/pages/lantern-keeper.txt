@@ -1,7 +1,7 @@
 # arcade/lantern-keeper.html
 
-뱀파이어 온라인 | 10분 생존 로그라이트 액션 게임 · PartyGame
-Vampire Online | 10-Minute Survival Roguelite Action Game · PartyGame
+뱀파이어 온라인 | 10분 생존 로그라이트 액션 게임 · 무료 온라인 멀티 오락실
+Vampire Online | 10-Minute Survival Roguelite Action Game · Free Online Multiplayer Arcade
 
 그림자 숲에서 새벽까지 10분을 버티세요. 등불의 기술은 자동으로 발사되고, 쓰러진 그림자가 남긴 불씨로 레벨을 올려 무기 11종과 부적 6종 중 셋 가운데 하나를 고르는 무료 브라우저 생존 액션 게임.
 Survive 10 minutes until dawn in the shadow forest. Your lantern's arts fire on their own; level up with the embers fallen shadows drop and pick one of three from 11 weapons and 6 charms. A free browser survival action game.

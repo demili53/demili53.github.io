@@ -1,7 +1,7 @@
 # arcade/shadow-sniper.html
 
-윌리를 찾아 보자 | 군중 속 숨은 그림 저격 게임 · PartyGame
-Let's Find Willy | Spot-and-Snipe Hidden Picture Game · PartyGame
+윌리를 찾아 보자 | 군중 속 숨은 그림 저격 게임 · 무료 온라인 멀티 오락실
+Let's Find Willy | Spot-and-Snipe Hidden Picture Game · Free Online Multiplayer Arcade
 
 여섯 장소의 북적이는 군중 속에서 주황 털모자, 남색·노랑 줄무늬 옷, 둥근 안경과 장소별 소지품을 모두 갖춘 윌리를 찾아 저격하세요. 단서 하나만 다른 변장 인물, 확대 스코프, 소총 네 종류와 업그레이드, 총알 슬로모션이 있는 무료 브라우저 게임.
 Find and snipe Willy in busy crowds at six locations: orange beanie, navy-and-yellow stripes, round glasses and a different item at each place. A free browser game with look-alikes who differ by one clue, a zoom scope, four rifles with upgrades and bullet slow motion.

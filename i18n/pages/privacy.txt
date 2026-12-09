@@ -1,16 +1,16 @@
 # privacy.html
 
-개인정보처리방침 | PartyGame
-Privacy Policy | PartyGame
+개인정보처리방침 | 무료 온라인 멀티 오락실
+Privacy Policy | Free Online Multiplayer Arcade
 
-PartyGame 게임의 점수 순위 저장과 쿠키 처리 안내.
-How PartyGame games save ranking scores and use cookies.
+무료 온라인 멀티 오락실 게임의 점수 순위 저장과 쿠키 처리 안내.
+How Free Online Multiplayer Arcade games save ranking scores and use cookies.
 
 처리하는 정보와 목적
 What we process and why
 
-PartyGame에는 회원가입과 로그인이 없습니다. 온라인 순위에 점수를 올리면 직접 정한 닉네임, 게임 구분, 점수, 웨이브, 갱신 시각과 이 브라우저가 만든 무작위 식별값의 해시가 PartyGame 순위 서버에 저장되며, 순위에는 닉네임과 점수가 공개됩니다. 이메일 주소와 비밀번호는 받지 않습니다.
-PartyGame has no sign-up or login. When you put a score on an online ranking, the nickname you chose, the game, score, wave and update time, and a hash of a random ID made by this browser are stored on the PartyGame ranking server, and the ranking shows the nickname and score publicly. We do not collect email addresses or passwords.
+무료 온라인 멀티 오락실에는 회원가입과 로그인이 없습니다. 온라인 순위에 점수를 올리면 직접 정한 닉네임, 게임 구분, 점수, 웨이브, 갱신 시각과 이 브라우저가 만든 무작위 식별값의 해시가 무료 온라인 멀티 오락실 순위 서버에 저장되며, 순위에는 닉네임과 점수가 공개됩니다. 이메일 주소와 비밀번호는 받지 않습니다.
+Free Online Multiplayer Arcade has no sign-up or login. When you put a score on an online ranking, the nickname you chose, the game, score, wave and update time, and a hash of a random ID made by this browser are stored on the Free Online Multiplayer Arcade ranking server, and the ranking shows the nickname and score publicly. We do not collect email addresses or passwords.
 
 브라우저 저장 정보
 Data stored in your browser

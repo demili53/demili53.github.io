@@ -1,7 +1,7 @@
 # arcade/exam-sneak.html
 
-AI 수능 컨닝 게임 들키면 재수 | 수능 부정행위 시험장 잠입 시뮬레이션 · PartyGame
-Don't Get Caught: AI Exam Cheating Game | Exam Hall Stealth Simulation · PartyGame
+AI 수능 컨닝 게임 들키면 재수 | 수능 부정행위 시험장 잠입 시뮬레이션 · 무료 온라인 멀티 오락실
+Don't Get Caught: AI Exam Cheating Game | Exam Hall Stealth Simulation · Free Online Multiplayer Arcade
 
 AI 수능 컨닝 게임. 수능날 소매 속 AI 볼펜으로 몰래 문제를 풀고, 감독관의 시선과 의심도를 피해 끝까지 들키지 않아야 하는 코믹 잠입 시뮬레이션. 4교시를 버티고 등급을 받아 보세요.
 An AI exam cheating game. On the big college entrance exam day, secretly solve questions with an AI pen in your sleeve and dodge the proctors' eyes and suspicion until the end in this comic stealth simulation. Survive four periods and get your grade.
