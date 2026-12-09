@@ -18,14 +18,14 @@ function connect({game,mode,code,name}){
  const ws=new WebSocket(serverUrl()+'?'+p);
  const handlers={};let byMe=false,errReason='';
  const fire=(t,...a)=>{for(const fn of handlers[t]||[])try{fn(...a);}catch(e){console.error(e);}};
- const conn={slot:-1,code:'',players:[],get isHost(){return this.slot===0;},get connected(){return ws.readyState===1;},
+ const conn={slot:-1,code:'',players:[],open:false,mode,get isHost(){return this.slot===0;},get connected(){return ws.readyState===1;},
   on(t,fn){(handlers[t]||(handlers[t]=[])).push(fn);return conn;},
   off(t){delete handlers[t];return conn;},
   send(o){if(ws.readyState===1)ws.send(typeof o==='string'?o:JSON.stringify(o));},
   close(){byMe=true;try{ws.close();}catch{}},
   name(slot){return conn.players.find(x=>x.slot===slot)?.name||`P${slot+1}`;}};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch{return;}
-  if(m.t==='roster'){conn.slot=m.you;conn.code=m.code;conn.players=m.players;fire('roster',m);return;}
+  if(m.t==='roster'){conn.slot=m.you;conn.code=m.code;conn.players=m.players;conn.open=!!m.open;fire('roster',m);return;}
   if(m.t==='g'){if(m.d&&typeof m.d==='object')fire('guest',m.s,m.d);return;}
   if(m.t==='error'){errReason=m.reason;return;}
   if(m.t==='closed'){errReason='closed';return;}
@@ -73,6 +73,10 @@ function lobby(root,opts){
  const nameIn=el('input',{maxLength:12,placeholder:'내 이름',value:savedName,ariaLabel:'내 이름'});
  const msg=el('p',{className:'coop-msg',role:'status'});
  const say=(t,err)=>{msg.textContent=t;msg.classList.toggle('err',!!err);};
+ const codeIn=el('input',{className:'coop-code',maxLength:4,placeholder:'방 코드',inputMode:'numeric',autocomplete:'off',ariaLabel:'방 코드 4자리'});
+ const joinByCode=()=>{const c=codeIn.value.replace(/\D/g,'');if(/^\d{4}$/.test(c))go('join',c);else{say('방 코드 4자리를 넣어 주세요',true);codeIn.focus();}};
+ codeIn.oninput=()=>{codeIn.value=codeIn.value.replace(/\D/g,'').slice(0,4);};
+ codeIn.onkeydown=e=>{if(e.key==='Enter')joinByCode();};
  const pick=el('div',{className:'coop-box'});
  const room=el('div',{className:'coop-box',hidden:true});
  const roomTitle=el('h3',{className:'coop-room-title'}),list=el('ul',{className:'coop-players'}),wait=el('p',{className:'coop-msg'});
@@ -90,7 +94,10 @@ function lobby(root,opts){
  }
  pick.append(
   el('p',{className:'coop-msg',textContent:opts.hint||`친구와 최대 ${opts.max}명까지 함께 합니다.`}),
-  el('div',{className:'coop-row'},[nameIn,btn('방 만들기',true,()=>go('create'))]),
+  el('div',{className:'coop-row'},[nameIn]),
+  // 빠른 매칭: 기다리는 방이 있으면 들어가고, 없으면 방을 열어 다음 사람을 기다린다.
+  el('div',{className:'coop-row'},[btn('⚡ 빠른 매칭',true,()=>go('quick')),btn('방 만들기',false,()=>go('create'))]),
+  el('div',{className:'coop-row'},[codeIn,btn('코드로 입장',false,joinByCode)]),
   rooms,
   btn('← 혼자 하기로',false,()=>{leave();opts.onBack?.();}));
  room.append(roomTitle,list,wait,el('div',{className:'coop-row'},[startBtn,shareBtn,leaveBtn]));
@@ -98,20 +105,25 @@ function lobby(root,opts){
  let roomsView=null;
  function render(){
   const inRoom=!!conn&&conn.slot>=0;pick.hidden=inRoom;room.hidden=!inRoom;if(!inRoom)return;
-  roomTitle.textContent=`대기실 · ${conn.players.length}/${opts.max}명`;
+  roomTitle.textContent=`대기실 · 코드 ${conn.code} · ${conn.players.length}/${opts.max}명`;
   list.replaceChildren(...conn.players.map(p=>el('li',{className:p.slot===conn.slot?'me':'',textContent:(p.slot===0?'👑 ':'')+p.name})));
   startBtn.hidden=!conn.isHost;startBtn.disabled=conn.players.length<2;shareBtn.hidden=conn.players.length>=opts.max;
-  wait.textContent=conn.isHost?(conn.players.length<2?'방을 공유하거나, 친구가 방 목록에서 이 방을 누르면 들어옵니다':`${conn.players.length}명 모였습니다. 시작을 누르세요`):'방장이 시작하길 기다리는 중…';
+  const full=conn.players.length>=opts.max;
+  wait.textContent=conn.isHost?(conn.players.length<2?(conn.open?'같이 할 사람을 찾는 중… 다 모이면 바로 시작합니다':'방 코드를 알려 주거나 방을 공유하세요. 친구는 방 목록에서도 들어올 수 있습니다')
+   :conn.open&&full?'다 모였습니다. 곧 시작합니다':`${conn.players.length}명 모였습니다. 시작을 누르세요`):'방장이 시작하길 기다리는 중…';
+  // 빠른 매칭 방이 꽉 차면 방장 화면에서 저절로 시작한다.
+  if(conn.isHost&&conn.open&&full&&!autoT){const c=conn;autoT=setTimeout(()=>{autoT=0;if(conn===c&&c.isHost&&c.players.length>=opts.max)opts.onStart?.(c);},1200);}
  }
+ let autoT=0;
  function go(mode,code){
   leave(true);const name=nameIn.value.trim().slice(0,12);try{localStorage.setItem('coopName',name);}catch{}
-  say('연결하는 중…');
+  say(mode==='quick'?'같이 할 사람을 찾는 중…':'연결하는 중…');
   const c=conn=connect({game:opts.game,mode,code,name});
   c.on('roster',()=>{if(conn!==c)return;say('');render();opts.onRoster?.(c);});
   c.on('close',info=>{if(conn!==c)return;conn=null;render();if(!info.byMe){say(info.text,true);opts.onClose?.(info);}});
   opts.onJoin?.(c);
  }
- function leave(silent){if(conn){const c=conn;conn=null;c.close();}render();if(!silent)say('');roomsView?.refresh();}
+ function leave(silent){clearTimeout(autoT);autoT=0;if(conn){const c=conn;conn=null;c.close();}render();if(!silent)say('');roomsView?.refresh();}
  render();
  roomsView=roomList(rooms,{game:opts.game,only:true,onJoin:code=>go('join',code)});
  return{get conn(){return conn;},leave,render,say,
