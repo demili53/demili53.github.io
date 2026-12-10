@@ -7,8 +7,6 @@
 <meta name="theme-color" content="#0e0e10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<script src="config.js"></script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 /* VOICE: 조용한 영화관 — 영상이 주인공, 컨트롤은 최소
    IDEA: 세로로 세운 TV 패널
@@ -46,12 +44,6 @@ button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .card .d em{position:absolute;right:6px;bottom:6px;background:#000c;color:#fff;font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px}
 #results .note{grid-column:1/-1;color:var(--dim);padding:8px 2px}
 #results .more{grid-column:1/-1}
-#acct{display:flex;align-items:center;gap:8px}
-#acct img{width:36px;height:36px;border-radius:50%;background:#333}
-#acct span{color:var(--dim);font-size:14px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tabs{display:flex;gap:4px}
-.card.ch img{aspect-ratio:1;width:96px;border-radius:50%;margin:12px auto 0}
-.card.ch .t,.card.ch .s{text-align:center}
 #msg{color:var(--dim);font-size:14px}
 #stage{position:relative;flex:1;overflow:hidden;background:#000}
 #frameWrap{position:absolute;left:50%;top:50%;transform-origin:center center}
@@ -80,14 +72,6 @@ body:not(.hide) #toggle{display:none}
     <button type="button" id="dir" title="회전 방향 바꾸기">↻ 방향</button>
     <button type="button" id="resBtn" hidden>검색 결과</button>
     <button type="button" id="hideBtn">컨트롤 숨기기</button>
-  </div>
-  <div class="row">
-    <div id="tabs" role="group" aria-label="내 유튜브" hidden>
-      <button type="button" data-t="like">좋아요</button>
-      <button type="button" data-t="subs">구독</button>
-    </div>
-    <button type="button" id="loginBtn">구글 로그인</button>
-    <div id="acct" hidden><img alt=""><span></span><button type="button" id="logoutBtn">로그아웃</button></div>
   </div>
   <details id="opt"><summary>검색 설정</summary>
     <div class="row" style="margin-top:8px">
@@ -139,7 +123,7 @@ function load(v,label){
 
 const INV=['https://invidious.f5.si','https://yt.chocolatemoo53.com'];
 const PIPED=['https://api.piped.private.coffee'];
-let invList=null;
+let invList=null,lastQ='',lastItems=[];
 const fmt=n=>{n=+n||0;if(!n)return'';const h=n/3600|0,m=(n%3600)/60|0,s=n%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 const ptDur=d=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d||'');return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0};
 async function getJSON(u,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
@@ -167,82 +151,8 @@ async function viaPiped(base,q){
   const a=await getJSON(base+'/search?'+new URLSearchParams({q,filter:'videos'}));
   return (a.items||[]).filter(v=>v.type==='stream').map(v=>({id:(v.url||'').split('v=')[1],title:v.title,author:v.uploaderName,len:v.duration})).filter(v=>/^[\w-]{11}$/.test(v.id));
 }
-// ---- 구글 로그인 (YouTube 읽기 전용) ----
-const CID=((window.ROTATE_TUBE_CONFIG||{}).clientId||'').trim();
-let tok=null,tokExp=0,tokClient=null,pendingTok=[];
-try{const t=JSON.parse(sessionStorage.getItem('vy.tok')||'null');if(t&&t.exp>Date.now()+60000){tok=t.t;tokExp=t.exp}}catch(e){}
-const authed=()=>tok&&tokExp>Date.now()+30000;
-function gisReady(){return window.google&&google.accounts&&google.accounts.oauth2}
-function getClient(){
-  if(!tokClient&&gisReady())tokClient=google.accounts.oauth2.initTokenClient({client_id:CID,scope:'https://www.googleapis.com/auth/youtube.readonly',
-    callback:r=>{const w=pendingTok;pendingTok=[];
-      if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+(+r.expires_in||3600)*1000;try{sessionStorage.setItem('vy.tok',JSON.stringify({t:tok,exp:tokExp}))}catch(e){}w.forEach(f=>f.ok())}
-      else w.forEach(f=>f.no(new Error((r&&r.error)||'login')))},
-    error_callback:e=>{const w=pendingTok;pendingTok=[];w.forEach(f=>f.no(new Error(e&&e.type||'login')))}});
-  return tokClient;
-}
-function login(prompt){
-  return new Promise((ok,no)=>{
-    if(!CID){no(new Error('noid'));return}
-    const c=getClient();if(!c){no(new Error('gis'));return}
-    pendingTok.push({ok,no});c.requestAccessToken({prompt});
-  });
-}
-async function api(path,params){
-  if(!authed())await login('');
-  const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams(params),{headers:{Authorization:'Bearer '+tok}});
-  if(r.status===401){tok=null;sessionStorage.removeItem('vy.tok');drawAcct();throw new Error('401')}
-  if(!r.ok){let m=r.status;try{m=(await r.json()).error.message}catch(e){}throw new Error(m)}
-  return r.json();
-}
-async function durations(ids){
-  const d={};if(!ids.length)return d;
-  try{const b=await api('videos',{part:'contentDetails',id:ids.join(',')});b.items.forEach(v=>d[v.id]=ptDur(v.contentDetails.duration))}catch(e){}
-  return d;
-}
-async function withDur(items){const d=await durations(items.map(v=>v.id));items.forEach(v=>v.len=d[v.id]||v.len||0);return items}
-let me=null;
-async function loadMe(){
-  try{const a=await api('channels',{part:'snippet',mine:'true'});const c=a.items&&a.items[0];
-    me=c?{name:c.snippet.title,img:(c.snippet.thumbnails.default||{}).url||''}:{name:'로그인됨',img:''};}catch(e){me=null}
-  drawAcct();
-}
-function drawAcct(){
-  const on=authed();
-  $('#loginBtn').hidden=on;$('#acct').hidden=!on;$('#tabs').hidden=!on;
-  if(on&&me){const i=$('#acct img');if(me.img)i.src=me.img;else i.removeAttribute('src');$('#acct span').textContent=me.name}
-}
-$('#loginBtn').onclick=async()=>{
-  if(!CID){$('#msg').textContent='구글 로그인은 아직 준비 중이에요(사이트 설정에 OAuth 클라이언트 ID가 없어요). 검색은 로그인 없이도 돼요.';return}
-  if(!gisReady()){$('#msg').textContent='구글 로그인 스크립트를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.';return}
-  try{await login('consent');$('#msg').textContent='';await loadMe()}catch(e){$('#msg').textContent='로그인하지 못했어요. ('+e.message+')'}
-};
-$('#logoutBtn').onclick=()=>{
-  if(tok&&gisReady())google.accounts.oauth2.revoke(tok,()=>{});
-  tok=null;tokExp=0;me=null;sessionStorage.removeItem('vy.tok');drawAcct();
-  setTab(null);$('#msg').textContent='로그아웃했어요.';
-};
-
-// ---- 목록(검색·좋아요·구독) ----
-let lastQ='',view=null; // view: {items, more:()=>Promise, kind}
-async function showList(title,first){
-  const box=$('#results');box.hidden=false;$('#resBtn').hidden=false;
-  const tag=Symbol();showList.tag=tag;
-  box.innerHTML='<div class="note"></div>';box.firstChild.textContent=title+' 불러오는 중…';
-  try{
-    const r=await first();if(showList.tag!==tag)return;
-    view={title,items:r.items,next:r.next};drawResults();
-  }catch(e){if(showList.tag!==tag)return;box.innerHTML='<div class="note"></div>';box.firstChild.textContent=title+'을(를) 불러오지 못했어요. ('+e.message+')'}
-}
 async function search(q){
-  lastQ=q;
-  if(authed()){
-    const page=tokn=>async()=>{const a=await api('search',{part:'snippet',type:'video',maxResults:'25',q,regionCode:'KR',relevanceLanguage:'ko',...(tokn?{pageToken:tokn}:{})});
-      const items=await withDur(a.items.filter(i=>i.id.videoId).map(i=>({id:i.id.videoId,title:i.snippet.title,author:i.snippet.channelTitle})));
-      return {items,next:a.nextPageToken?page(a.nextPageToken):null}};
-    setTab(null);return showList('“'+q+'” 검색',page(''));
-  }
-  const box=$('#results');box.hidden=false;$('#resBtn').hidden=false;setTab(null);
+  lastQ=q;const box=$('#results');box.hidden=false;$('#resBtn').hidden=false;
   box.innerHTML='<div class="note">“'+esc(q)+'” 검색 중…</div>';
   const key=store.get('vy.key','');
   let items=null,err='';
@@ -255,59 +165,21 @@ async function search(q){
     }
   }
   if(q!==lastQ)return;
-  if(!items){box.innerHTML='<div class="note">'+err+'검색 서버가 지금 응답하지 않아요. 잠시 뒤 다시 해보거나, 구글 로그인을 하거나, 아래 버튼으로 유튜브에서 찾은 뒤 링크를 붙여넣어 주세요.</div><button type="button" class="more" id="ytOpen">유튜브에서 “'+esc(q)+'” 찾기</button>';
+  if(!items){box.innerHTML='<div class="note">'+err+'검색 서버가 지금 응답하지 않아요. 잠시 뒤 다시 해보거나, 아래 버튼으로 유튜브에서 찾은 뒤 링크를 붙여넣어 주세요.</div><button type="button" class="more" id="ytOpen">유튜브에서 “'+esc(q)+'” 찾기</button>';
     $('#ytOpen').onclick=()=>window.open('https://m.youtube.com/results?search_query='+encodeURIComponent(q),'_blank');return}
-  view={title:q,items,next:null};drawResults();
+  lastItems=items;drawResults();
 }
-function likes(){
-  const page=tokn=>async()=>{const a=await api('videos',{part:'snippet,contentDetails',myRating:'like',maxResults:'25',...(tokn?{pageToken:tokn}:{})});
-    return {items:a.items.map(v=>({id:v.id,title:v.snippet.title,author:v.snippet.channelTitle,len:ptDur(v.contentDetails.duration)})),next:a.nextPageToken?page(a.nextPageToken):null}};
-  return showList('좋아요 표시한 영상',page(''));
-}
-function subs(){
-  const page=tokn=>async()=>{const a=await api('subscriptions',{part:'snippet',mine:'true',maxResults:'50',order:'alphabetical',...(tokn?{pageToken:tokn}:{})});
-    return {items:a.items.map(s=>({kind:'ch',id:s.snippet.resourceId.channelId,title:s.snippet.title,thumb:((s.snippet.thumbnails||{}).medium||(s.snippet.thumbnails||{}).default||{}).url})),next:a.nextPageToken?page(a.nextPageToken):null}};
-  return showList('구독 채널',page(''));
-}
-function uploads(ch){
-  if(!/^UC[\w-]{22}$/.test(ch.id))return;
-  const pl='UU'+ch.id.slice(2);
-  const page=tokn=>async()=>{const a=await api('playlistItems',{part:'snippet',playlistId:pl,maxResults:'25',...(tokn?{pageToken:tokn}:{})});
-    const items=await withDur(a.items.map(i=>({id:i.snippet.resourceId.videoId,title:i.snippet.title,author:i.snippet.videoOwnerChannelTitle||ch.title})).filter(v=>/^[\w-]{11}$/.test(v.id)));
-    return {items,next:a.nextPageToken?page(a.nextPageToken):null}};
-  return showList(ch.title+' 최신 영상',page(''));
-}
-function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
-$('#tabs').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;setTab(t);t==='like'?likes():subs()});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function card(v){
-  const b=document.createElement('button');b.type='button';
-  const img=document.createElement('img');img.loading='lazy';img.alt='';
-  const t=document.createElement('span');t.className='t';t.textContent=v.title||v.id;
-  const s=document.createElement('span');s.className='s';
-  if(v.kind==='ch'){
-    b.className='card ch';if(v.thumb&&/^https:\/\//.test(v.thumb))img.src=v.thumb;s.textContent='채널 영상 보기';
-    b.append(img,t,s);b.onclick=()=>uploads(v);return b;
-  }
-  b.className='card';img.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';
-  const d=document.createElement('span');d.className='d';d.append(img);
-  if(v.len){const em=document.createElement('em');em.textContent=fmt(v.len);d.append(em)}
-  s.textContent=v.author||'';b.append(d,t,s);
-  b.onclick=()=>{if(v.len&&v.len<=60&&mode!=='short'){mode='short';store.set('vy.mode',mode)}$('#results').hidden=true;load({id:v.id},v.title)};
-  return b;
-}
 function drawResults(){
   const box=$('#results');box.textContent='';
-  if(!view.items.length){box.innerHTML='<div class="note">결과가 없어요.</div>';return}
-  view.items.forEach(v=>box.appendChild(card(v)));
-  if(view.next){
-    const m=document.createElement('button');m.type='button';m.className='more';m.textContent='더 보기';
-    m.onclick=async()=>{m.disabled=true;m.textContent='불러오는 중…';const v0=view;
-      try{const r=await v0.next();if(view!==v0)return;v0.items.push(...r.items);v0.next=r.next;
-        m.remove();r.items.forEach(v=>box.appendChild(card(v)));if(r.next){m.disabled=false;m.textContent='더 보기';box.appendChild(m)}}
-      catch(e){m.disabled=false;m.textContent='더 보기 (다시 시도)'}};
-    box.appendChild(m);
-  }
+  if(!lastItems.length){box.innerHTML='<div class="note">결과가 없어요.</div>';return}
+  lastItems.forEach(v=>{
+    const b=document.createElement('button');b.type='button';b.className='card';
+    b.innerHTML='<span class="d"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg">'+(v.len?'<em>'+fmt(v.len)+'</em>':'')+'</span><span class="t"></span><span class="s"></span>';
+    b.querySelector('.t').textContent=v.title||v.id;b.querySelector('.s').textContent=v.author||'';
+    b.onclick=()=>{if(v.len&&v.len<=60&&mode!=='short'){mode='short';store.set('vy.mode',mode)}box.hidden=true;load({id:v.id},v.title)};
+    box.appendChild(b);
+  });
 }
 
 function drawRecent(){
@@ -348,7 +220,6 @@ $('#toggle').onclick=()=>setHide(false);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='h')setHide(!document.body.classList.contains('hide'));if(e.key==='r'){dir=-dir;store.set('vy.dir',dir);layout()}});
 const ro=new ResizeObserver(layout);ro.observe($('#stage'));
 drawRecent();layout();
-if(authed())loadMe();
 const q=new URLSearchParams(location.search).get('v');
 if(q){const v=parseId(q);if(v)load(v)}
 }
