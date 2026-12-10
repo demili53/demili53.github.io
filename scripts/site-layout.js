@@ -14,9 +14,10 @@
     { url: '/arcade/town-defense.html', label: '우리동네 디펜스', description: '골목 타워 디펜스', group: 'games', paths: '<path d="M3 10 12 3l9 7"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6M8 12h2m4 0h2"/>' },
     { url: '/arcade/shadow-sniper.html', label: '윌리를 찾아 보자', description: '관찰 · 저격', group: 'games', paths: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>' },
     { url: '/fortune/tarot.html', label: '무료 타로점', description: '오늘의 카드', group: 'games', paths: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3L12 8Z"/>' },
+    { url: '/rotate-tube/', label: 'ROTATE TUBE', description: '세로 유튜브 뷰어', group: 'tools', paths: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="m11 9 3 3-3 3z"/>' },
     { url: '/exaone/', label: 'EXAONE Agent', description: '로컬 AI 도구', group: 'tools', paths: '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4M9 9h6v6H9z"/>' }
   ];
-  const menuGroups = [{ id: 'games', label: '게임' }, { id: 'tools', label: 'AI 도구' }];
+  const menuGroups = [{ id: 'games', label: '게임' }, { id: 'tools', label: '도구' }];
   const icon = paths => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
   // English pages live at /en/<same path> (scripts/i18n.js); menus and app names use the Korean path.
   const i18n = window.PartyI18n || { lang: 'ko', urlFor: (lang, path) => path, hasEnglish: () => false, switchTo() {} };

@@ -47,7 +47,7 @@ assert.match(tarot, /<meta name="description" content="[^"]{30,}"/);
 assert.equal((tarot.match(/<h1\b/g) || []).length, 1);
 assert([...tarot.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; }).some(d => { return d['@type'] === 'WebApplication' && d.url === origin + '/fortune/tarot.html' && !d.aggregateRating; }));
 const english = [...games.map(([, url]) => url), '/'];
-assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/', origin + '/exaone/', origin + '/fortune/tarot.html', 'https://ship.partygame.pe.kr/', ...english.map(url => origin + '/en' + url)].sort());
+assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/', origin + '/exaone/', origin + '/rotate-tube/', origin + '/fortune/tarot.html', 'https://ship.partygame.pe.kr/', ...english.map(url => origin + '/en' + url)].sort());
 assert(!read('robots.txt').includes('blog'));
 assert.match(read('404.html'), /noindex, follow/);
 for (const dir of ['blog', 'ai-ranking', 'game-ranking', 'webtoon-ranking', 'downloads']) assert(!fs.existsSync(path.join(root, dir)), dir);

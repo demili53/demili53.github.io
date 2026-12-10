@@ -14,6 +14,7 @@ const PAGES = [
   { group: 'main', file: 'index.html', url: '/', changefreq: 'daily', priority: '1.0' }, // game list and open rooms
   { group: 'space-shooter', file: 'arcade/space-shooter.html', url: '/arcade/space-shooter.html', changefreq: 'weekly', priority: '0.9' },
   { group: 'exaone', file: 'exaone/index.html', url: '/exaone/', changefreq: 'weekly', priority: '0.9', image: false },
+  { group: 'rotate-tube', file: 'rotate-tube/index.html', url: '/rotate-tube/', changefreq: 'monthly', priority: '0.6', image: false },
   ...['navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front', 'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper']
     .map(id => ({ group: id, file: `arcade/${id}.html`, url: `/arcade/${id}.html`, changefreq: 'monthly', priority: '0.8' })),
   { group: 'tarot', file: 'fortune/tarot.html', url: '/fortune/tarot.html', changefreq: 'monthly', priority: '0.8' },

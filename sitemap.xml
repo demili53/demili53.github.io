@@ -6,11 +6,15 @@
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/space-shooter.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/exaone.xml</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/rotate-tube.xml</loc>
+    <lastmod>2026-12-11</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/navy-defense.xml</loc>

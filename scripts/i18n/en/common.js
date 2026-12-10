@@ -31,6 +31,8 @@ PartyI18n.add({
   '로컬 AI 도구': 'Local AI tool',
   '게임': 'Games',
   'AI 도구': 'AI tools',
+  '도구': 'Tools',
+  '세로 유튜브 뷰어': 'Vertical YouTube viewer',
   '게임 목록': 'All games',
 
   // Site header
