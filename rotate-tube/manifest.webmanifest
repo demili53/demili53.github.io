@@ -1,6 +1,6 @@
 {
-  "name": "세로 유튜브 뷰어",
-  "short_name": "세로뷰",
+  "name": "ROTATE TUBE",
+  "short_name": "ROTATE TUBE",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
