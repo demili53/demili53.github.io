@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "kr.pe.partygame.rotatetube",
+    "sha256_cert_fingerprints": ["00:F5:AF:AD:79:2D:90:AC:73:94:42:BD:D6:D6:03:60:B4:BC:E9:87:A9:15:E2:89:DA:A8:5B:C3:E6:19:21:42"]
+  }
+}]
