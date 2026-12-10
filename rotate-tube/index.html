@@ -1,12 +1,39 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-T2KDKBN8');</script>
+<!-- End Google Tag Manager -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROTATE TUBE</title>
+<title>ROTATE TUBE · 유튜브 주소로 바로 보기, 가로 영상 세로 회전 | 무료 온라인 멀티 오락실</title>
+<meta name="description" content="유튜브 주소(링크)나 영상 ID를 붙여넣으면 바로 재생되는 무료 웹 플레이어. 가로 영상을 90도 돌려 세로 화면에 꽉 차게, 쇼츠는 세로 전체화면으로. 확대·축소, 시작 시간, 재생목록, 최근 본 영상까지 설치 없이 폰·PC·VR 브라우저에서.">
+<meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0e0e10">
+<link rel="canonical" href="https://partygame.pe.kr/rotate-tube/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="무료 온라인 멀티 오락실"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="ROTATE TUBE · 유튜브 주소로 바로 보기, 세로 회전 플레이어">
+<meta property="og:description" content="유튜브 링크를 붙여넣으면 바로 재생. 가로 영상은 돌려서 세로 화면에 꽉 차게, 쇼츠는 세로 전체화면으로.">
+<meta property="og:url" content="https://partygame.pe.kr/rotate-tube/">
+<meta property="og:image" content="https://partygame.pe.kr/rotate-tube/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ROTATE TUBE: 가로 영상을 돌려 세로 화면에 꽉 차게 보는 유튜브 플레이어">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ROTATE TUBE · 유튜브 주소로 바로 보기, 세로 회전 플레이어">
+<meta name="twitter:description" content="유튜브 링크를 붙여넣으면 바로 재생. 가로 영상은 돌려서 세로 화면에 꽉 차게.">
+<meta name="twitter:image" content="https://partygame.pe.kr/rotate-tube/share.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"ROTATE TUBE","alternateName":"세로로 보는 유튜브","url":"https://partygame.pe.kr/rotate-tube/","description":"유튜브 주소나 영상 ID를 붙여넣어 바로 재생하고, 가로 영상을 90도 돌려 세로 화면에 꽉 차게 보는 무료 웹 플레이어.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"ko","isAccessibleForFree":true,"image":"https://partygame.pe.kr/rotate-tube/share.png","featureList":["유튜브 주소·영상 ID로 바로 재생","가로 영상 90도 회전","쇼츠 세로 전체화면","확대·축소","시작 시간·재생목록 주소 지원","최근 본 영상"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"무료 온라인 멀티 오락실","url":"https://partygame.pe.kr/"},"author":{"@type":"Organization","name":"무료 온라인 멀티 오락실","url":"https://partygame.pe.kr/"}},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"무료 온라인 멀티 오락실","item":"https://partygame.pe.kr/"},{"@type":"ListItem","position":2,"name":"ROTATE TUBE","item":"https://partygame.pe.kr/rotate-tube/"}]}
+]}</script>
 <style>
 /* VOICE: 조용한 영화관 — 영상이 주인공, 컨트롤은 최소
    IDEA: 세로로 세운 TV 패널
@@ -71,7 +98,24 @@ button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #frameWrap{position:absolute;left:50%;top:50%;transform-origin:center center}
 #frameWrap iframe{width:100%;height:100%;border:0;display:block}
 #empty{position:absolute;inset:0;padding-top:var(--barH,60px)!important;display:grid;place-items:center;text-align:center;padding:24px;color:var(--dim)}
-#empty b{display:block;color:var(--ink);font-size:24px;margin-bottom:8px}
+#empty{overflow-y:auto;place-items:stretch!important}
+#empty .intro{margin:auto;width:min(560px,100%);display:flex;flex-direction:column;gap:12px}
+#empty h1{margin:0;color:var(--ink);font-size:26px;line-height:1.25}
+#empty h1 span{display:block;font-size:16px;font-weight:500;color:var(--dim);margin-top:4px}
+#empty p{margin:0}
+.link{display:flex;gap:6px;flex-wrap:wrap}
+.link input{flex:1 1 200px;min-width:0;height:48px;border-radius:12px;border:1px solid var(--line);background:#111114;padding:0 14px;font-size:16px}
+.link input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.link .go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+#empty .link input{flex-basis:100%}
+#empty .link button{flex:1 1 0}
+.lmsg{min-height:1.4em;font-size:14px;color:var(--dim)}
+.lmsg.err{color:#ff8a92}
+#empty .how{margin:0;padding:0 0 0 18px;text-align:left;font-size:14px;display:grid;gap:4px}
+#empty .home{color:var(--dim);font-size:14px}
+body:not(.playing) #linkForm2{display:none}
+#more .link input{height:44px}
+#more .link button{min-height:44px}
 #toggle{position:absolute;right:10px;top:10px;z-index:7;min-height:44px;opacity:.35;background:#000a}
 #toggle:hover,#toggle:focus-visible{opacity:1}
 body:not(.hide) #toggle{display:none}
@@ -79,6 +123,9 @@ body:not(.hide) #toggle{display:none}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T2KDKBN8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-short" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/></symbol>
@@ -88,6 +135,7 @@ body:not(.hide) #toggle{display:none}
   <symbol id="i-dir" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
   <symbol id="i-hide" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
 </svg>
 <div id="bar">
@@ -109,10 +157,14 @@ body:not(.hide) #toggle{display:none}
     </div>
     <button type="button" id="dir" aria-label="회전 방향 바꾸기" title="회전 방향 바꾸기"><svg><use href="#i-dir"/></svg></button>
     <button type="button" id="resBtn" hidden aria-label="검색 결과" title="검색 결과"><svg><use href="#i-list"/></svg></button>
-    <button type="button" id="moreBtn" aria-label="더보기" title="최근 본 영상·검색 설정" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
+    <button type="button" id="moreBtn" aria-label="주소 입력·더보기" title="주소 입력·최근 본 영상·검색 설정" aria-expanded="false"><svg><use href="#i-link"/></svg></button>
     <button type="button" id="hideBtn" aria-label="컨트롤 숨기기" title="컨트롤 숨기기"><svg><use href="#i-hide"/></svg></button>
   </div>
   <div id="more">
+    <form class="link" id="linkForm2" aria-label="유튜브 주소로 보기">
+      <input id="link2" type="text" inputmode="url" autocomplete="off" enterkeyhint="go" placeholder="유튜브 주소 또는 영상 ID 붙여넣기" aria-label="유튜브 주소 또는 영상 ID">
+      <button type="submit" class="go">보기</button>
+    </form>
     <div id="recent" aria-label="최근 본 영상"></div>
     <details id="opt"><summary>검색 설정</summary>
       <div class="row" style="margin-top:8px">
@@ -126,13 +178,47 @@ body:not(.hide) #toggle{display:none}
 <div id="stage">
   <div id="peek" aria-hidden="true"></div>
   <button type="button" id="toggle">메뉴</button>
-  <div id="empty"><div><b>세로로 보는 유튜브</b>위에 검색어를 쓰거나 링크를 붙여넣으세요.</div></div>
+  <div id="empty"><div class="intro">
+    <h1>ROTATE TUBE <span>유튜브 주소로 바로 보기 · 세로로 돌려 보기</span></h1>
+    <p>보고 싶은 유튜브 영상의 주소(링크)를 붙여넣으면 바로 재생돼요.</p>
+    <form class="link" id="linkForm" aria-label="유튜브 주소로 보기">
+      <input id="link" type="text" inputmode="url" autocomplete="off" enterkeyhint="go" placeholder="https://youtu.be/… 또는 영상 ID" aria-label="유튜브 주소 또는 영상 ID">
+      <button type="button" id="paste">붙여넣기</button>
+      <button type="submit" class="go">보기</button>
+    </form>
+    <p class="lmsg" id="linkMsg" role="status" aria-live="polite"></p>
+    <ul class="how">
+      <li>youtube.com/watch, youtu.be, 쇼츠, 라이브, 모바일·유튜브 뮤직 주소와 11자리 영상 ID를 알아봐요.</li>
+      <li>시작 시간(t=1m30s)이나 재생목록(list=)이 붙은 주소도 그대로 재생해요.</li>
+      <li>가로 영상은 위쪽 ‘회전’을 누르면 90도 돌아가 세로 화면에 꽉 차요. ＋/−로 크기를 바꿔요.</li>
+      <li>위 검색창에 검색어를 쓰면 영상을 찾아 줘요.</li>
+    </ul>
+    <a class="home" href="/">← 무료 온라인 멀티 오락실</a>
+  </div></div>
   <div id="results" hidden aria-label="검색 결과"></div>
   <div id="frameWrap" hidden><iframe id="yt" title="YouTube 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 </div>
 <script>
 {
 const $=s=>document.querySelector(s);
+// 한국어가 아닌 브라우저에서는 화면 글자를 영어로
+const EN=!/^ko\b/i.test(navigator.language||'ko');
+const L=(ko,en)=>EN?en:ko;
+if(EN){
+  document.documentElement.lang='en';
+  const T=(sel,prop,val)=>{const el=document.querySelector(sel);if(el)el[prop]=val};
+  [['#url','placeholder','Search or paste a YouTube link'],['#url','ariaLabel','Search or YouTube link'],['#go','title','Search / play'],['#go .lbl','textContent','Search'],
+   ['[data-m=short] .lbl','textContent','Vertical'],['[data-m=rotate] .lbl','textContent','Rotate'],['[data-m=fill] .lbl','textContent','Fill'],['[data-m=fit] .lbl','textContent','Original'],
+   ['[data-m=short]','title','Vertical video (Shorts)'],['[data-m=rotate]','title','Rotate a wide video'],['[data-m=fill]','title','Fill the screen'],['[data-m=fit]','title','Original'],
+   ['#dir','title','Change rotation direction'],['#resBtn','title','Search results'],['#moreBtn','title','Paste a link · recent videos · search settings'],['#moreBtn','ariaLabel','Paste a link and more'],['#hideBtn','title','Hide controls'],
+   ['#link2','placeholder','Paste a YouTube link or video ID'],['#linkForm2 .go','textContent','Play'],['#opt summary','textContent','Search settings'],['#key','placeholder','YouTube Data API key (optional; public search servers otherwise)'],['#keySave','textContent','Save'],
+   ['#msg','textContent','Tip: in the Quest browser, drag a window corner to make the window tall.'],['#toggle','textContent','Menu'],
+   ['#empty h1 span','textContent','Paste a YouTube link and watch · turn wide videos sideways'],['#empty .intro>p','textContent','Paste the link (address) of any YouTube video and it plays right away.'],
+   ['#link','placeholder','https://youtu.be/… or a video ID'],['#paste','textContent','Paste'],['#linkForm .go','textContent','Play'],['#empty .home','textContent','← Free Online Multiplayer Arcade']
+  ].forEach(([s,p,v])=>T(s,p,v));
+  const how=document.querySelectorAll('#empty .how li'),hows=['Works with youtube.com/watch, youtu.be, Shorts, live, mobile and YouTube Music links, and 11-character video IDs.','Links with a start time (t=1m30s) or a playlist (list=) play as they are.','For a wide video, tap “Rotate” to turn it 90° and fill a tall screen. Use ＋/− to resize.','Type words in the search box at the top to find videos.'];
+  how.forEach((li,i)=>li.textContent=hows[i]);
+}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mode=store.get('vy.mode','short'), dir=store.get('vy.dir',1), cur=null;
 let recent=store.get('vy.recent',[]);
@@ -141,30 +227,51 @@ let zooms=store.get('vy.zoom',{});
 const zoomOf=()=>+(zooms[mode]||1);
 function setZoom(z){z=Math.round(Math.min(2.5,Math.max(0.5,z))*10)/10;zooms[mode]=z;store.set('vy.zoom',zooms);layout()}
 
+// 시간 표기: 90, 90s, 1m30s, 1h2m3s, 1:30
+function toSec(t){
+  t=String(t||'').trim();if(!t)return 0;
+  if(/^\d+$/.test(t))return +t;
+  if(/^\d+(:\d{1,2}){1,2}$/.test(t))return t.split(':').reduce((a,b)=>a*60+(+b),0);
+  const m=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/i.exec(t);
+  return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0;
+}
+const okList=l=>l&&/^[\w-]{10,64}$/.test(l)?l:undefined;
+// 유튜브 주소(공유 문구 속 주소 포함)나 11자리 영상 ID → {id,start,list}. 모르면 null
 function parseId(s){
   s=(s||'').trim();
   if(/^[\w-]{11}$/.test(s))return {id:s};
+  const found=s.match(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be)(?:\/[^\s<>"']*)?/i);
+  if(!found)return null;
   try{
-    const u=new URL(s.startsWith('http')?s:'https://'+s);
-    const t=u.searchParams.get('t')||u.searchParams.get('start');
-    const start=t?(parseInt(t)||0):0;
+    const u=new URL(/^https?:/i.test(found[0])?found[0]:'https://'+found[0]);
+    const host=u.hostname.toLowerCase();
+    const start=toSec(u.searchParams.get('t')||u.searchParams.get('start')||(/[#&]t=([\w:]+)/.exec(u.hash)||[])[1]);
     let id=null;
-    if(u.hostname.endsWith('youtu.be'))id=u.pathname.slice(1,12);
+    if(host==='youtu.be'||host.endsWith('.youtu.be'))id=u.pathname.split('/')[1];
     else if(u.searchParams.get('v'))id=u.searchParams.get('v');
-    else{const m=u.pathname.match(/\/(shorts|embed|live|v)\/([\w-]{11})/);if(m)id=m[2]}
-    return id&&/^[\w-]{11}$/.test(id)?{id,start}:null;
+    else{const m=u.pathname.match(/\/(shorts|embed|live|v|e)\/([\w-]{11})/);if(m)id=m[2]}
+    id=id&&/^[\w-]{11}/.test(id)?id.slice(0,11):null;
+    const list=okList(u.searchParams.get('list'));
+    if(id)return {id,start,list};
+    if(list)return {list,start:0};
+    return null;
   }catch(e){return null}
 }
+const looksLink=raw=>/youtu\.?be|youtube/i.test(raw)||/^[\w-]{11}$/.test(raw)&&!/^[a-z]+$/i.test(raw);
 
 function load(v,label){
   cur=v;
   const p=new URLSearchParams({autoplay:'1',playsinline:'1',rel:'0',modestbranding:'1'});
   if(v.start)p.set('start',v.start);
+  if(v.list)p.set('list',v.list);
   if(location.protocol.startsWith('http'))p.set('origin',location.origin);
-  $('#yt').src='https://www.youtube.com/embed/'+v.id+'?'+p;
+  $('#yt').src='https://www.youtube.com/embed/'+(v.id||'videoseries')+'?'+p;
+  // 주소창에도 남겨서 새로고침·공유해도 같은 영상이 나오게
+  try{const q=new URLSearchParams();if(v.id)q.set('v',v.id);if(v.list)q.set('list',v.list);if(v.start)q.set('t',v.start);history.replaceState(null,'',location.pathname+'?'+q)}catch(e){}
   $('#empty').hidden=true;$('#frameWrap').hidden=false;$('#results').hidden=true;
   document.body.classList.add('playing');document.body.classList.remove('more');$('#moreBtn').setAttribute('aria-expanded','false');wake();
-  recent=[{id:v.id,label:label||v.id},...recent.filter(r=>r.id!==v.id)].slice(0,12);
+  const rk=v.id||v.list;
+  recent=[{id:v.id,list:v.list,label:label||(v.id?v.id:L('재생목록 ','Playlist ')+v.list)},...recent.filter(r=>(r.id||r.list)!==rk)].slice(0,12);
   store.set('vy.recent',recent);drawRecent();layout();
 }
 
@@ -200,10 +307,10 @@ async function viaPiped(base,q){
 }
 async function search(q){
   lastQ=q;const box=$('#results');box.hidden=false;$('#resBtn').hidden=false;
-  box.innerHTML='<div class="note">“'+esc(q)+'” 검색 중…</div>';
+  box.innerHTML='<div class="note">“'+esc(q)+'” '+L('검색 중…','searching…')+'</div>';
   const key=store.get('vy.key','');
   let items=null,err='';
-  if(key){try{items=await viaKey(q,key)}catch(e){err='API 키 검색 실패. '}}
+  if(key){try{items=await viaKey(q,key)}catch(e){err=L('API 키 검색 실패. ','API key search failed. ')}}
   if(!items){
     const tries=[...PIPED.map(b=>()=>viaPiped(b,q)),...(await invInstances()).map(b=>()=>viaInv(b,q))];
     // 두 개씩 동시에 시도해서 먼저 성공한 결과 사용
@@ -212,14 +319,14 @@ async function search(q){
     }
   }
   if(q!==lastQ)return;
-  if(!items){box.innerHTML='<div class="note">'+err+'검색 서버가 지금 응답하지 않아요. 잠시 뒤 다시 해보거나, 아래 버튼으로 유튜브에서 찾은 뒤 링크를 붙여넣어 주세요.</div><button type="button" class="more" id="ytOpen">유튜브에서 “'+esc(q)+'” 찾기</button>';
+  if(!items){box.innerHTML='<div class="note">'+err+L('검색 서버가 지금 응답하지 않아요. 잠시 뒤 다시 해보거나, 아래 버튼으로 유튜브에서 찾은 뒤 링크를 붙여넣어 주세요.','The search servers are not answering right now. Try again later, or find the video on YouTube with the button below and paste its link.')+'</div><button type="button" class="more" id="ytOpen">'+L('유튜브에서 “'+esc(q)+'” 찾기','Find “'+esc(q)+'” on YouTube')+'</button>';
     $('#ytOpen').onclick=()=>window.open('https://m.youtube.com/results?search_query='+encodeURIComponent(q),'_blank');return}
   lastItems=items;drawResults();
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function drawResults(){
   const box=$('#results');box.textContent='';
-  if(!lastItems.length){box.innerHTML='<div class="note">결과가 없어요.</div>';return}
+  if(!lastItems.length){box.innerHTML='<div class="note">'+L('결과가 없어요.','No results.')+'</div>';return}
   lastItems.forEach(v=>{
     const b=document.createElement('button');b.type='button';b.className='card';
     b.innerHTML='<span class="d"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg">'+(v.len?'<em>'+fmt(v.len)+'</em>':'')+'</span><span class="t"></span><span class="s"></span>';
@@ -231,7 +338,7 @@ function drawResults(){
 
 function drawRecent(){
   const box=$('#recent');box.textContent='';
-  recent.forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r.label;b.title=r.id;b.onclick=()=>load({id:r.id});box.appendChild(b)});
+  recent.forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r.label;b.title=r.id||r.list;b.onclick=()=>load({id:r.id,list:r.list},r.label);box.appendChild(b)});
 }
 
 function layout(){
@@ -253,12 +360,32 @@ $('#form').addEventListener('submit',e=>{
   if(narrow()&&!document.body.classList.contains('searching')){document.body.classList.add('searching');$('#url').focus();return}
   document.body.classList.remove('searching');
   const raw=$('#url').value.trim();if(!raw)return;
-  const v=/[\/.]/.test(raw)||/^[\w-]{11}$/.test(raw)&&!/^[a-z]+$/i.test(raw)?parseId(raw):null;
-  if(!v){$('#url').blur();search(raw);return}
-  $('#msg').textContent='';$('#results').hidden=true;
-  if(/\/shorts\//.test($('#url').value)&&mode!=='short'){mode='short';store.set('vy.mode',mode)}
-  load(v);$('#url').value='';$('#url').blur();
+  if(!looksLink(raw)){$('#url').blur();search(raw);return}
+  if(playLink(raw,$('#msg'))){$('#url').value='';$('#url').blur()}
 });
+// 주소 칸: 붙여넣거나 보기를 누르면 바로 재생
+function playLink(raw,msg){
+  raw=(raw||'').trim();
+  const v=parseId(raw);
+  if(msg){msg.classList.remove('err');msg.textContent=''}
+  if(!v){
+    if(msg){msg.classList.add('err');msg.textContent=raw?L('유튜브 주소를 알아보지 못했어요. youtu.be/… 나 youtube.com/watch?v=… 주소, 또는 11자리 영상 ID를 넣어 주세요.','That doesn\'t look like a YouTube link. Paste a youtu.be/… or youtube.com/watch?v=… link, or an 11-character video ID.'):L('유튜브 주소를 넣어 주세요.','Paste a YouTube link.')}
+    return false;
+  }
+  $('#results').hidden=true;
+  if(/\/shorts\//.test(raw)&&mode!=='short'){mode='short';store.set('vy.mode',mode)}
+  load(v);return true;
+}
+[['#linkForm','#link','#linkMsg'],['#linkForm2','#link2','#msg']].forEach(([f,i,m])=>{
+  const input=$(i);
+  $(f).addEventListener('submit',e=>{e.preventDefault();if(playLink(input.value,$(m))){input.value='';input.blur()}});
+  input.addEventListener('paste',()=>setTimeout(()=>{if(parseId(input.value)&&playLink(input.value,$(m))){input.value='';input.blur()}},0));
+});
+$('#paste').onclick=async()=>{
+  const input=$('#link');
+  try{const t=await navigator.clipboard.readText();input.value=t;if(playLink(t,$('#linkMsg')))input.value=''}
+  catch(e){input.focus();$('#linkMsg').classList.remove('err');$('#linkMsg').textContent=L('칸을 길게 누르거나 Ctrl+V로 붙여넣어 주세요.','Long-press the box or press Ctrl+V to paste.')}
+};
 const narrow=()=>matchMedia('(max-width:520px)').matches;
 $('#modes').addEventListener('click',e=>{let m=e.target.closest('button')?.dataset.m;if(!m)return;if(narrow()&&m===mode){const all=['short','rotate','fill','fit'];m=all[(all.indexOf(m)+1)%all.length]}mode=m;store.set('vy.mode',m);layout()});
 $('#zOut').onclick=()=>setZoom(zoomOf()-0.1);
@@ -270,7 +397,7 @@ const setHide=h=>{document.body.classList.toggle('hide',h);requestAnimationFrame
 $('#hideBtn').onclick=()=>setHide(true);
 $('#resBtn').onclick=()=>{const b=$('#results');b.hidden=!b.hidden};
 $('#key').value=store.get('vy.key','');
-$('#keySave').onclick=()=>{store.set('vy.key',$('#key').value.trim());$('#opt').open=false;$('#msg').textContent=$('#key').value.trim()?'API 키를 이 기기에 저장했어요.':'API 키를 지웠어요. 공개 검색 서버를 써요.'};
+$('#keySave').onclick=()=>{store.set('vy.key',$('#key').value.trim());$('#opt').open=false;$('#msg').textContent=$('#key').value.trim()?L('API 키를 이 기기에 저장했어요.','API key saved on this device.'):L('API 키를 지웠어요. 공개 검색 서버를 써요.','API key removed. Using public search servers.')};
 $('#toggle').onclick=()=>setHide(false);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='+'||e.key==='=')setZoom(zoomOf()+0.1);if(e.key==='-')setZoom(zoomOf()-0.1);if(e.key==='0')setZoom(1);if(e.key==='h')setHide(!document.body.classList.contains('hide'));if(e.key==='r'){dir=-dir;store.set('vy.dir',dir);layout()}});
 const ro=new ResizeObserver(layout);ro.observe($('#stage'));
@@ -293,8 +420,9 @@ $('#peek').addEventListener('pointerenter',wake);$('#peek').addEventListener('po
 $('#bar').addEventListener('focusin',wake);
 $('#url').addEventListener('blur',()=>setTimeout(()=>{if(!$('#url').value.trim()&&document.activeElement!==$('#go'))document.body.classList.remove('searching')},150));
 drawRecent();layout();
-const q=new URLSearchParams(location.search).get('v');
-if(q){const v=parseId(q);if(v)load(v)}
+{const sp=new URLSearchParams(location.search);
+ const v=parseId(sp.get('v')||'')||(okList(sp.get('list'))?{list:sp.get('list')}:null);
+ if(v){if(!v.list)v.list=okList(sp.get('list'));if(!v.start)v.start=toSec(sp.get('t'));load(v)}}
 }
 </script>
 </body>

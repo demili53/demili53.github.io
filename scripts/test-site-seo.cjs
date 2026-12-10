@@ -80,7 +80,18 @@ for (const [file, url] of [...games, ['fortune/tarot.html', '/fortune/tarot.html
   assert(main.image && main.publisher && main.offers, `${file}: schema image/publisher/offers`);
   assert(entities.some(d => d['@type'] === 'BreadcrumbList'), `${file}: breadcrumb`);
 }
-assert.equal((sitemaps.match(/<image:loc>/g) || []).length, (games.length + 1) * 2 + 2); // games and home in both languages + tarot + 리그오브배틀쉽
+assert.equal((sitemaps.match(/<image:loc>/g) || []).length, (games.length + 1) * 2 + 3); // games and home in both languages + tarot + rotate-tube + 리그오브배틀쉽
+// ROTATE TUBE (/rotate-tube/): YouTube player page, plays a pasted link; own share image and schema.
+{ const html = read('rotate-tube/index.html');
+  assert(html.includes(`rel="canonical" href="${origin}/rotate-tube/"`));
+  assert.match(html, /<meta name="description" content="[^"]{30,}"/);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1, 'rotate-tube h1');
+  assert.match(html, /<meta property="og:image" content="https:\/\/partygame\.pe\.kr\/rotate-tube\/share\.png">/);
+  assert(fs.existsSync(path.join(root, 'rotate-tube/share.png')), 'rotate-tube share image');
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  const entities = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; });
+  assert(entities.some(d => d['@type'] === 'WebApplication' && d.url === origin + '/rotate-tube/' && d.offers && !d.aggregateRating), 'rotate-tube schema');
+  assert(entities.some(d => d['@type'] === 'BreadcrumbList'), 'rotate-tube breadcrumb'); }
 // English copies (scripts/build-en.cjs): same page at /en/<path>, linked both ways with hreflang, no Korean left outside scripts.
 for (const [file, url] of [...games, ['index.html', '/'], ['contact.html', '/contact.html'], ['privacy.html', '/privacy.html'], ['terms.html', '/terms.html']]) {
   const ko = read(file), en = read('en/' + file);
