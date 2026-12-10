@@ -106,4 +106,21 @@ check('가진 속성은 같은 칸을 강화하고, 새 속성은 빈칸부터, 
   assert.equal(C.runeSlotFor(full, 1, 'shock'), 0);
 });
 check('모든 기체, 적, 보스에 그림이 있다', () => { for (const key of [...Object.keys(C.SHIPS).map(s => `player-${s}`), ...Object.keys(C.ENEMIES), ...C.BOSSES.map(b => `boss-${b.id}`)]) assert.ok(Sprites.has(key), key); });
+check('속성 조합마다 발사 형태가 다르고, 어떤 조합·단계·발사 순번에서도 값이 깨지지 않는다', () => {
+  const keys = C.RUNE_KEYS, names = new Set();
+  for (let mask = 0; mask < 32; mask += 1) {
+    const list = keys.filter((k, i) => mask & (1 << i)).map((k, i) => [k, 1 + (i % 3)]), rs = setup(list), pat = C.firePattern(rs);
+    assert.ok(pat.name && C.PATTERNS[pat.base], `${mask}`);
+    if (list.length <= 2) names.add(pat.base);
+    for (let level = 1; level <= C.MAX_LEVEL; level += 1) for (let v = 0; v < 12; v += 1) for (const s of C.missiles(level, rs, v)) assert.ok([s.dx, s.vx, s.vy, s.dmg].every(Number.isFinite), `${mask} ${level} ${v}`);
+  }
+  assert.equal(names.size, 16);   // 없음 1 + 한 속성 5 + 두 속성 10
+  assert.equal(C.firePattern(setup([['fire', 1], ['frost', 1], ['shock', 1]])).extra, 'triad');
+  assert.equal(C.firePattern(setup([['fire', 1], ['frost', 1], ['shock', 1], ['acid', 1]])).extra, 'quad');
+  assert.equal(C.firePattern(setup(keys.map(k => [k, 1]))).extra, 'quint');
+  // 단계가 높은 두 속성이 모양을 정한다
+  assert.equal(C.firePattern(setup([['fire', 1], ['frost', 3], ['shock', 2]])).base, 'superconduct');
+  // 회전 나선은 발사할 때마다 방향이 바뀐다
+  const rs = setup([['shock', 2], ['acid', 2]]); assert.notEqual(C.missiles(3, rs, 1)[0].vx, C.missiles(3, rs, 5)[0].vx);
+});
 console.log(`space-shooter core: ${n} checks passed`);

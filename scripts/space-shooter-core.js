@@ -295,8 +295,29 @@
    * 한 번 발사할 때 나가는 미사일 목록. 넣은 속성의 특성이 한 발에 모두 겹친다.
    * 파워(1~5, 6은 EX)는 줄 수와 피해, 속성 단계(1~5)는 그 속성 특성의 세기를 정한다.
    */
-  function missiles(level, setup) {
-    const lv = clamp(Math.round(level), 1, MAX_LEVEL), ex = lv >= MAX_LEVEL, L = key => (setup && setup.count[key]) || 0, out = [];
+  /** 발사 형태: 속성 하나는 그 속성 모양, 둘 이상은 단계가 높은 두 속성의 조합 모양. 세·네·다섯 속성 조합은 덧붙는 사격이 생긴다. */
+  const PATTERNS = {
+    none: '일자 사격', fire: '중탄 집중', frost: '평행 광선', shock: '지그재그', acid: '측면 발사', shard: '부채꼴',
+    steam: 'X자 교차', overheat: '3연 점사', acidfire: '화염 날개', embers: '불씨 부채', superconduct: '파동 사격',
+    frostbite: '호위 유도', iceshard: '얼음 장벽', corrode: '회전 나선', stormshard: '흩뿌리기', collapse: '앞뒤 파편'
+  };
+  const PATTERN_EXTRA = { triad: '삼지창', quad: '사방 사격', quint: '오색 회오리' };
+  function firePattern(setup) {
+    const keys = RUNE_KEYS.filter(key => setup && setup.count[key]).sort((a, b) => setup.count[b] - setup.count[a] || RUNE_KEYS.indexOf(a) - RUNE_KEYS.indexOf(b));
+    let base = 'none';
+    if (keys.length === 1) base = keys[0];
+    else if (keys.length >= 2) base = SYNERGIES.find(sy => sy.pair.includes(keys[0]) && sy.pair.includes(keys[1])).id;
+    const extra = !setup ? null : setup.quint ? 'quint' : setup.quad ? 'quad' : setup.triads && setup.triads.length ? 'triad' : null;
+    return { base, extra, name: extra ? `${PATTERN_EXTRA[extra]} + ${PATTERNS[base]}` : PATTERNS[base] };
+  }
+  const aimShot = (angle, speed) => ({ vx: Math.sin(angle) * speed, vy: -Math.cos(angle) * speed });
+  /**
+   * 한 번 발사할 때 나가는 미사일 목록. 넣은 속성의 특성이 한 발에 모두 겹친다.
+   * 파워(1~5, 6은 EX)는 줄 수와 피해, 속성 단계(1~5)는 그 속성 특성의 세기, 속성 조합은 발사 형태를 정한다.
+   * volley는 몇 번째 발사인지(흔들리거나 도는 형태에 쓴다).
+   */
+  function missiles(level, setup, volley) {
+    const lv = clamp(Math.round(level), 1, MAX_LEVEL), ex = lv >= MAX_LEVEL, L = key => (setup && setup.count[key]) || 0, out = [], v = Math.max(0, Math.floor(volley || 0));
     const total = RUNE_KEYS.reduce((sum, key) => sum + L(key), 0), kind = missileKind(setup), color = missileColor(setup);
     const fire = L('fire'), frost = L('frost'), shock = L('shock'), acid = L('acid'), shard = L('shard');
     const lanes = Math.min(lv, 5) + (shard ? Math.ceil(shard / 2) : 0), fan = shard ? 22 + shard * 10 : 14;
@@ -306,8 +327,36 @@
       splash: fire ? 26 + fire * 6 : 0, chain: shock, range: shock ? 100 + shock * 12 : 0,
       homing: acid ? 1.5 + acid * .7 : 0, speed: acid ? speed * .85 : 0
     };
-    for (let i = 0; i < lanes; i += 1) { const n = i - (lanes - 1) / 2; out.push(Object.assign({ dx: n * 9, vx: n * fan, vy: -speed + Math.abs(n) * (shard ? 14 : 0), dmg }, trait)); }
-    if (ex) for (const side of [-1, 1]) out.push(Object.assign({ dx: side * 22, vx: side * 210, vy: -speed * .95, dmg }, trait));
+    const pattern = firePattern(setup), add = (dx, vel, scale) => out.push(Object.assign({ dx, vx: vel.vx, vy: vel.vy, dmg: dmg * (scale || 1) }, trait));
+    const straight = (dx, vx, vy, scale) => add(dx, { vx, vy: vy === undefined ? -speed : vy }, scale);
+    for (let i = 0; i < lanes; i += 1) {
+      const k = i - (lanes - 1) / 2, side = k === 0 ? 0 : Math.sign(k), odd = i % 2 ? 1 : -1;
+      switch (pattern.base) {
+        case 'fire': straight(k * 5, k * 6); break;
+        case 'frost': straight(k * 16, 0); break;
+        case 'shock': straight(k * 9, k * 14 + (v % 2 ? 90 : -90)); break;
+        case 'acid': if (side) straight(k * 10, side * (150 + Math.abs(k) * 40), -speed * .55); else straight(0, 0); break;
+        case 'shard': straight(k * 9, k * fan, -speed + Math.abs(k) * 14); break;
+        case 'steam': straight(k * 16, -k * 55); break;
+        case 'overheat': if (v % 3 !== 2) straight(k * 6, k * 8, undefined, 1.5); break;
+        case 'acidfire': if (Math.abs(k) <= .5) straight(k * 5, 0, undefined, 1.3); else straight(k * 10, side * (170 + Math.abs(k) * 30), -speed * .5); break;
+        case 'embers': if (Math.abs(k) <= 1) straight(k * 5, k * 8, undefined, 1.2); else straight(k * 9, k * fan, -speed + Math.abs(k) * 14); break;
+        case 'superconduct': straight(k * 10, k * 10 + Math.sin(v * .6) * 170); break;
+        case 'frostbite': straight(k * 14, 0); break;
+        case 'iceshard': straight(k * 20, 0); break;
+        case 'corrode': add(k * 6, aimShot(Math.sin(v * .35) * .8 + k * .12, speed)); break;
+        case 'stormshard': add(k * 6, aimShot((((v * 7 + i * 13) % 17) / 16 - .5) * .9, speed * (.85 + ((v + i) % 3) * .08))); break;
+        case 'collapse': straight(k * 9, k * fan, -speed + Math.abs(k) * 14); break;
+        default: straight(k * 9, k * 14);
+      }
+    }
+    // 조합 모양에 딸린 추가 사격
+    if (pattern.base === 'frostbite') for (const sd of [-1, 1]) straight(sd * 26, sd * 130, -speed * .6, .5);
+    if (pattern.base === 'collapse') for (const sd of [-1, 1]) straight(sd * 14, sd * 220, speed * .35, .5);
+    if (pattern.extra) for (const sd of [-1, 1]) add(sd * 10, aimShot(sd * .5, speed * .9), .6);
+    if (pattern.extra === 'quad' || pattern.extra === 'quint') for (const sd of [-1, 1]) add(sd * 16, aimShot(sd * 1.2, speed * .8), .6);
+    if (pattern.extra === 'quint') for (let j = 0; j < 4; j += 1) add(0, aimShot(v * .45 + j * Math.PI / 2, speed * .7), .6);
+    if (ex) for (const sd of [-1, 1]) out.push(Object.assign({ dx: sd * 22, vx: sd * 210, vy: -speed * .95, dmg }, trait));
     return out;
   }
   /** 발사 간격: 화염이 있으면 조금 느려진다. */
@@ -372,5 +421,5 @@
 
   return Object.freeze({ W, H, MAX_LEVEL, SHIPS, WEAPONS, WEAPON_KEYS, ENEMIES, BOSSES, ATTACK_NAMES, UPGRADES, clamp, rng, makeEnemy, stepEnemy, wavePlan, isBossWave,
     makeBoss, bossKind, bossKindFor, bossTier, bossEnraged, nextAttack, stepBoss, stepBullet, chainMultiplier, upgradeChoices, grade, aimed, ringOf,
-    BASE_MISSILE, dominantRune, missileKind, missileColor, missiles, missileInterval, RUNES, RUNE_KEYS, RUNE_POWER, RUNE_SLOTS, RUNE_MAX, SYNERGIES, TRIADS, QUADS, QUINT, COMBO_TOTAL, comboNames, SLOT_LEVELS, PILOT_MAX, xpToNext, xpFor, bossXp, runeSlotsOpen, pilotDamage, gainXp, runeSlotFor, runeSetup });
+    BASE_MISSILE, dominantRune, missileKind, missileColor, missiles, missileInterval, firePattern, PATTERNS, PATTERN_EXTRA, RUNES, RUNE_KEYS, RUNE_POWER, RUNE_SLOTS, RUNE_MAX, SYNERGIES, TRIADS, QUADS, QUINT, COMBO_TOTAL, comboNames, SLOT_LEVELS, PILOT_MAX, xpToNext, xpFor, bossXp, runeSlotsOpen, pilotDamage, gainXp, runeSlotFor, runeSetup });
 });

@@ -95,5 +95,10 @@ PartyI18n.add({
   '얼음 파편': 'Ice Shards', '파편이 적을 느리게 하고 2기를 꿰뚫는다': 'Shards slow enemies and pierce 2',
   '부식 전류': 'Acid Current', '튄 전류가 부식을 쌓고 피해 +50%': 'Arcs add acid and deal +50% damage',
   '번개 파편': 'Storm Shards', '파편이 맞힌 적에게서 전류가 튄다': 'Shards arc from the enemies they hit',
-  '붕괴': 'Collapse', '부식 3중첩 이상인 적은 파편을 2배로 뿌린다': 'Enemies with 3+ acid stacks burst into twice the shards'
+  '붕괴': 'Collapse', '부식 3중첩 이상인 적은 파편을 2배로 뿌린다': 'Enemies with 3+ acid stacks burst into twice the shards',
+  '발사 · {0}': 'Fire · {0}', '{0} + {1}': '{0} + {1}',
+  '일자 사격': 'Straight', '중탄 집중': 'Heavy column', '평행 광선': 'Parallel beams', '지그재그': 'Zigzag', '측면 발사': 'Side launch', '부채꼴': 'Fan',
+  'X자 교차': 'X cross', '3연 점사': '3-round burst', '화염 날개': 'Flame wings', '불씨 부채': 'Ember fan', '파동 사격': 'Wave fire',
+  '호위 유도': 'Escort homing', '얼음 장벽': 'Ice wall', '회전 나선': 'Spiral sweep', '흩뿌리기': 'Scatter', '앞뒤 파편': 'Front and back shards',
+  '삼지창': 'Trident', '사방 사격': 'Four-way fire', '오색 회오리': 'Five-color whirl'
 });

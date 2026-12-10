@@ -321,7 +321,7 @@
     const targets = G.boss && !G.boss.entering && G.bossDeath <= 0 ? [...G.enemies, G.boss] : G.enemies;
     if (rs.has('overheat') && e.burn && e.burn.t > 0) explode(e.x, e.y, 64, (e.burn.dps * 2.5 + (e.lastHit || 2) * 1.5) * rs.comboPower(['fire', 'shock']), '#fb923c', targets, e);
     // 세 속성 조합: 격추할 때 25% 확률로 켜진 세 속성 조합 하나가 터진다.
-    if (rs.triads.length && Math.random() < .25) { const triad = C.TRIADS.find(t => t.id === rs.triads[Math.floor(Math.random() * rs.triads.length)]); elementBurst(e.x, e.y, triad.set, Math.max(2, e.lastHit || 2) * 1.2 * rs.comboPower(triad.set), 80, targets, triad.name); }
+    if (rs.triads.length && Math.random() < .25) { const pick = rs.triads[Math.floor(Math.random() * rs.triads.length)], triad = C.TRIADS.find(t => t.id === pick); if (triad) elementBurst(e.x, e.y, triad.set, Math.max(2, e.lastHit || 2) * 1.2 * rs.comboPower(triad.set), 80, targets, triad.name); }
     if (rs.power.shard) {
       const n = (3 + rs.count.shard) * (rs.has('collapse') && e.acid && e.acid.t > 0 && e.acid.n >= 3 ? 2 : 1), dmg = Math.max(1.5, (e.lastHit || 2) * .5) * rs.power.shard;
       const flags = { fire: rs.has('embers'), frost: rs.has('iceshard'), shock: rs.has('stormshard') };
@@ -487,7 +487,7 @@
     const launch = (x, y, shot, scale) => G.shots.push({ rune, x: x + shot.dx, y, vx: shot.vx, vy: shot.vy, r: shot.r, dmg: shot.dmg * power * scale, pierce: shot.pierce + (G.owned.pierce || 0), homing: shot.homing, speed: shot.speed, kind: shot.kind, splash: shot.splash, shards: shot.shards, chain: shot.chain, range: shot.range, width: shot.width, bounce: shot.bounce, cancel: shot.cancel, color: shot.color || C.WEAPONS[shot.kind].color, age: 0, hit: [] });
     if (p.cooldown <= 0 && G.bossDeath <= 0) {
       G.weapon = C.missileKind(rs); p.cooldown += C.missileInterval(rs, G.ship, G.owned.rate);
-      for (const shot of C.missiles(G.level, rs)) launch(p.x, p.y - 22, shot, 1);
+      p.volley = (p.volley || 0) + 1; for (const shot of C.missiles(G.level, rs, p.volley)) launch(p.x, p.y - 22, shot, 1);
       G.muzzle = .06; sfx('shot');
     }
     if (G.bossDeath <= 0 && p.dead <= 0) stepCombos(dt, rs, power);
@@ -974,7 +974,7 @@
     } else { ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#a5f3fc'; ctx.fillText(`WAVE ${G.wave}`, W / 2, 10); ctx.font = '11px system-ui'; ctx.fillStyle = '#94a3b8'; ctx.fillText(sector().name, W / 2, 28); }
     // 하단: 무기와 강화 단계
     const dom = C.dominantRune(runeNow()), label = `${dom ? C.RUNES[dom].name : '기본'} 미사일`, weapon = { color: C.missileColor(runeNow()) };
-    ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillStyle = weapon.color; ctx.fillText(label, 12, H - 24);
+    ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillStyle = weapon.color; ctx.fillText(label, 12, H - 24); ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText(`발사 · ${C.firePattern(runeNow()).name}`, 12, H - 40); ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillStyle = weapon.color;
     const offset = ctx.measureText(label).width + 20;
     for (let i = 0; i < C.MAX_LEVEL - 1; i += 1) { ctx.fillStyle = i < G.level ? weapon.color : 'rgba(148,163,184,.3)'; rounded(offset + i * 11, H - 22, 8, 8, 2); ctx.fill(); }
     if (G.pilots) for (const c of G.pilots) { if (c === G.curPilot || c.gone) continue; const cs = C.runeSetup(c.runes || [], runeOpen()), cd = C.dominantRune(cs), w = { color: C.missileColor(cs), name: `${cd ? C.RUNES[cd].name : '기본'} 미사일` }; ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.fillStyle = w.color; ctx.fillText(`${c.name || '동료'} · ${w.name} ${c.level >= C.MAX_LEVEL ? 'EX' : 'Lv' + c.level} · 💣${c.bombs}`, W - 12, H - 66); ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui, sans-serif'; }
@@ -1305,7 +1305,7 @@
     eachPilot(() => {
       const p = G.player; G.muzzle = Math.max(0, G.muzzle - dt); if (p.dead > 0 || G.bossDeath > 0) return;
       p.cooldown -= dt;
-      if (p.cooldown <= 0) { const rs = runeNow(); p.cooldown += C.missileInterval(rs, G.ship, G.owned.rate); for (const shot of C.missiles(G.level, rs)) if (G.shots.length < 300) G.shots.push({ x: p.x + shot.dx, y: p.y - 22, vx: shot.vx, vy: shot.vy, r: shot.r, kind: shot.kind, pierce: shot.pierce, color: shot.color, age: 0, hit: [] }); G.muzzle = .06; if (isLocal()) sfx('shot'); }
+      if (p.cooldown <= 0) { const rs = runeNow(); p.cooldown += C.missileInterval(rs, G.ship, G.owned.rate); p.volley = (p.volley || 0) + 1; for (const shot of C.missiles(G.level, rs, p.volley)) if (G.shots.length < 300) G.shots.push({ x: p.x + shot.dx, y: p.y - 22, vx: shot.vx, vy: shot.vy, r: shot.r, kind: shot.kind, pierce: shot.pierce, color: shot.color, age: 0, hit: [] }); G.muzzle = .06; if (isLocal()) sfx('shot'); }
     });
     const targets = G.boss ? [...G.enemies, G.boss] : G.enemies;
     for (const s of G.shots) {
@@ -1322,8 +1322,11 @@
   window.addEventListener('resize', resize); resize();
   let last = 0, running = true;
   function frame(now) {
-    if (running) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000) || .016); if (net && !net.host) guestStep(dt); else { if (net) hostSmooth(dt); update(dt); } if (net) netFrame(now); draw(); }
-    last = now; requestAnimationFrame(frame);
+    // 한 프레임에서 오류가 나도 다음 프레임은 계속 돈다(예전에는 오류 한 번에 게임이 멈췄다).
+    requestAnimationFrame(frame);
+    try { if (running) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000) || .016); if (net && !net.host) guestStep(dt); else { if (net) hostSmooth(dt); update(dt); } if (net) netFrame(now); draw(); } }
+    catch (err) { if (!frame.reported) { frame.reported = true; console.error('1945EX frame error', err); } }
+    finally { last = now; }
   }
   showOverlay('title'); syncControls();
   requestAnimationFrame(now => { last = now; requestAnimationFrame(frame); });

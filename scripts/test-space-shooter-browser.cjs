@@ -181,21 +181,31 @@ const root = path.resolve(__dirname, '..');
     assert.deepEqual(await run(() => [ShooterGame.state, ShooterGame.run.score, ShooterGame.run.wave]), ['playing', 0, 1]);
     pass('다시 출격');
 
+    // 세 속성 조합으로 격추를 많이 해도 오류가 나지 않는다(예전에는 조합 폭발에서 오류가 나 게임이 멈췄다).
+    const triadKills = await run(() => {
+      const S = ShooterGame, G = S.run; let err = null;
+      S.xp(3000); while (S.state === 'socket') S.pickSocket(0); for (const id of ['fire', 'frost', 'shock', 'shard']) S.give('rune', id);
+      while (S.state === 'socket') S.pickSocket(0);
+      for (let i = 0; i < 400 && !err; i += 1) { try { const e = S.spawn('grunt', 60 + (i % 9) * 45, 200, { move: 'still', speed: 0 }); e.hp = 1; G.player.invuln = 5; S.update(1 / 60); } catch (x) { err = String(x && x.stack || x); } }
+      const out = { err, triads: S.runeSetup().triads.length, kills: G.kills }; S.start('balanced'); return out;
+    });
+    assert.equal(triadKills.err, null); assert.ok(triadKills.triads >= 1, JSON.stringify(triadKills));
+    pass('세 속성 조합으로 400기 격추해도 오류 없음');
     // 2분 자동 진행: 값이 깨지거나 개체가 한도를 넘지 않는지 본다.
     const sim = await run(() => {
-      const S = ShooterGame; let maxBullets = 0, maxParticles = 0, sockets = 0;
+      const S = ShooterGame; let maxBullets = 0, maxParticles = 0, sockets = 0, restarts = 0;
       for (let i = 0; i < 120 * 60; i += 1) {
-        if (S.state === 'over') S.start('balanced');
+        if (S.state === 'over') { S.start('balanced'); restarts += 1; }
         if (S.state === 'upgrade') { S.pickUpgrade('damage'); continue; }
         if (S.state === 'socket') { S.pickSocket(0); sockets += 1; continue; }
         const G = S.run; G.player.x = 240 + Math.sin(i / 40) * 180; if (i % 600 === 0) G.player.invuln = 6;
         S.update(1 / 60); if (i % 30 === 0) S.draw();
         maxBullets = Math.max(maxBullets, G.bullets.length); maxParticles = Math.max(maxParticles, G.particles.length);
       }
-      const G = S.run; return { maxBullets, maxParticles, finite: [G.player.x, G.player.y, G.score, G.time].every(Number.isFinite), wave: G.wave, sockets, runes: G.runes.filter(Boolean).map(r => r.id + r.lv).join(' '), level: G.pilotLevel };
+      const G = S.run; return { maxBullets, maxParticles, finite: [G.player.x, G.player.y, G.score, G.time].every(Number.isFinite), wave: G.wave, sockets, runes: G.runes.filter(Boolean).map(r => r.id + r.lv).join(' '), level: G.pilotLevel, restarts };
     });
     assert.ok(sim.finite && sim.maxBullets <= 260 && sim.maxParticles <= 300, JSON.stringify(sim));
-    pass(`2분 자동 진행 (웨이브 ${sim.wave}, 레벨 ${sim.level}, 속성 ${sim.runes || '없음'}, 칸 고르기 ${sim.sockets}번, 적탄 최대 ${sim.maxBullets})`);
+    pass(`2분 자동 진행 (웨이브 ${sim.wave}, 레벨 ${sim.level}, 속성 ${sim.runes || '없음'}, 칸 고르기 ${sim.sockets}번, 다시 시작 ${sim.restarts}번, 적탄 최대 ${sim.maxBullets})`);
     assert.deepEqual(page.errors, []);
     pass('스크립트 오류 없음');
 
