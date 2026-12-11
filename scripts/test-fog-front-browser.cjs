@@ -25,7 +25,7 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.FO
   await page.evaluate(()=>{fogUI.game.sides.me.crystal=500;});await page.waitForTimeout(80);await page.click('#summonBtn');assert.equal(await page.evaluate(()=>fogUI.game.units.filter(u=>u.side==='me').length),3);
   // Skill button fires when the hero exists.
   await page.evaluate(()=>{const g=fogUI.game;g.addUnit('me','warden');g.sides.me.baseHp=12;});await page.waitForTimeout(80);await page.click('[data-skill="warden"]');assert.equal(await page.evaluate(()=>fogUI.game.sides.me.baseHp),15);
-  assert(await page.locator('[data-skill="warden"] .cdn').textContent());
+  await page.waitForFunction(()=>document.querySelector('[data-skill="warden"] .cdn').textContent,null,{timeout:2000}); // the cooldown number appears on the next frame
   // Ally RPS popup appears and resolves on click.
   await page.evaluate(()=>{fogUI.game.sides.me.rps={r:0,c:1,t:10,round:3};});await page.waitForSelector('#rpsBox:not([hidden])');await page.screenshot({path:path.join(results,'fog-front-rps.png')});
   await page.click('#rpsBox [data-rps="0"]');await page.waitForTimeout(80);assert(await page.locator('#rpsBox').isHidden());

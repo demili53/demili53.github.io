@@ -41,7 +41,7 @@ PartyI18n.add({
   '가짜 윌리!': 'Fake Willy!', '엉뚱한 사람!': 'Wrong person!', '가림막에 막힘': 'Blocked by cover', '빗나감': 'Miss',
   '{0} {1}초': '{0} {1}s',
   'STAGE {0} · {1}회차': 'STAGE {0} · Round {1}',
-  '{0}초': '{0}s',
+  '{0}초': '{0}s', '집중 {0}초': 'Focus {0}s', '열상 투시 {0}초': 'Thermal Sight {0}s', '속사 모드 {0}초': 'Rapid Mode {0}s',
   '장전됨': 'Loaded', 'E · {0}회': 'E · {0}x',
   '소총을 고르세요': 'Choose your rifle',
   '이번 작전 내내 쓸 소총입니다. 판을 깰 때마다 업그레이드를 하나씩 고릅니다.': 'You use this rifle for the whole mission. Pick an upgrade each time you clear a stage.',

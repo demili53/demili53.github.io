@@ -19,6 +19,11 @@ function walk(dir) {
       assert.match(html, /href="\/"/, `${label}: return to games`);
       continue;
     }
+    // ROTATE TUBE is a full-screen video viewer for a headset browser, so it has no site header or footer.
+    if (label.replace(/\\/g, '/') === 'rotate-tube/index.html') {
+      assert.match(html, /rel="canonical" href="https:\/\/partygame\.pe\.kr\/rotate-tube\/"/, label);
+      continue;
+    }
     assert.equal((html.match(/src="\/scripts\/site-layout\.js"/g) || []).length, 1, label);
     assert.equal((html.match(/<site-header>/g) || []).length, 1, label);
     assert.equal((html.match(/<site-footer>/g) || []).length, 1, label);

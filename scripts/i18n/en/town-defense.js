@@ -86,7 +86,7 @@ PartyI18n.add({
   '{0}웨이브 막음': 'Wave {0} stopped', '수입 +{0}원': 'income +{0} coins', '인심 −{0}': 'goodwill −{0}',
   '+{0}원': '+{0} coins', '{0}웨이브 완벽 방어! +{1}원': 'Wave {0} perfect defense! +{1} coins',
   '동네 스킬 · {0}': 'Town skill · {0}', '반상회 결정: {0} ({1})': 'Meeting decided: {0} ({1})',
-  '남은 괴물 {0}': 'Monsters left {0}', '{0} {1}마리': '{0} ×{1}',
+  '남은 괴물 {0}': 'Monsters left {0}', '{0}: {1}마리': '{0} ×{1}',
   '{0}웨이브 진행 중': 'Wave {0} in progress', '🌙 {0}웨이브 출동': '🌙 Go: wave {0}',
   '재사용 {0}초': 'cooldown {0}s', '처치 {0}': 'Kills {0}', '{0} 2웨이브부터': '{0} From wave 2', '{0} 4웨이브부터': '{0} From wave 4', '{0} 7웨이브부터': '{0} From wave 7',
   '{0} (Q)': '{0} (Q)', '{0} (W)': '{0} (W)', '{0} (E)': '{0} (E)', '동네 방송: {0}': 'Town Broadcast: {0}', '소화전: {0}': 'Fire Hydrant: {0}', '야식 배달: {0}': 'Late-Night Delivery: {0}',

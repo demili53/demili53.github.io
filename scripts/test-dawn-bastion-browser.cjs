@@ -55,6 +55,8 @@ const root = path.resolve(__dirname, '..');
     assert.ok(painted > 60, '전장이 그려짐: ' + painted);
 
     // 끌어서 합성
+    // 소환 버튼을 누르며 내려간 화면에서 위쪽 칸이 고정 머리글 밑에 가리지 않게 판을 가운데로 둔다
+    await page.evaluate(() => document.getElementById('gameCanvas').scrollIntoView({ block: 'center' }));
     const point = async index => { const box = await page.locator('#gameCanvas').boundingBox(); return page.evaluate(([i, box]) => ({ x: box.x + Dawn.CELLS[i].x / 720 * box.width, y: box.y + Dawn.CELLS[i].y / 720 * box.height }), [index, box]); };
     await page.evaluate(() => { game.cells.forEach(c => c.tower = null); game.place(0, 'arrow', 1); game.place(5, 'arrow', 1); game.place(3, 'cannon', 2); selected = -1; });
     let a = await point(0), b = await point(5);

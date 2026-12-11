@@ -123,7 +123,7 @@
         .brand{display:flex;align-items:center;flex-shrink:0;font-size:18px;font-weight:850;letter-spacing:.035em;white-space:nowrap}.brand>span:not(.brand-icon){color:#ffad66}
         .brand-icon{display:grid;place-items:center;margin-right:11px;background:#ffad66;color:#231a14;width:32px;height:34px;border-radius:10px;font-size:23px}.brand-icon svg{width:76%;height:76%}
         .brand-pre{font-style:normal;margin-right:.32em}.brand small{font-size:9px;letter-spacing:.12em;font-weight:500;color:#9bacc5;max-width:100px;line-height:1.6;margin-left:18px;padding-left:18px;border-left:1px solid #354257;white-space:normal}
-        .account{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+        .account{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;flex-shrink:0}
         #name,#detail{display:block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#name{color:#d2dcee;font-size:12px;font-weight:600}#detail{color:#9bacc5;font-size:11px;margin-top:4px}
         .account a,.account button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#1b2639;border:1px solid #35455d;border-radius:10px;color:#d9e3f2;min-height:44px;padding:10px 13px;font-size:12px;white-space:nowrap}
         .account a:hover,.account button:hover{background:#2a3950;color:#fff}.account button:disabled{opacity:.6;cursor:wait}.account svg{width:16px;height:16px}
@@ -164,6 +164,7 @@
         }
         @media(max-width:360px){.wrap{padding-left:12px;padding-right:12px}.brand{font-size:13px}.brand-icon{margin-right:6px}.account a,.account button{padding:10px 7px;font-size:10px}.account svg{display:none}nav a{padding:10px;gap:8px}.menu-title{font-size:12px}.menu-description{font-size:10px}}
         @media(max-width:760px){.account .app-action{width:40px;padding:0}.account .app-action span{display:none}.account .app-action svg{display:block;width:19px;height:19px}}
+        @media(max-width:420px){:host(:lang(en)) .brand-pre{display:none}}
         @media(max-width:300px){.top{flex-wrap:wrap}.account{margin-left:auto}.menu-items{grid-template-columns:1fr}.menu-panel{max-height:50dvh}}
         @media(min-width:761px){.top{min-height:56px;padding-top:6px;padding-bottom:6px}nav{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;padding-top:7px!important;padding-bottom:7px!important}.menu-group,.menu-items{display:contents}.group-heading,.menu-description{display:none}.menu-group-tools{border-left:0;padding-left:0}.menu-group-tools a:first-child{margin-left:auto}nav a{flex-direction:row!important;align-items:center!important;min-height:38px;padding:5px 12px 5px 6px;gap:8px;border-radius:9px}nav a[aria-current]::after{display:none}.menu-icon{width:26px!important;height:26px!important;border-radius:7px}.menu-icon svg{width:15px!important;height:15px!important}.menu-title{font-size:12.5px!important;white-space:nowrap}}
         @keyframes menu-appear{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}

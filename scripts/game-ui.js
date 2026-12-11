@@ -34,7 +34,7 @@
     game-rank .gm-rank-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
     game-rank h2{margin:0;font-size:15px;font-weight:800;color:#f1f5fd}game-rank h2 small{margin-left:6px;font-size:11px;font-weight:600;color:#8fa2bd}
     game-rank .gm-name{display:flex;align-items:center;gap:6px;margin:0 0 10px}game-rank .gm-name label{flex-shrink:0;font-size:11px;color:#8fa2bd}
-    game-rank .gm-name input{flex:1;min-width:0;min-height:36px;padding:6px 10px;border:1px solid #35455d;border-radius:8px;background:#0f1724;color:#f1f5fd;font:inherit;font-size:13px;font-weight:700}
+    game-rank .gm-name input{flex:1;width:0;min-width:0;min-height:36px;padding:6px 10px;border:1px solid #35455d;border-radius:8px;background:#0f1724;color:#f1f5fd;font:inherit;font-size:13px;font-weight:700}
     game-rank .gm-name input:focus-visible{outline:2px solid #ffca9d;outline-offset:1px}
     game-rank .gm-name button{flex-shrink:0;min-height:36px;padding:6px 12px;border:1px solid #8a5a36;border-radius:8px;background:#3a2a1e;color:#ffd1a9;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
     game-rank .gm-name button:hover{background:#4a3424}

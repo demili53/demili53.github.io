@@ -73,7 +73,7 @@ PartyI18n.add({
   '소환을 눌러 첫 타워를 세우세요.': 'Press Summon to place your first tower.', '일시정지': 'Paused', '준비되면 계속하세요.': 'Continue when ready.', '계속하기': 'Continue',
   '칸이 가득 찼습니다.': 'The board is full.', '타워를 눌러 판매하거나 화력 강화에 투자하세요.': 'Tap a tower to sell it, or invest in Firepower.',
   '타워를 끌어 같은 타워 위에 놓으면 합성됩니다.': 'Drag a tower onto a matching tower to merge.',
-  '각성': 'Awakening', '전설 등급 각성': 'Legendary awakening', '이웃 타워 공격력 +{0}%{1}': 'Neighbor tower damage +{0}%{1}', '이웃 타워 공격력 +{0}%': 'Neighbor tower damage +{0}%',
+  '각성': 'Awakening', '전설 등급 각성': 'Legendary awakening', '전설 등급 각성 · {0}': 'Legendary awakening · {0}', '이웃 타워 공격력 +{0}%{1}': 'Neighbor tower damage +{0}%{1}', '이웃 타워 공격력 +{0}%': 'Neighbor tower damage +{0}%',
   '이웃 칸에 공격 타워가 없습니다.': 'No attack towers next to it.', '공격 {0}': 'Damage {0}', '(지휘 +{0}%)': '(command +{0}%)', '{0} (지휘 +{1}%)': '{0} (command +{1}%)',
   '사거리 {0}': 'Range {0}', '{0}초': '{0}s', '{0}초{1}': '{0}s{1}', '길에 닿지 않습니다. 바깥 칸으로 옮기세요.': 'It does not reach the path. Move it to an outer tile.',
   '남은 적 {0}': 'Enemies left {0}', '군주까지 {0}웨이브': 'Lord in {0} waves', '보호막 {0}': 'Shield {0}', '{0} 에테르': '{0} ether',

@@ -66,7 +66,7 @@ PartyI18n.add({
   '가위바위보 승리 ({0}) · 자리가 없어 수정 +90': 'Won rock-paper-scissors ({0}) · no room, crystal +90',
   '동료가 떠났습니다': 'The ally left',
   '가위바위보 패배 ({0}) · 동료가 떠났습니다': 'Lost rock-paper-scissors ({0}) · the ally left',
-  '인구 {0}': 'Pop {0}', '정찰 {0}초': 'Scout {0}s',
+  '인구 {0}': 'Pop {0}', '정찰 {0}초': 'Scout {0}s', '+{0} 수정': '+{0} crystal', '+{0} 광석': '+{0} ore', '{0}초': '{0}s',
   '공격력 {0}': 'Attack {0}', '사거리 {0}칸': 'Range {0} tiles',
   '스킬 ': 'Skill ', ': {0}': ': {0}',
   '끌어서 안개 칸에 놓으면 정찰, 빈 칸은 이동, 같은 영웅·같은 별이면 합성(최대 3성), 다른 영웅 위는 자리 바꾸기.': 'Drag onto fog to scout, onto an empty tile to move, onto the same hero with the same stars to merge (max 3 stars), onto another hero to swap.',

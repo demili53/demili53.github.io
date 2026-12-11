@@ -130,7 +130,7 @@ function renderStrip(){const g=ui.game,note=$('waveNote');
  const w=Math.min(C.MAX_WAVE,g.wave+1),key='n'+w+g.phase;if(key===stripKey)return;stripKey=key;
  if(g.phase==='won'||g.phase==='lost'){note.textContent='';return;}
  const count=new Map();for(const q of C.waveDef(w))count.set(q.type,(count.get(q.type)||0)+1);
- note.textContent='';for(const [type,n] of count){const i=document.createElement('i');if(C.ENEMIES[type].boss)i.className='boss';const c=document.createElement('canvas');c.width=c.height=40;A.enemyIcon(c,type);i.title=`${C.ENEMIES[type].name} ${n}마리`;const s2=document.createElement('s');s2.textContent=n;i.append(c,s2);note.append(i);}}
+ note.textContent='';for(const [type,n] of count){const i=document.createElement('i');if(C.ENEMIES[type].boss)i.className='boss';const c=document.createElement('canvas');c.width=c.height=40;A.enemyIcon(c,type);i.title=`${C.ENEMIES[type].name}: ${n}마리`;const s2=document.createElement('s');s2.textContent=n;i.append(c,s2);note.append(i);}}
 function syncHud(){const g=ui.game;if(!g)return;$('hudWave').textContent=`${g.wave}/${C.MAX_WAVE}`;$('hudLives').textContent=g.lives;$('hudCoins').textContent=fmt(g.coins);$('hudScore').textContent=fmt(g.score);
  if(g.coins>lastCoins)bump($('hudCoins').parentElement,'bump');if(g.lives<lastLives)bump($('hudLives').parentElement,'hurt');lastCoins=g.coins;lastLives=g.lives;
  $('hudLives').parentElement.classList.toggle('low',ui.running&&g.lives<=5);const tk=g.wave+g.phase;if(tk!==trackKey){trackKey=tk;[...$('waveTrack').children].forEach((el,i)=>{el.classList.toggle('done',i<g.wave-(g.phase==='battle'?1:0));el.classList.toggle('now',g.phase==='battle'&&i===g.wave-1);});}
