@@ -15,6 +15,10 @@ const num=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 // ---------- sound (off by default) ----------
 let actx=null,sound=store.get('townDefenseSound','0')==='1',lastBeep=0;
 function beep(f,d=.07,type='square',v=.04){if(!sound)return;const now=performance.now();if(now-lastBeep<30)return;lastBeep=now;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch{}}
+// Short filtered noise for cannon, wood and drum hits; tune() plays a few notes in a row (result jingles).
+let lastNoise=0;
+function noise(d=.15,v=.06,freq=600){if(!sound)return;const now=performance.now();if(now-lastNoise<60)return;lastNoise=now;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(actx.sampleRate*d),b=actx.createBuffer(1,n,actx.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n)**2;const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();f.type='lowpass';f.frequency.value=freq;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(actx.destination);s.start();}catch{}}
+function tune(notes,step=.12,type='triangle',v=.06){notes.forEach((f,i)=>setTimeout(()=>beep(f,.24,type,v),i*step*1000));}
 
 function log(text){const li=document.createElement('li');li.textContent=text;const list=$('logList');list.prepend(li);while(list.children.length>16)list.lastChild.remove();}
 let bannerMsg='',bannerT=0;
@@ -46,7 +50,7 @@ function start(){
 }
 function rating(g){return g.phase==='won'?(g.lives>=15?3:g.lives>=8?2:1):0;}
 function showResult(){
- const g=ui.game,won=g.phase==='won';ui.running=false;closeSheet();
+ const g=ui.game,won=g.phase==='won';if(won)tune([523,659,784,1046]);else tune([330,247,196],.16,'sawtooth',.05);ui.running=false;closeSheet();
  window.dispatchEvent(new CustomEvent('partygame:score',{detail:{gameId:'town-defense',score:g.score,wave:g.wave}}));
  const b=best(),isBest=g.score>b.score;if(isBest){store.set('townDefenseBest',g.score);store.set('townDefenseBestWave',g.wave);}else if(g.wave>b.wave)store.set('townDefenseBestWave',g.wave);
  const st=rating(g);$('resultKicker').textContent=won?'VICTORY':'DEFEAT';$('resultStars').textContent=won?'★'.repeat(st)+'☆'.repeat(3-st):'';$('resultStars').hidden=!won;
@@ -108,7 +112,7 @@ function shake(){const st=$('stage');st.classList.remove('shake');void st.offset
 function handle(e){const g=ui.game;
  if(e.type==='shot'){ui.fx.push({kind:e.kind,x:e.x*S,y:e.y*S,tx:(e.tx??e.x)*S,ty:(e.ty??e.y)*S,chain:e.chain?.map(([a,b])=>[a*S,b*S]),r:(e.radius??(C.SHOPS[e.kind].splash?C.SHOPS[e.kind].splash+.15:0))*S,special:!!e.special,t:0,life:A.fxLife[e.kind]*(e.special?1.5:1)});if(e.kind==='hardware')beep(420,.03);}
  else if(e.type==='kill'){ui.fx.push({kind:'poof',x:e.x*S,y:e.y*S,color:A.poofColor(e.enemy.type),big:e.boss,t:0,life:e.boss?.9:A.fxLife.poof},{kind:'coin',x:e.x*S,y:e.y*S,v:e.coin,t:0,life:A.fxLife.coin});beep(e.boss?220:740,.05,'triangle');if(e.boss){log(`${C.ENEMIES[e.enemy.type].name}을(를) 물리쳤습니다!`);flash(`${C.ENEMIES[e.enemy.type].name} 퇴치!`);shake();}}
- else if(e.type==='leak'){ui.fx.push({kind:'leak',x:(g.hall.c+.5)*S,y:(g.hall.r+.2)*S,v:e.lives,t:0,life:A.fxLife.leak});beep(110,.15,'sawtooth');shake();}
+ else if(e.type==='leak'){ui.fx.push({kind:'leak',x:(g.hall.c+.5)*S,y:(g.hall.r+.2)*S,v:e.lives,t:0,life:A.fxLife.leak});beep(110,.15,'sawtooth');noise(.15,.05,500);shake();}
  else if(e.type==='freeze'){ui.fx.push({kind:'frost',x:e.x*S,y:e.y*S,r:e.radius*S,t:0,life:A.fxLife.frost});if(e.shops.length)flash('❄ 냉기에 가게가 얼었습니다!',1.5);}
  else if(e.type==='wave'){ui.waveMax=g.queue.length;log(`${e.wave}웨이브 시작${e.boss?' · 보스 등장!':''}`);flash(e.boss?`⚠ ${e.wave}웨이브 · 보스가 옵니다!`:`${e.wave}웨이브 출동!`,1.6);}
  else if(e.type==='waveClear'){log(`${e.wave}웨이브 막음 · 수입 +${e.income}원${e.leaked?` · 인심 −${e.leaked}`:''}`);flash(e.leaked?`${e.wave}웨이브 막음 · +${e.income}원`:`${e.wave}웨이브 완벽 방어! +${e.income}원`);beep(1040,.12,'triangle');ui.cheerT=1.6;let base=e.income;for(const s of g.shops)if(s.type==='chicken'){const v=g.stats(s).income;base-=v;ui.fx.push({kind:'coin',x:(s.c+.5)*S,y:(s.r+.3)*S,v,t:0,life:1.2});}ui.fx.push({kind:'coin',x:(g.hall.c+.5)*S,y:(g.hall.r+.2)*S,v:base,t:0,life:1.2});}

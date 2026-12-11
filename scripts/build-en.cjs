@@ -25,7 +25,7 @@ const PAGES = [
 ];
 const URLS = new Set(PAGES.map(page => page.url));
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const hash = file => crypto.createHash('sha1').update(read(file)).digest('hex').slice(0, 8);
+const hash = file => crypto.createHash('sha1').update(read(file).replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
 const enUrl = url => (URLS.has(url) ? '/en' + url : url);
 
 function pairs(name) {
@@ -94,7 +94,8 @@ function english(html, page) {
 const leftovers = [];
 for (const page of PAGES) {
   const source = read(page.file);
-  const ko = withBlock(source, page, 'ko');
+  // A Windows checkout (core.autocrlf) gives CRLF; work in LF so the block and multi-line page texts still match.
+  const ko = withBlock(source.replace(/\r\n/g, '\n'), page, 'ko');
   const en = english(ko, page);
   const out = path.join(root, 'en', page.file);
   if (!check) {

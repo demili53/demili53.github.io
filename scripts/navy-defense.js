@@ -18,6 +18,10 @@ const costText=c=>C.RES.filter(k=>c[k]).map(k=>C.RES_NAME[k]+' '+c[k]).join(' ·
 // ---------- sound (off by default) ----------
 let actx=null,sound=store.get(KEY.sound,'0')==='1',lastBeep=0;
 function beep(f,d=.08,type='square',v=.05){if(!sound)return;const now=performance.now();if(now-lastBeep<25)return;lastBeep=now;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch{}}
+// Short filtered noise for cannon, wood and drum hits; tune() plays a few notes in a row (result jingles).
+let lastNoise=0;
+function noise(d=.15,v=.06,freq=600){if(!sound)return;const now=performance.now();if(now-lastNoise<60)return;lastNoise=now;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(actx.sampleRate*d),b=actx.createBuffer(1,n,actx.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n)**2;const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();f.type='lowpass';f.frequency.value=freq;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(actx.destination);s.start();}catch{}}
+function tune(notes,step=.12,type='triangle',v=.06){notes.forEach((f,i)=>setTimeout(()=>beep(f,.24,type,v),i*step*1000));}
 
 // ---------- log / banners ----------
 function log(text){const li=document.createElement('li');li.textContent=text;const list=$('logList');list.prepend(li);while(list.children.length>16)list.lastChild.remove();}
@@ -58,7 +62,7 @@ function startGame(){
 }
 function fitView(){const col=document.querySelector('.nd-col'),hd=document.querySelector('site-header'),top=col.getBoundingClientRect().top,head=hd&&getComputedStyle(hd).position==='sticky'?hd.getBoundingClientRect().height:0,want=head+4;if(Math.abs(top-want)>8)window.scrollBy({top:top-want,behavior:'auto'});}
 function showResult(){
- const g=ui.game,s=g.summary();ui.running=false;$('pauseBtn').disabled=true;closePanels();ui.mode='none';$('bigBanner').hidden=true;
+ const g=ui.game,s=g.summary();if(s.won)tune([523,659,784,1046]);else tune([330,247,196],.16,'sawtooth',.05);ui.running=false;$('pauseBtn').disabled=true;closePanels();ui.mode='none';$('bigBanner').hidden=true;
  window.dispatchEvent(new CustomEvent('partygame:score',{detail:{gameId:'navy-defense',score:s.score,wave:s.cleared}}));
  $('resultView').classList.toggle('won',s.won);
  $('resultEmblem').textContent=s.won?(s.people>=C.PEOPLE?'🏆':'🎖️'):'⚓';
@@ -234,15 +238,15 @@ $('soundToggle').checked=sound;$('soundToggle').addEventListener('change',e=>{so
 function handle(e){
  const g=ui.game;
  switch(e.type){
-  case 'waveStart':log(e.boss?`🚩 ${e.wave}웨이브: ${C.ETYPES.boss.name}이 이끄는 함대!`:`⚔️ ${e.wave}웨이브 왜군 함대 출현!`);if(e.boss)big(`${C.ETYPES.boss.name} 출현!`,`${e.wave}웨이브 · 거대한 적선이 온다`,'boss');else big(`${e.wave}웨이브`,nextWaveText(e.wave),'wave');beep(e.boss?220:440,.3,'sawtooth',.06);refreshPaths();break;
+  case 'waveStart':log(e.boss?`🚩 ${e.wave}웨이브: ${C.ETYPES.boss.name}이 이끄는 함대!`:`⚔️ ${e.wave}웨이브 왜군 함대 출현!`);if(e.boss)big(`${C.ETYPES.boss.name} 출현!`,`${e.wave}웨이브 · 거대한 적선이 온다`,'boss');else big(`${e.wave}웨이브`,nextWaveText(e.wave),'wave');noise(.22,.09,320);setTimeout(()=>noise(.22,.09,320),180);if(e.boss)setTimeout(()=>{noise(.35,.11,260);beep(110,.4,'sawtooth',.04);},360);refreshPaths();break;
   case 'waveClear':log(`🏁 ${e.wave}웨이브 격퇴! ${costText(e.bonus)} 획득. 배는 모두 수리됐다.`);if(e.wave<g.WAVES)big(`${e.wave}웨이브 격퇴`,costText(e.bonus),'clear');beep(880,.2,'triangle',.06);refreshPaths();break;
   case 'leak':log(`💢 ${C.ETYPES[e.enemy].name}이(가) 빠져나갔다! 백성 −${e.dmg} (남은 ${e.people})`);hitFlash();beep(150,.2,'sawtooth',.06);break;
-  case 'kill':if(e.boss){log(`🔥 ${C.ETYPES.boss.name} 격침! ${C.RES_NAME[e.res]} +${e.n}`);big(`${C.ETYPES.boss.name} 격침!`,`${C.RES_NAME[e.res]} +${e.n}`,'clear');}beep(e.boss?330:900,.05,'square',.03);break;
+  case 'kill':if(e.boss){log(`🔥 ${C.ETYPES.boss.name} 격침! ${C.RES_NAME[e.res]} +${e.n}`);big(`${C.ETYPES.boss.name} 격침!`,`${C.RES_NAME[e.res]} +${e.n}`,'clear');}if(e.boss){noise(.7,.13,420);tune([523,659,784],.1,'triangle',.05);}else noise(.18,.06,1100);break;
   case 'shipDown':log(`🛟 ${e.name}이(가) 대파됐다. 웨이브가 끝나면 수리됩니다.`);beep(200,.2,'sawtooth',.05);break;
   case 'revive':log('🐢 불침 해상 요새! 거북선이 다시 일어섰다.');break;
   case 'evolve':log(`🛠️ 진화! ${e.name} (${e.tier}단계)`);big(`${e.name} 진수!`,`${e.tier}단계 · ${C.SIZE[e.tier].join('×')}칸`,'grow');beep(1046,.25,'triangle',.06);break;
   case 'skill':{const s=g.ships.find(x=>x.id===e.ship);if(s){const [cx,cy]=g.shipCenter(s);A.callout(ui.fx,cx*A.CELL,(cy-1)*A.CELL,e.name,e.gen?STAR_COL[C.GENERALS[e.gen].star]:'#9fe8ff',e.gen);}if(['crane','focus','bind','charge'].includes(e.kind))log(`✨ ${e.who}: ${e.name}!`);beep(1300,.06,'sine',.03);break;}
-  case 'fire':if(e.kind==='ball')beep(110,.06,'square',.025);break;
+  case 'fire':if(e.kind==='ball')noise(.09,.035,650);break;
   case 'won':big('승리!','바다를 지켜 냈다','clear');break;
  }
 }
