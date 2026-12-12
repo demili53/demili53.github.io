@@ -1,5 +1,7 @@
 // Indie game dev board (/board/). Posts live in SQLite on the 리그오브배틀쉽 server (ship.partygame.pe.kr/board,
-// C:\claudeSession\partydefence server/src/board.ts). No accounts: a nickname and a password per post or comment.
+// C:\claudeSession\partydefence server/src/board.ts). No sign-up: a nickname and a password per post or comment,
+// or Google sign-in (Google Identity Services button; the server checks the ID token and returns its own session,
+// kept in localStorage partygame:boardLogin) so the writer edits and deletes without a password.
 // Views are chosen by the query string: (none) list, ?cat=&q=&page= list filters, ?id=N a post, ?write a new post, ?edit=N.
 // For tests: ?rank=http://localhost:8080 points at a local server (same switch as the ranking).
 import { rankServer, cleanName } from '/scripts/game-ranking.js';
@@ -9,7 +11,11 @@ const root = document.getElementById('board');
 const baseTitle = document.title;
 const boardName = baseTitle.split(' · ')[0];
 const t = text => window.PartyI18n?.t(text) ?? text;
+const load = key => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
+const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 const NAME_KEY = 'partygame:rankName';
+const LOGIN_KEY = 'partygame:boardLogin';
+let auth = (() => { try { const a = JSON.parse(load(LOGIN_KEY) || 'null'); return a?.session ? a : null; } catch { return null; } })();
 const CATS = [['notice', '공지'], ['promo', '홍보'], ['feedback', '피드백'], ['devlog', '개발일지'], ['question', '질문'], ['free', '자유']];
 const CAT_NAME = Object.fromEntries(CATS);
 const ERRORS = {
@@ -27,23 +33,30 @@ const ERRORS = {
   'not-found': '글을 찾을 수 없어요. 삭제되었거나 숨겨진 글이에요.',
   spam: '글을 올릴 수 없어요.',
   'too-big': '내용이 너무 길어요.',
-  'board-unavailable': '게시판 서버를 잠시 쓸 수 없어요.'
+  'board-unavailable': '게시판 서버를 잠시 쓸 수 없어요.',
+  login: '구글로 로그인해서 쓴 글이에요. 쓴 사람 계정으로 로그인해야 고칠 수 있어요.',
+  'not-yours': '내가 쓴 글이 아니에요.',
+  'login-failed': '구글 로그인을 확인하지 못했어요. 다시 해 주세요.',
+  'login-off': '구글 로그인을 아직 쓸 수 없어요.'
 };
 const errorText = error => ERRORS[error?.code] || (error?.code === 'timeout' || error instanceof TypeError
   ? '게시판 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.' : '요청을 처리하지 못했어요. 잠시 뒤 다시 해 주세요.');
 
-const load = key => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
-const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 
 function timeout(promise, ms = 9000) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'timeout' })), ms))]);
 }
 async function api(path, body) {
+  if (body && auth && body.session === undefined) body = { ...body, session: auth.session };
   const response = await timeout(fetch(`${server}/board/${path}`, body === undefined ? { cache: 'no-store' } : {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body)
   }));
   const data = await response.json();
-  if (!data.ok) throw Object.assign(new Error(data.error || `HTTP ${response.status}`), { code: data.error });
+  if (!data.ok) {
+    // A session the server no longer knows (expired or logged out elsewhere): sign out here too.
+    if (auth && body?.session && (data.error === 'password')) setAuth(null);
+    throw Object.assign(new Error(data.error || `HTTP ${response.status}`), { code: data.error });
+  }
   return data;
 }
 
@@ -82,7 +95,10 @@ function when(ms) {
 }
 const fullTime = ms => { const d = new Date(ms); return `${when(ms).includes(':') ? `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}` : when(ms)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const chip = cat => el('span', { class: `chip ${cat}`, text: CAT_NAME[cat] || cat });
-const who = (name, tag) => el('span', { class: 'who' }, el('span', { text: name, translate: 'no' }), el('small', { text: tag === '운영자' ? '운영자' : `(${tag})`, translate: tag === '운영자' ? undefined : 'no' }));
+const who = (name, tag, gid) => el('span', { class: 'who' }, el('span', { text: name, translate: 'no' }),
+  gid ? el('span', { class: 'verified', title: '구글 로그인', 'aria-label': '구글 로그인', text: '✓' }) : null,
+  el('small', { text: tag === '운영자' ? '운영자' : `(${tag})`, translate: tag === '운영자' ? undefined : 'no' }));
+const mine = item => Boolean(auth && (auth.admin || (item.gid && item.gid === auth.gid)));
 const status = (text = '', tone = 'normal') => el('p', { class: 'status', 'data-tone': tone, role: tone === 'error' ? 'alert' : undefined, text });
 
 // ---- navigation ----
@@ -135,7 +151,7 @@ async function showList(params) {
       el('a', { href: linkTo({ id: post.id }), 'data-nav': '' },
         chip(post.cat),
         el('span', { class: 'title' }, el('span', { text: post.title, translate: 'no' }), post.comments ? el('span', { class: 'count', text: `[${post.comments}]` }) : null),
-        el('span', { class: 'meta' }, who(post.name, post.tag), ` · ${when(post.at)} · 조회 ${post.views}`)));
+        el('span', { class: 'meta' }, who(post.name, post.tag, post.gid), ` · ${when(post.at)} · 조회 ${post.views}`)));
     const rows = [...data.notices.map(post => row(post, true)), ...data.posts.filter(post => !data.notices.some(n => n.id === post.id)).map(post => row(post, false))];
     list.replaceChildren(...(rows.length ? rows : [el('li', { class: 'empty', text: q ? '검색 결과가 없어요.' : '아직 글이 없어요. 첫 글을 남겨 보세요!' })]));
     if (data.pages > 1) {
@@ -182,19 +198,32 @@ async function showPost(id) {
   const article = el('article', { class: 'panel post' },
     chip(post.cat),
     el('h2', { text: post.title, translate: 'no' }),
-    el('div', { class: 'meta' }, who(post.name, post.tag), el('span', { text: fullTime(post.at) }), el('span', { text: `조회 ${post.views}` }), post.edited ? el('span', { text: '수정됨' }) : null),
+    el('div', { class: 'meta' }, who(post.name, post.tag, post.gid), el('span', { text: fullTime(post.at) }), el('span', { text: `조회 ${post.views}` }), post.edited ? el('span', { text: '수정됨' }) : null),
     post.link ? el('a', { class: 'game-link', href: post.link, rel: 'ugc nofollow noopener', target: '_blank' }, '🎮 ', el('span', { text: '게임 보러 가기' }), el('small', { text: post.link.replace(/^https?:\/\//, '').slice(0, 60), translate: 'no', style: 'color:#c9a487;font-weight:500;margin-left:auto' })) : null,
     el('div', { class: 'body', translate: 'no' }, linked(post.body)),
     el('div', { class: 'actions' },
       el('a', { class: 'btn small', href: linkTo({}), 'data-nav': '', text: '목록' }),
-      el('button', { class: 'btn small right', type: 'button', text: '수정', onclick: () => slot.replaceChildren(askPassword('글 비밀번호', async pw => {
-        const checked = await api('check', { id: post.id, password: pw });
-        showWrite({ id: post.id, password: pw, ...checked.post });
-      })) }),
-      el('button', { class: 'btn small', type: 'button', text: '삭제', onclick: () => slot.replaceChildren(askPassword('글 비밀번호 (삭제하면 되돌릴 수 없어요)', async pw => {
-        await api('delete', { id: post.id, password: pw });
-        go({}, false);
-      })) }),
+      el('button', { class: 'btn small right', type: 'button', text: '수정', onclick: async () => {
+        if (mine(post)) {
+          try { const checked = await api('check', { id: post.id }); showWrite({ id: post.id, ...checked.post }); } catch (error) { note.replaceChildren(status(errorText(error), 'error')); }
+          return;
+        }
+        slot.replaceChildren(askPassword('글 비밀번호', async pw => {
+          const checked = await api('check', { id: post.id, password: pw });
+          showWrite({ id: post.id, password: pw, ...checked.post });
+        }));
+      } }),
+      el('button', { class: 'btn small', type: 'button', text: '삭제', onclick: async () => {
+        if (mine(post)) {
+          if (!confirm('이 글을 삭제할까요? 되돌릴 수 없어요.')) return;
+          try { await api('delete', { id: post.id }); go({}, false); } catch (error) { note.replaceChildren(status(errorText(error), 'error')); }
+          return;
+        }
+        slot.replaceChildren(askPassword('글 비밀번호 (삭제하면 되돌릴 수 없어요)', async pw => {
+          await api('delete', { id: post.id, password: pw });
+          go({}, false);
+        }));
+      } }),
       el('button', { class: 'btn small ghost', type: 'button', text: '신고', onclick: async () => {
         if (!confirm('이 글을 신고할까요? 신고가 3번 쌓이면 숨겨져요.')) return;
         try { const r = await api('report', { id: post.id }); note.replaceChildren(status(r.hidden ? '신고가 쌓여 글이 숨겨졌어요.' : '신고했어요. 고마워요.', 'success')); } catch (error) { note.replaceChildren(status(errorText(error), 'error')); }
@@ -204,11 +233,18 @@ async function showPost(id) {
   const list = el('ul', {}, comments.map(c => {
     const cslot = el('div');
     return el('li', {},
-      el('div', { class: 'line' }, who(c.name, c.tag), el('span', { text: when(c.at) }),
-        el('button', { class: 'btn small ghost', type: 'button', text: '삭제', onclick: () => cslot.replaceChildren(askPassword('댓글 비밀번호', async pw => {
-          await api('delete', { comment: c.id, password: pw });
-          showPost(post.id);
-        })) }),
+      el('div', { class: 'line' }, who(c.name, c.tag, c.gid), el('span', { text: when(c.at) }),
+        el('button', { class: 'btn small ghost', type: 'button', text: '삭제', onclick: async () => {
+          if (mine(c)) {
+            if (!confirm('이 댓글을 삭제할까요?')) return;
+            try { await api('delete', { comment: c.id }); showPost(post.id); } catch (error) { cslot.replaceChildren(status(errorText(error), 'error')); }
+            return;
+          }
+          cslot.replaceChildren(askPassword('댓글 비밀번호', async pw => {
+            await api('delete', { comment: c.id, password: pw });
+            showPost(post.id);
+          }));
+        } }),
         el('button', { class: 'btn small ghost', type: 'button', text: '신고', onclick: async () => {
           if (!confirm('이 댓글을 신고할까요?')) return;
           try { const r = await api('report', { comment: c.id }); cslot.replaceChildren(status(r.hidden ? '신고가 쌓여 댓글이 숨겨졌어요.' : '신고했어요.', 'success')); } catch (error) { cslot.replaceChildren(status(errorText(error), 'error')); }
@@ -219,7 +255,7 @@ async function showPost(id) {
   const cform = el('form', { class: 'form' },
     el('div', { class: 'row' },
       el('label', {}, '닉네임', el('input', { name: 'name', maxLength: 12, required: true, value: cleanName(load(NAME_KEY)), autocomplete: 'nickname' })),
-      el('label', {}, '비밀번호 (삭제할 때 필요)', el('input', { name: 'password', type: 'password', minLength: 4, maxLength: 40, required: true, autocomplete: 'new-password' }))),
+      auth ? signedInNote() : el('label', {}, '비밀번호 (삭제할 때 필요)', el('input', { name: 'password', type: 'password', minLength: 4, maxLength: 40, required: true, autocomplete: 'new-password' }))),
     el('label', {}, '댓글', el('textarea', { name: 'body', maxLength: 500, required: true, style: 'min-height:90px', placeholder: '응원, 플레이 소감, 버그 제보를 남겨 주세요.' })),
     el('div', { class: 'hp', 'aria-hidden': 'true' }, el('input', { name: 'website', tabIndex: -1, autocomplete: 'off' })),
     el('div', {}, el('button', { class: 'btn primary', type: 'submit', text: '댓글 달기' })), cstatus);
@@ -229,7 +265,7 @@ async function showPost(id) {
     const button = cform.querySelector('[type=submit]');
     button.disabled = true;
     try {
-      await api('comment', { post: post.id, name: f.name.value, password: f.password.value, body: f.body.value, hp: f.website.value });
+      await api('comment', { post: post.id, name: f.name.value, password: f.password?.value || undefined, body: f.body.value, hp: f.website.value });
       save(NAME_KEY, cleanName(f.name.value));
       showPost(post.id);
     } catch (error) {
@@ -244,7 +280,7 @@ async function showPost(id) {
 function showWrite(edit = null, preset = '') {
   const editing = Boolean(edit);
   document.title = `${t(editing ? '글 수정' : '글쓰기')} | ${boardName}`;
-  const choices = CATS.filter(([id]) => id !== 'notice' || (editing && edit.cat === 'notice'));
+  const choices = CATS.filter(([id]) => id !== 'notice' || auth?.admin || (editing && edit.cat === 'notice'));
   const selected = edit?.cat || (CAT_NAME[preset] && preset !== 'notice' ? preset : 'promo');
   const form = el('form', { class: 'form' },
     el('div', { class: 'row' },
@@ -254,7 +290,7 @@ function showWrite(edit = null, preset = '') {
     el('label', {}, '내용', el('textarea', { name: 'body', maxLength: 5000, required: true, placeholder: '게임 소개, 받고 싶은 피드백, 개발하면서 겪은 일 등을 자유롭게 적어 주세요.' }, edit?.body || '')),
     editing ? null : el('div', { class: 'row' },
       el('label', {}, '닉네임', el('input', { name: 'name', maxLength: 12, required: true, value: cleanName(load(NAME_KEY)), autocomplete: 'nickname' })),
-      el('label', {}, '비밀번호 (수정·삭제할 때 필요)', el('input', { name: 'password', type: 'password', minLength: 4, maxLength: 40, required: true, autocomplete: 'new-password' }))),
+      auth ? signedInNote() : el('label', {}, '비밀번호 (수정·삭제할 때 필요)', el('input', { name: 'password', type: 'password', minLength: 4, maxLength: 40, required: true, autocomplete: 'new-password' }))),
     el('div', { class: 'hp', 'aria-hidden': 'true' }, el('input', { name: 'website', tabIndex: -1, autocomplete: 'off' })),
     el('p', { class: 'hint', text: '욕설은 자동으로 가려져요. 본문 링크는 3개까지예요. 비밀번호는 다시 찾을 수 없으니 기억해 주세요.' }),
     el('div', { class: 'actions', style: 'border:0;padding:0;margin-top:4px' },
@@ -272,7 +308,7 @@ function showWrite(edit = null, preset = '') {
         await api('edit', { id: edit.id, password: edit.password, ...fields });
         go({ id: edit.id }, false);
       } else {
-        const result = await api('write', { ...fields, name: f.name.value, password: f.password.value, hp: f.website.value });
+        const result = await api('write', { ...fields, name: f.name.value, password: f.password?.value || undefined, hp: f.website.value });
         save(NAME_KEY, cleanName(f.name.value));
         go({ id: result.id }, false);
       }
@@ -285,6 +321,69 @@ function showWrite(edit = null, preset = '') {
   window.scrollTo({ top: 0 });
 }
 
+// ---- Google sign-in ----
+const loginBar = el('div', { class: 'login-bar', hidden: true });
+root.before(loginBar);
+let googleReady = false;
+function signedInNote() {
+  return el('p', { class: 'hint signed', text: '구글 로그인으로 쓰니 비밀번호가 필요 없어요.' });
+}
+function setAuth(next) {
+  auth = next;
+  try { if (next) localStorage.setItem(LOGIN_KEY, JSON.stringify(next)); else localStorage.removeItem(LOGIN_KEY); } catch {}
+  renderLogin();
+}
+// The email is only shown here (read from the ID token in this browser); the server keeps a hash of the account id.
+function tokenEmail(credential) {
+  try {
+    const part = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const bytes = Uint8Array.from(atob(part), ch => ch.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    return { email: String(data.email || ''), name: String(data.given_name || data.name || '') };
+  } catch { return { email: '', name: '' }; }
+}
+async function onGoogle(response) {
+  try {
+    const result = await api('login', { credential: response.credential, session: null });
+    const { email, name } = tokenEmail(response.credential);
+    if (!cleanName(load(NAME_KEY)) && name) save(NAME_KEY, cleanName(name));
+    setAuth({ session: result.session, gid: result.gid, admin: result.admin, email });
+    route();
+  } catch (error) {
+    loginBar.querySelector('.status')?.replaceWith(status(errorText(error), 'error'));
+  }
+}
+function renderLogin() {
+  if (!googleReady) return;
+  loginBar.hidden = false;
+  if (auth) {
+    loginBar.replaceChildren(el('span', { class: 'me' }, el('span', { class: 'verified', text: '✓' }), ' ', el('span', { text: auth.email || '구글 계정', translate: 'no' }), ' ', el('span', { text: auth.admin ? '운영자로 로그인됨' : '로그인됨' })),
+      el('button', { class: 'btn small ghost', type: 'button', text: '로그아웃', onclick: async () => {
+        const session = auth?.session;
+        setAuth(null);
+        window.google?.accounts.id.disableAutoSelect();
+        try { await api('logout', { session }); } catch {}
+        route();
+      } }));
+    return;
+  }
+  const button = el('div', { class: 'gsi' });
+  loginBar.replaceChildren(el('span', { class: 'why', text: '구글로 로그인하면 비밀번호 없이 쓰고, 내 글을 바로 고치고 지울 수 있어요.' }), button, status());
+  window.google?.accounts.id.renderButton(button, { theme: 'filled_black', size: 'medium', shape: 'pill', text: 'signin_with', locale: document.documentElement.lang === 'en' ? 'en' : 'ko' });
+}
+async function startGoogle() {
+  let clientId = '';
+  try { clientId = (await api('config')).google || ''; } catch { return; }
+  if (!clientId) return;
+  const script = el('script', { src: 'https://accounts.google.com/gsi/client', async: true });
+  script.addEventListener('load', () => {
+    window.google.accounts.id.initialize({ client_id: clientId, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true });
+    googleReady = true;
+    renderLogin();
+  });
+  document.head.append(script);
+}
+
 function route() {
   const params = new URLSearchParams(location.search);
   document.title = baseTitle;
@@ -293,3 +392,4 @@ function route() {
   else showList(params);
 }
 route();
+startGoogle();

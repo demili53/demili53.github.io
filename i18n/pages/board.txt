@@ -41,3 +41,6 @@ Swear words are masked automatically, and repeated or rapid-fire posts are block
 
 닉네임 옆의 네 글자는 같은 사람이 쓴 글인지 알아보는 표시예요(접속 주소로 만들고 주소 자체는 저장하지 않아요).
 The four characters next to a nickname show which posts come from the same person (made from the connection address; the address itself is not stored).
+
+구글로 로그인하면 비밀번호 없이 쓰고, 내 글을 바로 고치거나 지울 수 있어요. 이름 옆에 ✓ 표시가 붙어요. 이메일 주소는 저장하지 않아요.
+Sign in with Google to post without a password and edit or delete your own posts right away. A ✓ appears next to your name. Your email address is not stored.

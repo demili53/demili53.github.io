@@ -26,5 +26,12 @@ PartyI18n.add({
   '같은 내용을 이미 올렸어요.': 'You already posted the same text.', '글을 찾을 수 없어요. 삭제되었거나 숨겨진 글이에요.': 'Post not found. It was deleted or hidden.',
   '글을 올릴 수 없어요.': 'This post cannot be sent.', '내용이 너무 길어요.': 'The text is too long.', '게시판 서버를 잠시 쓸 수 없어요.': 'The board server is unavailable right now.',
   '게시판 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.': 'Could not reach the board server. Please try again in a moment.',
-  '요청을 처리하지 못했어요. 잠시 뒤 다시 해 주세요.': 'Something went wrong. Please try again in a moment.'
+  '요청을 처리하지 못했어요. 잠시 뒤 다시 해 주세요.': 'Something went wrong. Please try again in a moment.',
+  '구글로 로그인해서 쓴 글이에요. 쓴 사람 계정으로 로그인해야 고칠 수 있어요.': "This was posted with Google sign-in. Only the writer's account can change it.",
+  '내가 쓴 글이 아니에요.': 'This is not your post.', '구글 로그인을 확인하지 못했어요. 다시 해 주세요.': 'Google sign-in could not be checked. Please try again.',
+  '구글 로그인을 아직 쓸 수 없어요.': 'Google sign-in is not available yet.', '구글 로그인': 'Google sign-in', '구글 계정': 'Google account',
+  '구글 로그인으로 쓰니 비밀번호가 필요 없어요.': 'Signed in with Google: no password needed.',
+  '운영자로 로그인됨': 'signed in as admin', '로그인됨': 'signed in', '로그아웃': 'Sign out',
+  '구글로 로그인하면 비밀번호 없이 쓰고, 내 글을 바로 고치고 지울 수 있어요.': 'Sign in with Google to post without a password and edit or delete your posts right away.',
+  '이 글을 삭제할까요? 되돌릴 수 없어요.': 'Delete this post? This cannot be undone.', '이 댓글을 삭제할까요?': 'Delete this comment?'
 });
