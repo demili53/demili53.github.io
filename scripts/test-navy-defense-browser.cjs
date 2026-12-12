@@ -75,6 +75,29 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.NA
   await page.click('#menuBtn');assert(!(await page.locator('[data-stage="1"]').isDisabled()),'1-2 unlocked');
   await page.click('[data-stage="1"]');await page.click('#startBtn');assert.equal(await page.evaluate(()=>navyUI.game.S.id),'1-2');
   await page.evaluate(()=>{const g=navyUI.game;g.people=1;g.startWave();g.spawn('scout');const e=g.enemies.at(-1);e.x=13.5;e.y=15.4;e.tc=13;e.tr=15;for(let i=0;i<200&&g.phase==='battle';i++)navyUI.step(60);});await page.waitForSelector('#resultView:not([hidden])');assert.match(await page.locator('#resultKicker').textContent(),/DEFEAT/);
+  // 1-2 tides show on the board; 1-3 batteries stand on enemy islands; 1-1 원균 joins on wave 2 and cannot be controlled.
+  await page.click('#retryBtn');assert.equal(await page.evaluate(()=>[navyUI.game.S.id,!!navyUI.game.tide].join()),'1-2,true');
+  await page.evaluate(()=>{const g=navyUI.game;g.startWave();navyUI.step(60*6);});await page.screenshot({path:path.join(results,'navy-defense-tide.png')});
+  assert.match(await page.locator('#banner').textContent(),/밀물|썰물/);
+  await page.evaluate(()=>{localStorage.setItem('navyDefenseV2Cleared','2');navyUI.running=false;});await page.reload();await page.waitForFunction(()=>window.navyUI);await page.click('[data-stage="2"]');
+  assert.match(await page.locator('#stageNote').textContent(),/절벽 포대/);await page.click('#startBtn');
+  assert.equal(await page.evaluate(()=>navyUI.game.forts().length),2);
+  await page.evaluate(()=>{const g=navyUI.game;g.res={wood:1e5,iron:1e5,coin:1e5};const f=g.forts()[0];const c=Math.floor(f.x);const s=g.buildShip(Math.min(12,c),8).ship||g.buildShip(Math.max(0,c-1),8).ship;if(s){g.evolve(s.id,'hyeop');g.evolve(s.id,'somaeng');}g.startWave();navyUI.step(60*8);});
+  await page.screenshot({path:path.join(results,'navy-defense-fort.png')});
+  // ⏩ 자동: after a wave clears, the next one starts by itself (5 s countdown)
+  await page.click('#autoBtn');assert.equal(await page.evaluate(()=>navyUI.auto),true);await page.waitForSelector('#autoBtn[aria-pressed="true"]');
+  await page.evaluate(()=>{const g=navyUI.game;g.queue=[];g.enemies=g.enemies.filter(e=>e.type==='fort');navyUI.step(5);});assert.equal(await page.evaluate(()=>navyUI.game.phase),'build');
+  await page.waitForFunction(()=>navyUI.game.phase==='battle'&&navyUI.game.wave===2,null,{timeout:8000});await page.click('#autoBtn');
+  // 5명 모집 and 모두 합치기
+  await page.evaluate(()=>{const g=navyUI.game;g.queue=[];g.enemies=[];navyUI.step(5);g.res.coin=1000;for(let i=0;i<6;i++)g.addUnit('miner',0);});await page.keyboard.press('KeyG');await page.waitForSelector('#barracks:not([hidden])');
+  const u0=await page.evaluate(()=>navyUI.game.units.length);await page.click('#recruit5Btn');assert.equal(await page.evaluate(()=>navyUI.game.units.length),u0+5);
+  await page.waitForSelector('#combineAllBtn:not([hidden])');await page.click('#combineAllBtn');assert.equal(await page.evaluate(()=>navyUI.game.combinable().length),0,'all merged');await page.click('#barrClose');
+  // 원균 on 1-1
+  await page.evaluate(()=>{navyUI.running=false;});await page.reload();await page.waitForFunction(()=>window.navyUI);await page.click('[data-stage="0"]');await page.click('#startBtn');
+  await page.evaluate(()=>{const g=navyUI.game;g.startWave();g.queue=[];g.enemies=[];navyUI.step(5);g.startWave();navyUI.step(60*4);});
+  const npc=await page.evaluate(()=>{const s=navyUI.game.ships.find(x=>x.npc);return s&&[s.id,s.c,s.r];});assert(npc,'원균 joined');assert.equal(await page.locator('#hudShips').textContent(),'1/12','NPC not counted');
+  await page.evaluate(([i,c,r])=>{navyUI.selected=null;navyUI.tapCell(c,r);navyUI.tapCell(c,r);},npc);assert(await page.locator('#shipSheet').isHidden(),'NPC has no sheet');
+  await page.screenshot({path:path.join(results,'navy-defense-ally.png')});
   assert.deepEqual(errors,[]);await ctx.close();
 
   // Phone: column fits under the header, no sideways scroll, tap builds, long touch opens the menu.
@@ -94,6 +117,7 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.NA
   await mp.screenshot({path:path.join(results,'navy-defense-v2-phone-ctx.png')});
   await mp.locator('#ctxMenu [data-tab="info"]').tap();await mp.waitForSelector('[data-pane="info"]:not([hidden])');await mp.locator('#shipClose').tap();
   await mp.locator('#barracksBtn').tap();await mp.waitForSelector('#barracks:not([hidden])');await mp.screenshot({path:path.join(results,'navy-defense-v2-phone-barracks.png')});await mp.locator('#barrClose').tap();
+  assert(await mp.locator('#speedBtn .kh').isHidden(),'no key hints on a phone');assert.doesNotMatch(await mp.locator('#buildCost').textContent(),/^B ·/);
   await mp.locator('#waveBtn').tap();await mp.evaluate(()=>navyUI.step(60*10));await mp.screenshot({path:path.join(results,'navy-defense-v2-phone-battle.png')});
   assert.equal(await mp.evaluate(()=>navyUI.game.phase),'battle');assert.deepEqual(merr,[]);await phone.close();
 
@@ -108,6 +132,6 @@ const root=path.resolve(__dirname,'..'),results=path.resolve(root,process.env.NA
    await sp.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(120deg,#0b1626,#173450);display:flex;align-items:center;gap:56px;font-family:'Malgun Gothic',sans-serif;color:#fff;overflow:hidden"><img src="data:image/png;base64,${shot.toString('base64')}" style="height:630px;margin-left:110px;box-shadow:0 0 60px #0008"><div><div style="color:#ffd27a;letter-spacing:.2em;font-size:18px;font-weight:700">JOSEON NAVY DEFENSE</div><h1 style="font-size:60px;margin:16px 0;letter-spacing:-.03em">학익진 디펜스</h1><p style="font-size:28px;color:#b8c9dc;line-height:1.55;margin:0">병사를 뽑아 장수를 만들고<br>사후선을 거북선으로 진화시켜라</p></div></body>`);
    fs.mkdirSync(path.join(root,'assets/games/navy-defense'),{recursive:true});await sp.screenshot({path:path.join(root,'assets/games/navy-defense/share.png')});
   }
-  console.log('PASS: stage menu/locks, start 판옥선, 조선소 build, parts per type + keys, evolve + tier lock, tap select, long-press menu, crew boarding, drag move, barracks recruit/merge/island, launch, sheet pause, speed, pause, wave clear, win/unlock, defeat, phone layout + tap build + long touch');
+  console.log('PASS: tides, cliff batteries, 원균 NPC, auto launch, recruit ×5 + merge all, touch hides key hints, stage menu/locks, start 판옥선, 조선소 build, parts per type + keys, evolve + tier lock, tap select, long-press menu, crew boarding, drag move, barracks recruit/merge/island, launch, sheet pause, speed, pause, wave clear, win/unlock, defeat, phone layout + tap build + long touch');
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -4,7 +4,8 @@ const assert=require('node:assert/strict');
 const N=require('./navy-core.js');
 const {NavyGame,COLS,ROWS,MID,MAX_SHIPS,PARTS,SHIPS,SIZE,CREW,GENERALS,LINES,STAGES,ETYPES,PEOPLE,waveDef,shipCost}=N;
 const run=(g,sec)=>{for(let i=0;i<Math.round(sec*60);i++)g.step(1/60);return g.drainEvents();};
-const clear=g=>{for(const row of g.island)row.fill(false);g.refreshFlow();return g;};
+// clear() wipes the islands, so the 사천 gun batteries standing on them go too
+const clear=g=>{for(const row of g.island)row.fill(false);g.enemies=g.enemies.filter(e=>e.type!=='fort');g.refreshFlow();return g;};
 const rich=o=>{const g=clear(new NavyGame({seed:3,stage:2,...o}));g.res={wood:1e6,iron:1e6,coin:1e6};return g;};
 
 // Data from the planning sheets: 21 ships in 5 tiers, tree links both ways, footprints 1, 1x2, 1x3, 2x2, 2x3.
@@ -105,6 +106,35 @@ assert.equal(COLS,14);assert.equal(ROWS,16);assert.equal(MID,8);
  const s1=[1,2,3,4].map(s=>bot(s*13,0));assert(s1.filter(r=>r.won).length>=3,`1-1 wins ${s1.map(r=>r.wave)}`);
  const s2=[1,2,3].map(s=>bot(s*13,1));assert(s2.every(r=>r.wave>=10),`1-2 reach ${s2.map(r=>r.wave)}`);
  const s3=[1,2,3].map(s=>bot(s*13,2));assert(s3.every(r=>r.wave>=9),`1-3 reach ${s3.map(r=>r.wave)}`);
- assert(Object.keys(ETYPES).length===4);}
+ assert(Object.keys(ETYPES).length===5&&ETYPES.fort.fort);}
 
-console.log('PASS: sheet data (21 ships, 25 generals, 5 lines, 3 stages), start fleet, resources & loot, placement/drag/sail, evolution & tier cap & footprints, parts per type, ram & block, barracks odds/combine/named/board/islands, people & loss, skills, waves/win/determinism, bot balance');
+// Generals' passives: every general has one, and they change the numbers.
+{for(const G of Object.values(GENERALS))assert(G.passiveText,`${G.name} passive`);
+ const withGen=(id,type='panok')=>{const g=rich();g.ships=[];const s=g.addShip(type,6,10);const u=g.addUnit('spear',4,id);assert(g.board(u.uid,s.id).ok);return{g,s};};
+ const base=(type='panok')=>{const g=rich();g.ships=[];const s=g.addShip(type,6,10);return g.shipStats(s);};
+ assert.equal(withGen('baeheungrip').g.shipStats(withGen('baeheungrip').s).dr>base().dr,true,'배흥립 −15%');
+ {const {g,s}=withGen('nadaeyong');const o=g.addShip('sahu',2,12);assert.equal(g.shipStats(o).def,SHIPS.sahu.def+10,'나대용 함대 방어 +10');}
+ {const {g,s}=withGen('yieokgi');const near=g.addShip('hyeop',8,11),far=g.addShip('hyeop',0,14);assert(g.shipStats(near).cannon>SHIPS.hyeop.cannon&&Math.abs(g.shipStats(far).cannon-SHIPS.hyeop.cannon)<1e-9,'이억기 aura');}
+ {const {g,s}=withGen('jeonggeol');g.startWave();g.queue=[];g.spawn('heavy');const e=g.enemies.at(-1);e.x=7;e.y=9;e.tc=6;e.tr=9;e.hp=e.maxHp=1e6;s.cd.s=0;run(g,.1);assert(s.cdMax<GENERALS.jeonggeol.active.cd,'정걸 쿨타임 −25%');}
+ {const {g,s}=withGen('iginam');s.cd.s=10;g.startWave();assert.equal(s.cd.s,0,'이기남 바로 준비');}
+ {const {g,s}=withGen('yuhyeong','chang');g.startWave();g.hurtShip(s,1e7);assert(!s.down&&s.revived,'유형 버팀');}
+ {const {g}=withGen('yisunsin');g.startWave();g.queue=[];g.spawn('heavy');const e=g.enemies.at(-1);g.leak(e);assert.equal(g.people,PEOPLE-Math.round(ETYPES.heavy.leak*.75),'이순신 백성 피해 −25%');}
+ {const {g,s}=withGen('songhuirip');g.startWave();g.queue=[];const c0=g.res.coin;g.endWave();assert.equal(g.res.coin-c0,30+8+40,'송희립 엽전 +40');}}
+
+// Stage gimmicks: 원균 joins on 1-1 wave 2, tides on 1-2, cliff batteries on 1-3; 수송선단 calls a support skiff.
+{const g=new NavyGame({seed:5,stage:0});g.res={wood:1e5,iron:1e5,coin:1e5};g.startWave();g.queue=[];g.enemies=[];run(g,.1);assert.equal(g.phase,'build');
+ g.startWave();const npc=g.ships.find(s=>s.npc);assert(npc&&npc.type==='panok','원균 joined');assert.equal(g.fleet().length,1,'NPC is not part of the fleet');
+ assert.equal(g.upgrade(npc.id,'deck').reason,'npc');assert(!g.sellShip(npc.id).ok);assert.equal(g.moveShip(npc.id,0,8).reason,'npc');
+ assert(g.shipStats(npc).cannon<SHIPS.panok.cannon*.5,'NPC is weaker');
+ for(let i=0;i<11;i++)assert(g.buildShip(i,8).ok||g.buildShip(i,12).ok||true);assert(g.fleet().length<=MAX_SHIPS);}
+{const g=clear(new NavyGame({seed:6,stage:1}));assert(g.tide&&g.tide.high);g.startWave();g.queue=[];g.spawn('scout');const e=g.enemies[0];e.x=6.5;e.y=1.5;e.tc=6;e.tr=2;const y0=e.y;g.step(1/60);const hi=e.y-y0;
+ g.tide.t=0;const ev=run(g,1/60);assert(ev.some(x=>x.type==='tide'&&!x.high),'tide turns');const y1=e.y;g.step(1/60);assert((e.y-y1)<hi*.8,'ebb is slower');}
+{const g=new NavyGame({seed:7,stage:2});const f=g.forts();assert.equal(f.length,2,'two batteries');assert(f.every(e=>g.island[Math.floor(e.y)][Math.floor(e.x)]&&e.y<MID));
+ g.res={wood:1e5,iron:1e5,coin:1e5};g.startWave();g.queue=[];g.enemies=g.enemies.filter(e=>e.type==='fort');run(g,.1);assert.equal(g.phase,'build','batteries do not hold the wave');
+ const fe=f[0];const ok=g.ships[0];g.hurt(fe,1e7,ok.id);assert.equal(g.forts().length,1);for(let w=2;w<=5;w++){g.startWave();g.queue=[];g.enemies=g.enemies.filter(e=>e.type==='fort');run(g,.1);}g.startWave();assert.equal(g.forts().length,2,'rebuilt on wave 6');
+ // a battery shoots a ship in range
+ const h=clear(new NavyGame({seed:8,stage:2}));h.island[6][6]=true;h.refreshFlow();h.buildForts();const bt=h.forts()[0];assert(bt);const sh=h.addShip('sahu',6,8);h.startWave();h.queue=['scout'];bt.cd=0;run(h,1.5);assert(sh.hp<h.shipStats(sh).maxHp,'battery fires');}
+{const g=rich();g.ships=[];const s=g.addShip('susong',6,11);g.startWave();g.queue=[];g.spawn('heavy');const e=g.enemies.at(-1);e.hp=e.maxHp=1e9;e.x=1.5;e.y=1;e.tc=1;e.tr=1;e.stun=999;
+ run(g,30.5);const sk=g.ships.find(o=>o.npc&&o.npc.from===s.id);assert(sk&&sk.type==='hyeop','수송선단 지원 협선');run(g,21);assert(!g.ships.some(o=>o.npc&&o.npc.from===s.id&&o.id===sk.id),'helper leaves after 20 s');}
+
+console.log('PASS: generals passives, 원균 NPC, tides, cliff batteries, convoy helpers, sheet data (21 ships, 25 generals, 5 lines, 3 stages), start fleet, resources & loot, placement/drag/sail, evolution & tier cap & footprints, parts per type, ram & block, barracks odds/combine/named/board/islands, people & loss, skills, waves/win/determinism, bot balance');

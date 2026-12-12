@@ -154,6 +154,12 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 .nd-actions{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 14px),linear-gradient(180deg,#3a2616,#24170d);border-top:2px solid #6b4a2a}
 .nd-hud{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.02) 0 2px,transparent 2px 8px),linear-gradient(180deg,#1d3a5c,#122540)}
 .nd-overlay{align-items:flex-start;justify-content:flex-start}.nd-overlay>section{margin:auto}
+/* 2026-12-12: solid sheets (the sea no longer shows through the text), 5 command buttons, touch screens hide key hints */
+.nd-sheet,.nd-ctx{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px),repeating-linear-gradient(25deg,rgba(0,0,0,.05) 0 1px,transparent 1px 9px),linear-gradient(180deg,#12233b,#0b1626)}
+.nd-actions{grid-template-columns:1.15fr 1.15fr 1.3fr .62fr .62fr}#autoBtn.on{background:linear-gradient(180deg,#2f7a5a,#1f5a42);border-color:#7cf0b1}
+#barracksBtn.alert{border-color:#ffd27a;box-shadow:inset 0 1px 0 #ffffff18,0 3px 0 #0a1424,0 0 14px #ffd27a66}
+.nd-touch .kh{display:none}.barr-top .nd-btn.small{min-width:0}#combineAllBtn{margin:0 0 6px;min-height:36px;font-size:12px;border-color:#ffd27a88;background:linear-gradient(180deg,#6a4a14,#3a2a10);color:#ffe2b0}
+.recipe small{color:#9fb4cc}
 @media(max-width:600px){#menuView>p:not(.nd-note){display:none}#menuView .title-emblem{width:min(130px,40%)}.nd-hud{grid-template-columns:repeat(6,1fr)}.nd-hud>div{gap:2px}.unit-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}.evo-list{grid-template-columns:1fr 1fr}.stage-list button{padding:6px 8px}.barr-top .nd-btn{min-width:0}}
 </style>
 </head><body><site-header></site-header><noscript><p>게임을 실행하려면 JavaScript를 켜 주세요.</p><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T2KDKBN8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -185,8 +191,8 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
   </div>
   <div class="nd-sheet nd-barracks" id="barracks" hidden role="dialog" aria-label="군영">
    <div class="sheet-head"><div><h3>🏯 군영 <em class="sheet-pause" id="barrPause" hidden>⏸ 전투 멈춤</em></h3><p id="barrSub">엽전으로 병사를 뽑고, 같은 병사 3명을 합쳐 다음 등급으로 올립니다.</p></div><button class="sheet-close" id="barrClose" aria-label="닫기">✕</button></div>
-   <div class="barr-top"><button class="nd-btn primary" id="recruitBtn">🪙 수군 모집 <small>엽전 50</small></button><span class="coin" id="barrCoin"></span><p class="odds">백의 80% · 녹포 16% · 청포 3.5% · 홍포 0.5%</p></div>
-   <div class="combine-list" id="combineList"></div>
+   <div class="barr-top"><button class="nd-btn primary" id="recruitBtn">🪙 수군 모집 <small>엽전 50</small></button><button class="nd-btn small" id="recruit5Btn">🪙 5명 <small>엽전 250</small></button><span class="coin" id="barrCoin"></span><p class="odds">백의 80% · 녹포 16% · 청포 3.5% · 홍포 0.5%</p></div>
+   <button class="nd-btn" id="combineAllBtn" hidden>🔀 모두 합치기</button><div class="combine-list" id="combineList"></div>
    <h4 class="pane-h">보유 병사 <small id="unitCount"></small></h4><div class="unit-grid" id="unitGrid"></div>
    <div class="unit-actions" id="unitActions" hidden><span id="unitSel"></span><button class="nd-btn" id="toIslandBtn">🏝️ 섬에 두기</button><button class="nd-btn" id="unplaceBtn">↩ 군영으로</button></div>
    <h4 class="pane-h">자포 장수 조합 <small>네임드 장수는 한 명씩</small></h4><div class="recipe-list" id="recipeList"></div>
@@ -201,7 +207,8 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
   <button id="buildBtn">⛵ 조선소<small id="buildCost">B · 사후선</small></button>
   <button id="barracksBtn">🏯 군영<small id="barracksNote">G · 병사 0</small></button>
   <button id="waveBtn">⚓ 출항<small id="waveNote">Space · 1웨이브</small></button>
-  <button id="speedBtn">×1<small>F</small></button>
+  <button id="speedBtn">×1<small class="kh">F</small></button>
+  <button id="autoBtn" aria-pressed="false" title="웨이브가 끝나면 5초 뒤 자동으로 출항">⏩ 자동<small class="kh">A</small></button>
  </div>
 </div>
 <aside class="nd-side">
@@ -212,10 +219,10 @@ body{margin:0}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allo
 </aside>
 </section>
 <section class="nd-guide"><h2>학익진 디펜스 안내</h2><div class="guide-grid">
-<div><h3>조선소와 함선 진화</h3><p>조선소(B)를 누르고 가운데 선 아래 빈칸을 고르면 1단계 사후선이 섭니다(나무·철). 배를 한 번 누르면 선택, 다시 누르거나 길게 누르면 업그레이드·정보·장수변경 메뉴가 열립니다. 업그레이드 탭에서 갑판·포탑·궁수·충차·노를 올리고, 테크트리를 따라 협선·방패선 → 소맹선·창선 → 대맹선·누선 → 판옥선·거북선 등 21종으로 진화합니다. 단계가 오르면 배가 1칸, 1×2, 1×3, 2×2, 2×3칸으로 커집니다. 선택한 배는 끌어서 옮기고, 전투 중에는 노 레벨만큼 빠르게 항해해 옮겨 갑니다.</p></div>
+<div><h3>조선소와 함선 진화</h3><p>조선소(B)를 누르고 가운데 선 아래 빈칸을 고르면 1단계 사후선이 섭니다(나무·철). 배를 한 번 누르면 선택, 다시 누르거나 길게 누르면 업그레이드·정보·장수변경 메뉴가 열립니다. 강화할 자원이 모인 배에는 초록 ⬆ 표시가 뜹니다. 업그레이드 탭에서 갑판·포탑·궁수·충차·노를 올리고, 테크트리를 따라 협선·방패선 → 소맹선·창선 → 대맹선·누선 → 판옥선·거북선 등 21종으로 진화합니다. 단계가 오르면 배가 1칸, 1×2, 1×3, 2×2, 2×3칸으로 커집니다. 선택한 배는 끌어서 옮기고, 전투 중에는 노 레벨만큼 빠르게 항해해 옮겨 갑니다.</p></div>
 <div><h3>군영과 섬</h3><p>군영(G)에서 엽전 50으로 병사를 뽑습니다(백의 80%·녹포 16%·청포 3.5%·홍포 0.5%). 같은 병사 3명을 합치면 다음 등급이 됩니다(80%는 같은 계열, 20%는 다른 계열). 나무꾼·광부·상인을 섬에 두면 전투 중 나무·철·엽전이 쌓이고, 창병·궁수는 섬에서 적을 공격합니다. 병사를 배에 태우면 계열에 따라 충차·궁수·포탑·갑판·전리품이 오르고, 배 단계만큼(최대 4명) 태울 수 있습니다.</p></div>
-<div><h3>장수·백성·해전</h3><p>홍포·청포 병사 넷을 조합식대로 모으면 이순신·이억기 같은 자포 장수(25명, 한 명씩)가 됩니다. 장수는 배에 한 명 태우며 탑승 보너스와 필살기를 씁니다. 적이 아래 끝으로 빠져나가면 백성이 줄고, 백성이 0이 되거나 배가 모두 대파되면 패배합니다. 1장 옥포(10웨이브)·합포(15웨이브)·사천(20웨이브) 해전을 차례로 엽니다.</p></div>
+<div><h3>장수·백성·해전</h3><p>홍포·청포 병사 넷을 조합식대로 모으면 이순신·이억기 같은 자포 장수(25명, 한 명씩)가 됩니다. 장수는 배에 한 명 태우며 탑승 보너스, 필살기와 패시브(예: 이순신 함대 피해 −10%, 김완 치명타)를 씁니다. 적이 아래 끝으로 빠져나가면 백성이 줄고, 백성이 0이 되거나 배가 모두 대파되면 패배합니다. 1장 옥포(10웨이브)·합포(15웨이브)·사천(20웨이브) 해전을 차례로 엽니다. 옥포에서는 2웨이브부터 원균의 판옥선이 합류하고, 합포에서는 밀물·썰물에 따라 적의 속도가 바뀌며, 사천에서는 적 섬의 절벽 포대가 배를 포격합니다. ⏩ 자동(A)을 켜면 웨이브가 끝나고 5초 뒤 저절로 출항합니다.</p></div>
 </div><p class="nd-note">배·장수 그림과 수치는 게임을 위해 지어낸 것이며 실제 역사 기록과 다릅니다. 함선·적선·장수·병사 그림은 ComfyUI(FLUX.2 dev)로 직접 생성했습니다(출처: assets/games/navy-defense/units/CREDITS.md).</p></section>
 <section class="pg-more" aria-labelledby="pgMoreTitle"><style>.pg-more{max-width:1180px;margin:36px auto 0;padding:0 24px;box-sizing:border-box}.pg-more h2{font-size:17px;color:#e8eefa;margin:0 0 12px}.pg-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.pg-more a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid #2a374b;border-radius:10px;background:#131b28;color:#dfe8f6;text-decoration:none}.pg-more a:hover{border-color:#ffad5c}.pg-more b{font-size:14px}.pg-more span{font-size:12px;color:#93a5bd}</style><h2 id="pgMoreTitle">다른 무료 게임</h2><ul><li><a href="/arcade/random-defense.html"><b>랜덤타워디펜스</b><span>랜덤 합성 타워 디펜스</span></a></li><li><a href="https://ship.partygame.pe.kr/"><b>리그오브배틀쉽</b><span>실시간 해상 전투 팀 대전</span></a></li><li><a href="/arcade/town-defense.html"><b>우리동네 디펜스</b><span>골목 타워 디펜스</span></a></li><li><a href="/arcade/fog-front.html"><b>운빨좆망겜</b><span>안개 정찰 타워 디펜스</span></a></li><li><a href="/arcade/missile-rush.html"><b>구글광고에나오는게임</b><span>연산 관문 함대 증식 슈팅</span></a></li><li><a href="/arcade/lantern-keeper.html"><b>뱀파이어 온라인</b><span>10분 생존 로그라이트</span></a></li><li><a href="/arcade/rift-blade.html"><b>던전엔드레곤</b><span>횡스크롤 액션 로그라이트</span></a></li><li><a href="/arcade/shadow-sniper.html"><b>윌리를 찾아 보자</b><span>군중 속 숨은 그림 저격</span></a></li><li><a href="/arcade/space-shooter.html"><b>1945EX</b><span>세로 스크롤 비행기 슈팅</span></a></li><li><a href="/arcade/exam-sneak.html"><b>들키면 재수</b><span>AI 수능 컨닝 게임</span></a></li><li><a href="/fortune/tarot.html"><b>무료 타로점</b><span>타로 카드 78장 무료 해석</span></a></li></ul></section></main><site-footer></site-footer>
-<script src="/scripts/navy-core.js?v=20261205h"></script><script src="/scripts/navy-art.js?v=20261205h"></script><script src="/scripts/navy-defense.js?v=20261211b"></script>
+<script src="/scripts/navy-core.js?v=20261212a"></script><script src="/scripts/navy-art.js?v=20261212a"></script><script src="/scripts/navy-defense.js?v=20261212a"></script>
 </body></html>

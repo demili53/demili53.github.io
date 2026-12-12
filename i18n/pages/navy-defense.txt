@@ -135,8 +135,8 @@ About Crane Wing Defense
 조선소와 함선 진화
 The shipyard and ship evolution
 
-조선소(B)를 누르고 가운데 선 아래 빈칸을 고르면 1단계 사후선이 섭니다(나무·철). 배를 한 번 누르면 선택, 다시 누르거나 길게 누르면 업그레이드·정보·장수변경 메뉴가 열립니다. 업그레이드 탭에서 갑판·포탑·궁수·충차·노를 올리고, 테크트리를 따라 협선·방패선 → 소맹선·창선 → 대맹선·누선 → 판옥선·거북선 등 21종으로 진화합니다. 단계가 오르면 배가 1칸, 1×2, 1×3, 2×2, 2×3칸으로 커집니다. 선택한 배는 끌어서 옮기고, 전투 중에는 노 레벨만큼 빠르게 항해해 옮겨 갑니다.
-Press the shipyard (B) and pick an empty tile below the center line to build a tier 1 Scout Boat (wood and iron). Tap a ship once to select it; tap again or long-press to open the Upgrade, Info and Crew menu. In the Upgrade tab you raise the deck, turret, archers, ram and oars, and follow the tech tree to evolve into 21 kinds of ships: Skiff and Shield Boat → Light Warship and Spear Ship → Heavy Warship and Tower Ship → Panokseon and Turtle Ship, and more. Each tier grows the ship to 1, 1×2, 1×3, 2×2 and 2×3 tiles. Drag a selected ship to move it; during battle it sails there as fast as its oar level allows.
+조선소(B)를 누르고 가운데 선 아래 빈칸을 고르면 1단계 사후선이 섭니다(나무·철). 배를 한 번 누르면 선택, 다시 누르거나 길게 누르면 업그레이드·정보·장수변경 메뉴가 열립니다. 강화할 자원이 모인 배에는 초록 ⬆ 표시가 뜹니다. 업그레이드 탭에서 갑판·포탑·궁수·충차·노를 올리고, 테크트리를 따라 협선·방패선 → 소맹선·창선 → 대맹선·누선 → 판옥선·거북선 등 21종으로 진화합니다. 단계가 오르면 배가 1칸, 1×2, 1×3, 2×2, 2×3칸으로 커집니다. 선택한 배는 끌어서 옮기고, 전투 중에는 노 레벨만큼 빠르게 항해해 옮겨 갑니다.
+Press the shipyard (B) and pick an empty tile below the center line to build a tier 1 Scout Boat (wood and iron). Tap a ship once to select it; tap again or long-press to open the Upgrade, Info and Crew menu. Ships you can afford to upgrade show a green ⬆ mark. In the Upgrade tab you raise the deck, turret, archers, ram and oars, and follow the tech tree to evolve into 21 kinds of ships: Skiff and Shield Boat → Light Warship and Spear Ship → Heavy Warship and Tower Ship → Panokseon and Turtle Ship, and more. Each tier grows the ship to 1, 1×2, 1×3, 2×2 and 2×3 tiles. Drag a selected ship to move it; during battle it sails there as fast as its oar level allows.
 
 군영과 섬
 The barracks and islands
@@ -147,8 +147,8 @@ At the barracks (G) you recruit a soldier for 50 coins (White 80%, Green 16%, Bl
 장수·백성·해전
 Generals, people and battles
 
-홍포·청포 병사 넷을 조합식대로 모으면 이순신·이억기 같은 자포 장수(25명, 한 명씩)가 됩니다. 장수는 배에 한 명 태우며 탑승 보너스와 필살기를 씁니다. 적이 아래 끝으로 빠져나가면 백성이 줄고, 백성이 0이 되거나 배가 모두 대파되면 패배합니다. 1장 옥포(10웨이브)·합포(15웨이브)·사천(20웨이브) 해전을 차례로 엽니다.
-Gather four red- and blue-robe soldiers by recipe to make a purple-robe general such as Yi Sun-sin or Yi Eok-gi (25 in all, one of each). Each ship carries one general, who gives a boarding bonus and a special. Enemies that slip out the bottom edge cost you people; you lose when the people reach 0 or every ship is wrecked. Chapter 1 opens the battles of Okpo (10 waves), Happo (15 waves) and Sacheon (20 waves) in order.
+홍포·청포 병사 넷을 조합식대로 모으면 이순신·이억기 같은 자포 장수(25명, 한 명씩)가 됩니다. 장수는 배에 한 명 태우며 탑승 보너스, 필살기와 패시브(예: 이순신 함대 피해 −10%, 김완 치명타)를 씁니다. 적이 아래 끝으로 빠져나가면 백성이 줄고, 백성이 0이 되거나 배가 모두 대파되면 패배합니다. 1장 옥포(10웨이브)·합포(15웨이브)·사천(20웨이브) 해전을 차례로 엽니다. 옥포에서는 2웨이브부터 원균의 판옥선이 합류하고, 합포에서는 밀물·썰물에 따라 적의 속도가 바뀌며, 사천에서는 적 섬의 절벽 포대가 배를 포격합니다. ⏩ 자동(A)을 켜면 웨이브가 끝나고 5초 뒤 저절로 출항합니다.
+Gather four red- and blue-robe soldiers by recipe to make a purple-robe general such as Yi Sun-sin or Yi Eok-gi (25 in all, one of each). Each ship carries one general, who gives a boarding bonus, a special and a passive (for example Yi Sun-sin: fleet damage −10%, Kim Wan: critical hits). Enemies that slip out the bottom edge cost you people; you lose when the people reach 0 or every ship is wrecked. Chapter 1 opens the battles of Okpo (10 waves), Happo (15 waves) and Sacheon (20 waves) in order. At Okpo, Won Gyun's Panokseon joins from wave 2; at Happo the tide changes enemy speed; at Sacheon cliff batteries on enemy islands shell your ships. Turn on ⏩ Auto (A) to set sail by itself 5 seconds after each wave.
 
 배·장수 그림과 수치는 게임을 위해 지어낸 것이며 실제 역사 기록과 다릅니다. 함선·적선·장수·병사 그림은 ComfyUI(FLUX.2 dev)로 직접 생성했습니다(출처: assets/games/navy-defense/units/CREDITS.md).
 The ship and general art and numbers are made up for the game and differ from the historical record. The ship, enemy ship, general and soldier art was generated with ComfyUI (FLUX.2 dev) (source: assets/games/navy-defense/units/CREDITS.md).
