@@ -5,7 +5,7 @@
 - 본문은 `<main id="mainContent" tabindex="-1">` 안에 작성합니다. 페이지 제목, 글의 안내문, 검색 필터, 게임 간 링크는 본문에 유지합니다.
 - 사이트 메뉴, 공유·홈 화면 버튼, 공통 푸터의 HTML과 스타일은 `scripts/site-layout.js` 한 파일에서 수정합니다. 페이지마다 같은 메뉴를 복사하지 않습니다.
 - 회원가입·로그인과 Firebase는 2026-12-09에 없앴습니다. 게임 순위는 `scripts/game-ranking.js`가 `https://ship.partygame.pe.kr/rank`(C:\claudeSession\partydefence 서버의 SQLite)에 저장합니다. 브라우저마다 무작위 토큰(`partygame:rankToken`)과 닉네임(`partygame:rankName`)을 씁니다.
-- 인디게임 개발 게시판(`/board/`, `scripts/board.js`)도 같은 서버의 `/board/*` API(partydefence `server/src/board.ts`, SQLite `~/partygame-board.db`)를 씁니다. 회원가입 없이 글·댓글마다 닉네임+비밀번호, 운영자 비밀번호는 서버의 `BOARD_ADMIN` 환경변수나 `~/partygame-board-admin.txt` 첫 줄입니다. 시험은 `?rank=http://127.0.0.1:<포트>`로 로컬 서버를 가리킵니다.
+- 인디게임 개발 게시판(`/board/`, `scripts/board.js`)도 같은 서버의 `/board/*` API(partydefence `server/src/board.ts`, SQLite `~/partygame-board.db`)를 씁니다. 읽기는 누구나, 쓰기는 EXODUS LINE과 같은 방식의 로그인(구글 또는 이메일 6자리 코드)이 필요합니다. 같은 이메일이면 같은 계정이고 서버에는 이메일의 해시만 저장합니다. 구글 클라이언트 ID는 EXODUS LINE 웹 클라이언트를 같이 쓰고(승인된 자바스크립트 원본에 `https://partygame.pe.kr` 필요), 운영자는 서버 `ADMIN_EMAILS`(기본 태민 메일)로 정합니다. 이메일 코드는 휴대폰 `~/partygame-smtp.env`에 SMTP 설정이 있을 때만 켜집니다. 게시판 넓이는 헤더와 같은 `--site-max`/`--site-gutter`를 씁니다. 시험은 `?rank=http://127.0.0.1:<포트>`로 로컬 서버를 가리킵니다.
 - 새 페이지도 공통 구조를 적용하고 `node scripts/test-site-layout.cjs`로 확인합니다.
 
 ## 공유·홈 화면 추가·웹앱

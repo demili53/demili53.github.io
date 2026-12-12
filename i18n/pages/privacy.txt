@@ -9,14 +9,14 @@ How Free Online Multiplayer Arcade games save ranking scores and use cookies.
 처리하는 정보와 목적
 What we process and why
 
-무료 온라인 멀티 오락실에는 회원가입과 로그인이 없습니다. 온라인 순위에 점수를 올리면 직접 정한 닉네임, 게임 구분, 점수, 웨이브, 갱신 시각과 이 브라우저가 만든 무작위 식별값의 해시가 무료 온라인 멀티 오락실 순위 서버에 저장되며, 순위에는 닉네임과 점수가 공개됩니다. 이메일 주소는 받지 않습니다.
-Free Online Multiplayer Arcade has no sign-up or login. When you put a score on an online ranking, the nickname you chose, the game, score, wave and update time, and a hash of a random ID made by this browser are stored on the Free Online Multiplayer Arcade ranking server, and the ranking shows the nickname and score publicly. We do not collect email addresses.
+무료 온라인 멀티 오락실의 게임에는 회원가입과 로그인이 없습니다(인디게임 게시판에 글을 쓸 때만 로그인이 필요합니다). 온라인 순위에 점수를 올리면 직접 정한 닉네임, 게임 구분, 점수, 웨이브, 갱신 시각과 이 브라우저가 만든 무작위 식별값의 해시가 무료 온라인 멀티 오락실 순위 서버에 저장되며, 순위에는 닉네임과 점수가 공개됩니다. 이메일 주소는 받지 않습니다.
+The games on Free Online Multiplayer Arcade have no sign-up or login (only writing on the indie game board needs a sign-in). When you put a score on an online ranking, the nickname you chose, the game, score, wave and update time, and a hash of a random ID made by this browser are stored on the Free Online Multiplayer Arcade ranking server, and the ranking shows the nickname and score publicly. We do not collect email addresses.
 
 인디게임 게시판
 Indie game board
 
-게시판에 글이나 댓글을 쓰면 닉네임, 내용, 게임 주소, 작성 시각과 수정·삭제용 비밀번호의 해시(원래 비밀번호는 저장하지 않음)가 게시판 서버에 저장되며, 닉네임과 내용은 누구나 볼 수 있습니다. 도배와 신고 처리를 위해 접속 주소를 서버 비밀값과 함께 해시한 값을 저장하고, 그 앞 네 글자를 닉네임 옆에 표시합니다. 접속 주소 자체는 저장하지 않습니다. 비밀번호를 잊은 글의 삭제는 아래 주소로 요청해 주세요. 구글로 로그인하면 구글 계정 고유번호를 서버 비밀값과 함께 해시한 값과 로그인 유지용 무작위 값의 해시만 저장하고, 이메일 주소와 이름은 저장하지 않습니다.
-When you write a post or comment on the board, your nickname, the text, the game link, the time and a hash of the edit/delete password (the password itself is not stored) are kept on the board server, and anyone can read the nickname and text. To stop flooding and handle reports, a hash of your IP address mixed with a server secret is stored, and its first four characters are shown next to your nickname. The IP address itself is not stored. To delete a post whose password you forgot, write to the address below. If you sign in with Google, only a hash of your Google account ID (mixed with a server secret) and a hash of a random sign-in session value are stored; your email address and name are not.
+게시판 글과 댓글은 누구나 읽을 수 있고, 글을 쓰려면 구글 계정이나 이메일로 받은 코드로 로그인해야 합니다. 로그인하면 이메일 주소를 서버 비밀값과 함께 해시한 값(이메일 주소 자체는 저장하지 않음), 직접 정한 닉네임, 로그인 유지용 무작위 값의 해시가 게시판 서버에 저장됩니다. 이메일 코드를 요청하면 코드가 담긴 메일을 그 주소로 보내고, 코드는 해시로 10분 동안만 보관합니다. 글이나 댓글을 쓰면 닉네임, 내용, 게임 주소, 작성 시각이 저장되어 공개되고, 계정 해시의 앞 네 글자가 닉네임 옆에 표시됩니다. 도배와 신고 처리를 위해 접속 주소를 서버 비밀값과 함께 해시한 값을 저장하며, 접속 주소 자체는 저장하지 않습니다. 글이나 계정 정보의 삭제는 아래 주소로 요청할 수 있습니다.
+Anyone can read posts and comments on the board; to write, you sign in with a Google account or a code sent to your email. Signing in stores a hash of your email address mixed with a server secret (the address itself is not stored), the nickname you chose and a hash of a random sign-in session value on the board server. If you ask for an email code, a mail with the code is sent to that address, and the code is kept only as a hash for 10 minutes. When you write a post or comment, your nickname, the text, the game link and the time are stored and shown publicly, with the first four characters of your account hash next to the nickname. To stop flooding and handle reports, a hash of your IP address mixed with a server secret is stored; the IP address itself is not. To delete posts or account data, write to the address below.
 
 브라우저 저장 정보
 Data stored in your browser

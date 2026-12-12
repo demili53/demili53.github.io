@@ -3,20 +3,20 @@
 인디게임 개발 게시판 · 게임 홍보, 피드백, 개발일지 | 무료 온라인 멀티 오락실
 Indie Game Dev Board · Promote, get feedback, devlogs | Free Online Multiplayer Arcade
 
-인디게임 개발자를 위한 무료 게시판. 만든 게임을 홍보하고, 플레이 피드백을 받고, 개발일지와 질문을 나눠요. 회원가입 없이 닉네임과 비밀번호로 바로 글을 쓸 수 있어요.
-A free board for indie game developers. Promote your game, get play feedback, and share devlogs and questions. No sign-up: post with just a nickname and password.
+인디게임 개발자를 위한 무료 게시판. 만든 게임을 홍보하고, 플레이 피드백을 받고, 개발일지와 질문을 나눠요. 구글 계정이나 이메일 코드로 로그인해서 바로 글을 쓸 수 있어요.
+A free board for indie game developers. Promote your game, get play feedback, and share devlogs and questions. Sign in with Google or an email code and start posting.
 
 인디게임 개발 게시판 · 게임 홍보, 피드백, 개발일지
 Indie Game Dev Board · Promote, get feedback, devlogs
 
-만든 게임을 홍보하고 피드백을 받는 인디게임 개발자 게시판. 회원가입 없이 바로 글쓰기.
-A board for indie developers to promote their games and get feedback. Post right away, no sign-up.
+만든 게임을 홍보하고 피드백을 받는 인디게임 개발자 게시판. 구글·이메일 코드로 간단히 로그인.
+A board for indie developers to promote their games and get feedback. Quick sign-in with Google or an email code.
 
 인디게임 개발자를 위한 무료 게시판. 게임 홍보, 피드백, 개발일지, 질문.
 A free board for indie game developers: promotion, feedback, devlogs, questions.
 
-만든 게임을 홍보하고, 피드백을 받고, 개발 이야기를 나누는 곳이에요. 회원가입 없이 닉네임과 비밀번호만 정하면 바로 글을 쓸 수 있어요.
-Promote the game you made, get feedback and talk about development. No sign-up: pick a nickname and a password and start writing.
+만든 게임을 홍보하고, 피드백을 받고, 개발 이야기를 나누는 곳이에요. 글 읽기는 누구나, 글쓰기는 구글 계정이나 이메일 코드로 로그인하면 바로 할 수 있어요.
+Promote the game you made, get feedback and talk about development. Anyone can read; sign in with a Google account or an email code to write.
 
 게시판을 불러오는 중…
 Loading the board…
@@ -33,14 +33,17 @@ Pick a category: Promo (show your game), Feedback (ask for play impressions), De
 홍보 글에는 게임 주소(스토어, itch.io, 웹 게임 등)를 하나 넣을 수 있어요. 본문 링크는 3개까지예요.
 A post can carry one game link (store page, itch.io, web game and so on). Up to 3 links in the text.
 
-글을 쓸 때 정한 비밀번호로 수정·삭제해요. 비밀번호는 다시 찾을 수 없어요.
-Edit or delete with the password you set when writing. Passwords cannot be recovered.
+로그인은 구글 계정 또는 이메일로 받은 6자리 코드로 해요. 따로 가입하거나 비밀번호를 만들 필요가 없어요.
+Sign in with a Google account or a 6-digit code sent to your email. No sign-up form and no password to make.
+
+같은 이메일이면 구글로 들어오든 코드로 들어오든 같은 계정이에요. 이메일 주소는 저장하지 않고 알아볼 수 없게 바꾼 값만 저장해요.
+The same email is the same account, whether you come in with Google or a code. The email address is not stored, only a value that cannot be read back.
+
+내가 쓴 글과 댓글은 로그인한 상태에서 바로 고치거나 지울 수 있어요. 닉네임은 프로필 칸에서 언제든 바꿀 수 있어요.
+While signed in you can edit or delete your own posts and comments right away. Change your nickname any time in the profile box.
 
 욕설은 자동으로 가려지고, 같은 글 반복과 짧은 시간 연속 작성은 막혀요. 신고가 3번 쌓인 글은 숨겨져요.
 Swear words are masked automatically, and repeated or rapid-fire posts are blocked. A post reported 3 times is hidden.
 
-닉네임 옆의 네 글자는 같은 사람이 쓴 글인지 알아보는 표시예요(접속 주소로 만들고 주소 자체는 저장하지 않아요).
-The four characters next to a nickname show which posts come from the same person (made from the connection address; the address itself is not stored).
-
-구글로 로그인하면 비밀번호 없이 쓰고, 내 글을 바로 고치거나 지울 수 있어요. 이름 옆에 ✓ 표시가 붙어요. 이메일 주소는 저장하지 않아요.
-Sign in with Google to post without a password and edit or delete your own posts right away. A ✓ appears next to your name. Your email address is not stored.
+닉네임 옆의 네 글자는 같은 계정이 쓴 글인지 알아보는 표시예요.
+The four characters next to a nickname show which posts come from the same account.
