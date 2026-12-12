@@ -33,6 +33,9 @@ PartyI18n.add({
   'AI 도구': 'AI tools',
   '도구': 'Tools',
   '세로 유튜브 뷰어': 'Vertical YouTube viewer',
+  '인디게임 게시판': 'Indie Game Board',
+  '홍보 · 피드백 · 개발일지': 'Promo · Feedback · Devlogs',
+  '인디게임 개발 게시판': 'Indie Game Dev Board',
   '게임 목록': 'All games',
 
   // Site header

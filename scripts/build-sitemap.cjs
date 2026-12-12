@@ -14,6 +14,7 @@ const PAGES = [
   { group: 'main', file: 'index.html', url: '/', changefreq: 'daily', priority: '1.0' }, // game list and open rooms
   { group: 'space-shooter', file: 'arcade/space-shooter.html', url: '/arcade/space-shooter.html', changefreq: 'weekly', priority: '0.9' },
   { group: 'exaone', file: 'exaone/index.html', url: '/exaone/', changefreq: 'weekly', priority: '0.9', image: false },
+  { group: 'board', file: 'board/index.html', url: '/board/', changefreq: 'daily', priority: '0.7' },
   { group: 'rotate-tube', file: 'rotate-tube/index.html', url: '/rotate-tube/', changefreq: 'monthly', priority: '0.7' },
   ...['navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front', 'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper']
     .map(id => ({ group: id, file: `arcade/${id}.html`, url: `/arcade/${id}.html`, changefreq: 'monthly', priority: '0.8' })),
@@ -29,7 +30,7 @@ const lastmod = file => git(['status', '--porcelain', '--', file]) ? today : git
 
 // Pages with an English copy at /en/<same path> (see scripts/build-en.cjs) get an English entry too, and both
 // entries list each other as hreflang alternates.
-const ENGLISH = new Set(['/', ...['space-shooter', 'navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front',
+const ENGLISH = new Set(['/', '/board/', ...['space-shooter', 'navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front',
   'missile-rush', 'lantern-keeper', 'rift-blade', 'shadow-sniper'].map(id => `/arcade/${id}.html`)]);
 
 const groups = new Map(); // group -> { entries: [], dates: [] }

@@ -16,7 +16,7 @@
   const PAGES = ['/', '/arcade/space-shooter.html', '/arcade/navy-defense.html', '/arcade/random-defense.html',
     '/arcade/town-defense.html', '/arcade/exam-sneak.html', '/arcade/fog-front.html', '/arcade/missile-rush.html',
     '/arcade/lantern-keeper.html', '/arcade/rift-blade.html', '/arcade/shadow-sniper.html',
-    '/contact.html', '/privacy.html', '/terms.html'];
+    '/board/', '/contact.html', '/privacy.html', '/terms.html'];
   const lang = (document.documentElement.lang || 'ko').slice(0, 2) === 'en' ? 'en' : 'ko';
   const basePath = location.pathname.replace(/^\/en(?=\/|$)/, '').replace(/index\.html$/, '') || '/';
   const hasEnglish = path => PAGES.includes(path.replace(/index\.html$/, '') || '/');

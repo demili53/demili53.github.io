@@ -46,13 +46,13 @@ assert(tarot.includes(`rel="canonical" href="${origin}/fortune/tarot.html"`));
 assert.match(tarot, /<meta name="description" content="[^"]{30,}"/);
 assert.equal((tarot.match(/<h1\b/g) || []).length, 1);
 assert([...tarot.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; }).some(d => { return d['@type'] === 'WebApplication' && d.url === origin + '/fortune/tarot.html' && !d.aggregateRating; }));
-const english = [...games.map(([, url]) => url), '/'];
-assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/', origin + '/exaone/', origin + '/rotate-tube/', origin + '/fortune/tarot.html', 'https://ship.partygame.pe.kr/', ...english.map(url => origin + '/en' + url)].sort());
+const english = [...games.map(([, url]) => url), '/', '/board/'];
+assert.deepEqual(urls.sort(), [...games.map(([, url]) => origin + url), origin + '/', origin + '/board/', origin + '/exaone/', origin + '/rotate-tube/', origin + '/fortune/tarot.html', 'https://ship.partygame.pe.kr/', ...english.map(url => origin + '/en' + url)].sort());
 assert(!read('robots.txt').includes('blog'));
 assert.match(read('404.html'), /noindex, follow/);
 for (const dir of ['blog', 'ai-ranking', 'game-ranking', 'webtoon-ranking', 'downloads']) assert(!fs.existsSync(path.join(root, dir)), dir);
 for (const file of ['2048.html', 'send-volume-calculator.html', 'ffmpeg-video-joiner.html', 'arcade/zombi-shot.html', 'arcade/vampire-survival.html', 'account.html', 'en/account.html']) assert(!fs.existsSync(path.join(root, file)), file);
-for (const file of ['fortune/tarot.html', 'arcade/navy-defense.html', 'arcade/town-defense.html', 'arcade/exam-sneak.html', 'arcade/fog-front.html', 'arcade/missile-rush.html', 'arcade/lantern-keeper.html', 'arcade/rift-blade.html', 'arcade/random-defense.html', 'index.html', 'arcade/space-shooter.html', 'arcade/shadow-sniper.html', 'privacy.html', 'terms.html', 'contact.html', '404.html']) {
+for (const file of ['fortune/tarot.html', 'arcade/navy-defense.html', 'arcade/town-defense.html', 'arcade/exam-sneak.html', 'arcade/fog-front.html', 'arcade/missile-rush.html', 'arcade/lantern-keeper.html', 'arcade/rift-blade.html', 'arcade/random-defense.html', 'index.html', 'arcade/space-shooter.html', 'arcade/shadow-sniper.html', 'privacy.html', 'terms.html', 'contact.html', '404.html', 'board/index.html']) {
   const html = read(file);
   for (const match of html.matchAll(/(?:href|src)="(\/[^"#?]*)[^\"]*"/g)) {
     const url = match[1];
@@ -80,7 +80,7 @@ for (const [file, url] of [...games, ['fortune/tarot.html', '/fortune/tarot.html
   assert(main.image && main.publisher && main.offers, `${file}: schema image/publisher/offers`);
   assert(entities.some(d => d['@type'] === 'BreadcrumbList'), `${file}: breadcrumb`);
 }
-assert.equal((sitemaps.match(/<image:loc>/g) || []).length, (games.length + 1) * 2 + 3); // games and home in both languages + tarot + rotate-tube + 리그오브배틀쉽
+assert.equal((sitemaps.match(/<image:loc>/g) || []).length, (games.length + 2) * 2 + 3); // games, home and board in both languages + tarot + rotate-tube + 리그오브배틀쉽
 // ROTATE TUBE (/rotate-tube/): YouTube player page, plays a pasted link; own share image and schema.
 { const html = read('rotate-tube/index.html');
   assert(html.includes(`rel="canonical" href="${origin}/rotate-tube/"`));
@@ -92,8 +92,17 @@ assert.equal((sitemaps.match(/<image:loc>/g) || []).length, (games.length + 1) *
   const entities = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; });
   assert(entities.some(d => d['@type'] === 'WebApplication' && d.url === origin + '/rotate-tube/' && d.offers && !d.aggregateRating), 'rotate-tube schema');
   assert(entities.some(d => d['@type'] === 'BreadcrumbList'), 'rotate-tube breadcrumb'); }
+// Indie game board (/board/): posts come from the server at run time; the page itself is indexable with its own schema.
+{ const html = read('board/index.html');
+  assert(html.includes(`rel="canonical" href="${origin}/board/"`));
+  assert.match(html, /<meta name="description" content="[^"]{30,}"/);
+  assert.equal((html.match(/<h1[ >]/g) || []).length, 1, 'board h1');
+  assert(html.includes('/scripts/board.js'), 'board script');
+  const entities = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const d = JSON.parse(m[1]); return d['@graph'] || [d]; });
+  assert(entities.some(d => d['@type'] === 'CollectionPage' && d.url === origin + '/board/'), 'board schema');
+  assert(read('scripts/site-layout.js').includes("url: '/board/'"), 'board in the site menu'); }
 // English copies (scripts/build-en.cjs): same page at /en/<path>, linked both ways with hreflang, no Korean left outside scripts.
-for (const [file, url] of [...games, ['index.html', '/'], ['contact.html', '/contact.html'], ['privacy.html', '/privacy.html'], ['terms.html', '/terms.html']]) {
+for (const [file, url] of [...games, ['index.html', '/'], ['board/index.html', '/board/'], ['contact.html', '/contact.html'], ['privacy.html', '/privacy.html'], ['terms.html', '/terms.html']]) {
   const ko = read(file), en = read('en/' + file);
   for (const html of [ko, en]) {
     assert(html.includes(`<link rel="alternate" hreflang="ko" href="${origin}${url}">`), file);

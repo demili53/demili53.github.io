@@ -2,15 +2,19 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/main.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/space-shooter.xml</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/exaone.xml</loc>
     <lastmod>2026-12-09</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://partygame.pe.kr/sitemaps/board.xml</loc>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/rotate-tube.xml</loc>
@@ -18,39 +22,39 @@
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/navy-defense.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/random-defense.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/town-defense.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/exam-sneak.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/fog-front.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/missile-rush.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/lantern-keeper.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/rift-blade.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/shadow-sniper.xml</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://partygame.pe.kr/sitemaps/tarot.xml</loc>
