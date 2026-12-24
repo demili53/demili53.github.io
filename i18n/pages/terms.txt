@@ -1,0 +1,40 @@
+# terms.html
+
+이용약관 | 무료 온라인 멀티 오락실
+Terms of Use | Free Online Multiplayer Arcade
+
+랜덤타워디펜스와 1945EX 이용 안내.
+How to use Random Tower Defense and 1945EX.
+
+제공 서비스
+The service
+
+무료 온라인 멀티 오락실은 무료 브라우저 타워 디펜스 게임 ‘랜덤타워디펜스’를 메인으로 제공하며, 비행기 슈팅 게임 1945EX를 선택해서 즐길 수 있습니다. 회원가입 없이 이용합니다.
+Free Online Multiplayer Arcade mainly offers the free browser tower defense game "Random Tower Defense", and you can also play the plane shooter 1945EX. There is no sign-up.
+
+닉네임과 게임 기록
+Nicknames and game records
+
+닉네임을 정하면 지원되는 게임의 최고 점수가 온라인 순위에 올라갑니다. 랜덤타워디펜스 온라인 순위는 방어전 기록만 집계합니다. 돌격전·요새전은 이 브라우저에 모드별 최고 기록을 저장합니다. 부정한 방법으로 기록을 변조하거나 남을 사칭하거나 불쾌한 닉네임을 쓰지 마세요. 그런 기록은 알림 없이 지울 수 있습니다.
+Pick a nickname and your best scores in supported games go on the online ranking. The Random Tower Defense online ranking counts Defense mode records only; Assault and Fortress modes save each mode's best record in this browser. Do not tamper with records, pretend to be someone else or use offensive nicknames. Such records may be removed without notice.
+
+실행 환경과 서비스 변경
+Requirements and changes
+
+인터넷 연결과 JavaScript를 지원하는 브라우저가 필요합니다. 기기 성능, 브라우저 설정, 외부 서비스 상태에 따라 실행 및 기록 저장에 차이가 있을 수 있습니다. 게임 규칙과 제공 기능은 업데이트될 수 있습니다.
+You need an internet connection and a browser with JavaScript. How games run and save may vary with your device, browser settings and the state of outside services. Game rules and features may be updated.
+
+문의
+Contact
+
+게임 오류와 순위 관련 문의는
+For game bugs and ranking questions, see the
+
+문의 안내
+contact page
+
+를 확인하세요. 개인정보 처리에 관한 사항은
+. For how personal data is handled, see the
+
+에서 확인할 수 있습니다.
+.

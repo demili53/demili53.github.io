@@ -1,0 +1,15 @@
+# API Keys
+config/openapiKey.mc
+
+# Common ignore patterns
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+dist/
+build/
+"config/openapiKey.mc" 
+"config/openapiKey.mc" 
+
+# Browser test screenshots
+test-results/
