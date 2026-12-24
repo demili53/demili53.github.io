@@ -10,7 +10,7 @@ PartyI18n.add({
   'MBTI·연애·전생 심리테스트': 'MBTI, love and past-life quizzes',
   '섹시 고스톱 포커': 'Sexy Go-Stop Poker',
   '섹시 고스톱 포커 (19+)': 'Sexy Go-Stop Poker (19+)',
-  '비주얼 노벨 · 고스톱 · 포커': 'Visual novel, Go-Stop, Poker',
+  '고스톱 · 포커 · 섯다': 'Go-Stop, Poker, Seotda',
   '오늘하루 좋은생각': 'A Good Thought Today',
   '글을 쓰면 AI가 감정': 'AI appraises your writing',
   '서비스': 'Services',
