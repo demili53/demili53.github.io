@@ -1,13 +1,13 @@
 # index.html (/en/)
 
-파티게임 · 심리테스트, 글쓰기
-PartyGame · Personality Tests, Writing
+파티게임 · 심리테스트, 비주얼 노벨, 글쓰기
+PartyGame · Personality Tests, Visual Novel, Writing
 
-설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음과 AI가 글에 감정가를 매기는 오늘하루 좋은생각을 만나 보세요.
-PartyGame services that open right in your browser, nothing to install: Personality Tests and A Good Thought Today, where AI appraises your writing.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 섹시 고스톱 포커(19+), AI가 글에 감정가를 매기는 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, Sexy Go-Stop Poker (19+), and A Good Thought Today, where AI appraises your writing.
 
-심리테스트 모음과 오늘하루 좋은생각. 설치 없이 바로 열어요.
-Personality Tests and A Good Thought Today. Nothing to install.
+심리테스트, 섹시 고스톱 포커(19+), 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, Sexy Go-Stop Poker (19+) and A Good Thought Today. Nothing to install.
 
 파티게임 서비스
 PartyGame services
@@ -23,6 +23,15 @@ MBTI, love match and Joseon past-life quizzes, plus escape rooms. No sign-up nee
 
 테스트 고르기
 Pick a test
+
+추리 비주얼 노벨과 고스톱, 포커, 섯다, 훌라를 모은 성인용 게임. 19세 이상만 이용할 수 있어요.
+Adult games: a mystery visual novel, Go-Stop, poker, Seotda and Hoola. For ages 19 and over only.
+
+19세 이상 입장
+Enter (19+)
+
+19세 이상 이용
+Ages 19 and over
 
 500자 안의 짧은 글을 쓰면 AI가 읽고 감정가를 매깁니다. 마음에 드는 글은 경매에 올려 보세요.
 Write something short, up to 500 characters, and AI reads it and gives it a price. Put the ones you like up for auction.
