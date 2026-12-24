@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const origin = 'https://partygame.pe.kr';
-// Our services on other subdomains: 심리테스트 모음, 사각지대, 섹시 고스톱 포커 (19+), 오늘하루 좋은생각 (ntf).
+// Our services on other subdomains: 심리테스트 모음, 섹시 고스톱 포커 (19+), 오늘하루 좋은생각 (ntf).
 const adult = 'https://yagame.partygame.pe.kr/';
-const sites = ['https://fortune.partygame.pe.kr/', 'https://zombie.partygame.pe.kr/', adult, 'https://ntf.partygame.pe.kr/'];
+const sites = ['https://fortune.partygame.pe.kr/', adult, 'https://ntf.partygame.pe.kr/'];
 const adultLabel = /href="https:\/\/yagame\.partygame\.pe\.kr\/"(?:(?!<\/a>)[\s\S])*19\+/;
 // The home page is the landing page of the services.
 for (const file of ['index.html', 'en/index.html']) {
@@ -14,7 +14,7 @@ for (const file of ['index.html', 'en/index.html']) {
   assert(home.includes(`rel="canonical" href="${origin}/${file.startsWith('en') ? 'en/' : ''}"`), file);
   assert.equal((home.match(/<h1\b/g) || []).length, 1, file);
   assert.match(home, /<meta name="description" content="[^"]{30,}"/, file);
-  assert.deepEqual([...home.match(/<ul class="services">[\s\S]*?<\/ul>/)[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]), sites, `${file}: the four services`);
+  assert.deepEqual([...home.match(/<ul class="services">[\s\S]*?<\/ul>/)[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]), sites, `${file}: the services`);
   assert.match(home, adultLabel, `${file}: 19+ label`);
   for (const url of ['/fortune/tarot.html', '/board/', '/rotate-tube/', '/exaone/']) assert(home.includes(`href="${url}"`) || home.includes(`href="/en${url}"`), `${file}: ${url}`);
 }

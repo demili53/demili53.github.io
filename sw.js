@@ -6,11 +6,11 @@
 // On the first visit the page loads before this worker runs, so the page posts its URL and loaded files
 // ({ type: 'cache', urls }) and the worker saves them: one visit is enough to open it offline later.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
-const VERSION = '20261224a';
+const VERSION = '20261224b';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;
-const PRECACHE = ['/', '/manifest.webmanifest', '/scripts/site-layout.js', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261209', '/assets/services/fortune.webp', '/assets/services/zombie.webp', '/assets/services/ntf.webp'];
+const PRECACHE = ['/', '/manifest.webmanifest', '/scripts/site-layout.js', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261209', '/assets/services/fortune.webp', '/assets/services/ntf.webp'];
 // Games were removed on 2026-12-24: their saved copies are deleted when this version starts.
 const REMOVED = /^\/(?:en\/)?arcade\/|^\/assets\/games\//;
 const PAGE_NAMES = { '/': '처음 화면', '/board/': '인디게임 게시판', '/fortune/tarot.html': '무료 타로점' };
