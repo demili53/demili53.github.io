@@ -24,7 +24,8 @@ const PAGES = [
   // unless that host is verified in the same Search Console property; listed on request.
   { group: 'sites', href: 'https://zombie.partygame.pe.kr/', changefreq: 'weekly', priority: '0.8', image: false },
   { group: 'sites', href: 'https://fortune.partygame.pe.kr/', changefreq: 'weekly', priority: '0.8', image: false },
-  { group: 'sites', href: 'https://yagame.partygame.pe.kr/', changefreq: 'weekly', priority: '0.8', image: false }
+  { group: 'sites', href: 'https://yagame.partygame.pe.kr/', changefreq: 'weekly', priority: '0.8', image: false },
+  { group: 'sites', href: 'https://ntf.partygame.pe.kr/', changefreq: 'weekly', priority: '0.8', image: false }
 ];
 
 const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();

@@ -15,6 +15,7 @@
     { url: 'https://zombie.partygame.pe.kr/', label: '사각지대', description: '생존 머드 MMORPG', group: 'games', paths: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 20 16-16"/>' },
     { url: 'https://fortune.partygame.pe.kr/', label: '심리테스트 모음', description: 'MBTI·연애·전생 심리테스트', group: 'games', paths: '<path d="M19.5 14.5A8 8 0 1 1 10 4.6a6.5 6.5 0 0 0 9.5 9.9Z"/><path d="m17 3 .9 2.1L20 6l-2.1.9L17 9l-.9-2.1L14 6l2.1-.9L17 3Z"/>' },
     { url: 'https://yagame.partygame.pe.kr/', label: '섹시 고스톱 포커', badge: '19+', description: '성인용 고스톱·포커 게임 (19세 이상)', group: 'games', paths: '<rect x="3" y="6" width="10" height="15" rx="2"/><path d="m11 3 8.5 2.3a2 2 0 0 1 1.4 2.4L18 18.5l-2-.5"/><path d="m8 11 2 2.5-2 2.5-2-2.5 2-2.5Z"/>' },
+    { url: 'https://ntf.partygame.pe.kr/', label: '오늘하루 좋은생각', badge: '18+', description: '짧은 글 AI 감정가 (18세 이상)', group: 'games', paths: '<path d="M4 20 16.5 7.5l3 3L7 23H4z"/><path d="M14 10l3 3"/>' },
     { url: '/board/', label: '인디게임 게시판', description: '홍보 · 피드백 · 개발일지', group: 'tools', paths: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/>' },
     { url: '/rotate-tube/', label: 'ROTATE TUBE', description: '세로 유튜브 뷰어', group: 'tools', paths: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="m11 9 3 3-3 3z"/>' },
     { url: '/exaone/', label: 'EXAONE Agent', description: '로컬 AI 도구', group: 'tools', paths: '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4M9 9h6v6H9z"/>' }
