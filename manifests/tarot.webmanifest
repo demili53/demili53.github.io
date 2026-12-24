@@ -15,8 +15,8 @@
   "background_color": "#0c1117",
   "theme_color": "#101722",
   "categories": [
-    "games",
-    "entertainment"
+    "entertainment",
+    "lifestyle"
   ],
   "launch_handler": {
     "client_mode": [
@@ -51,14 +51,14 @@
       "sizes": "780x1688",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "무료 타로점 게임 화면"
+      "label": "무료 타로점 화면"
     },
     {
       "src": "/assets/app/shots/tarot-wide.jpg",
       "sizes": "1280x800",
       "type": "image/jpeg",
       "form_factor": "wide",
-      "label": "무료 타로점 게임 화면"
+      "label": "무료 타로점 화면"
     }
   ]
 }

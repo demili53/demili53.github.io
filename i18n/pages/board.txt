@@ -1,7 +1,7 @@
 # board/index.html
 
-인디게임 개발 게시판 · 게임 홍보, 피드백, 개발일지 | 무료 온라인 멀티 오락실
-Indie Game Dev Board · Promote, get feedback, devlogs | Free Online Multiplayer Arcade
+인디게임 개발 게시판 · 게임 홍보, 피드백, 개발일지 | 파티게임
+Indie Game Dev Board · Promote, get feedback, devlogs | PartyGame
 
 인디게임 개발자를 위한 무료 게시판. 만든 게임을 홍보하고, 플레이 피드백을 받고, 개발일지와 질문을 나눠요. 구글 계정이나 이메일 코드로 로그인해서 바로 글을 쓸 수 있어요.
 A free board for indie game developers. Promote your game, get play feedback, and share devlogs and questions. Sign in with Google or an email code and start posting.

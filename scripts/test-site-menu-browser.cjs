@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 // The expected menu comes from site-layout.js itself, so adding a game does not leave this test stale.
 const menuSource = fs.readFileSync(path.join(root, 'scripts/site-layout.js'), 'utf8');
-const menuItems = [...menuSource.matchAll(/\{ url: '([^']+)', label: '[^']*', description: '[^']*', group: '(\w+)'/g)].map(([, url, group]) => ({ url, group }));
+const menuItems = [...menuSource.matchAll(/\{ url: '([^']+)', label: '[^']*', (?:badge: '[^']*', )?description: '[^']*', group: '(\w+)'/g)].map(([, url, group]) => ({ url, group }));
 const menuUrls = group => menuItems.filter(item => item.group === group).map(item => item.url);
 const fixture = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,16 +52,16 @@ const fixture = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
       return header.activeElement === header.querySelector(selector);
     }, selector);
 
-    await page.goto(`${origin}/arcade/rift-blade.html`);
+    await page.goto(`${origin}/fortune/tarot.html`);
     await page.waitForFunction(() => document.querySelector('site-header')?.shadowRoot?.querySelector('#shareButton'));
     assert(menuItems.length >= 2 && menuUrls('tools').length >= 1, 'menu items read from site-layout.js');
     assert.equal(await menuLinks.count(), menuItems.length);
-    assert.equal(await page.locator('site-header nav h2#gamesLabel').count(), 1);
+    assert.equal(await page.locator('site-header nav h2#servicesLabel').count(), 1);
     assert.equal(await page.locator('site-header nav h2#toolsLabel').count(), 1);
-    assert.equal(await page.locator('site-header nav section[aria-labelledby="gamesLabel"] a').count(), menuUrls('games').length);
+    assert.equal(await page.locator('site-header nav section[aria-labelledby="servicesLabel"] a').count(), menuUrls('services').length);
     assert.equal(await page.locator('site-header nav section[aria-labelledby="toolsLabel"] a').count(), menuUrls('tools').length);
-    assert.deepEqual(await menuLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))), [...menuUrls('games'), ...menuUrls('tools')], 'games stay together before the AI tool');
-    assert.equal(await page.locator('site-header nav [aria-current="page"]').getAttribute('href'), '/arcade/rift-blade.html');
+    assert.deepEqual(await menuLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))), [...menuUrls('services'), ...menuUrls('tools')], 'services come before the tools');
+    assert.equal(await page.locator('site-header nav [aria-current="page"]').getAttribute('href'), '/fortune/tarot.html');
     // Real games listen on document/window. Shadow DOM retargets the header's
     // button to SITE-HEADER, so their native-button guards cannot protect it.
     await page.evaluate(() => {
@@ -189,7 +189,7 @@ const fixture = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
     assert(landscape.lastTop >= landscape.panelTop && landscape.lastBottom <= landscape.panelBottom + 1 && landscape.panelBottom <= landscape.height, 'last item is reachable inside landscape viewport');
     await page.setViewportSize({ width: 390, height: 844 });
 
-    for (const pathname of ['/arcade/random-defense.html', '/arcade/space-shooter.html', '/arcade/missile-rush.html', '/arcade/shadow-sniper.html', '/exaone/']) {
+    for (const pathname of ['/fortune/tarot.html', '/board/', '/rotate-tube/', '/exaone/']) {
       await page.goto(origin + pathname);
       assert.equal(await page.locator('site-header nav [aria-current="page"]').getAttribute('href'), pathname);
     }

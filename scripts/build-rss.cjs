@@ -1,10 +1,10 @@
 // Rebuilds the RSS feeds: node scripts/build-rss.cjs
-// rss.xml (Korean) lists every game and page plus the operator's own board posts; en/rss.xml lists the pages that have an
+// rss.xml (Korean) lists every page plus the operator's own board posts; en/rss.xml lists the pages that have an
 // English copy. The home and board pages link to them in <head> (build-en.cjs points the English pages at en/rss.xml).
-// Title, description and image come from each page's own meta tags. pubDate is the page's first commit date, so an edit
-// does not make an old item look new. Members' board posts are left out: this file is static, so a post deleted later would stay in it.
+// Title, description and image come from each page's own meta tags. pubDate is the date already in the feed, or the page's first commit
+// date for a new item, so an edit does not make an old item look new (git history was reset on 2026-12-24). Members' board posts are left out: this file is static, so a post deleted later would stay in it.
 // The board server must be reachable; otherwise the script stops and leaves the feeds as they are.
-// Add new games to PAGES (keep test-site-seo.cjs in step), run build-en.cjs first and build-sitemap.cjs last.
+// Add new pages to PAGES (keep test-site-seo.cjs in step), run build-en.cjs first and build-sitemap.cjs last.
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -13,18 +13,16 @@ const origin = 'https://partygame.pe.kr';
 const board = 'https://fortune.partygame.pe.kr/board';
 
 const PAGES = [
-  ...['space-shooter', 'navy-defense', 'random-defense', 'town-defense', 'exam-sneak', 'fog-front', 'missile-rush',
-    'lantern-keeper', 'rift-blade', 'shadow-sniper'].map(id => ({ file: `arcade/${id}.html`, url: `/arcade/${id}.html`, english: true })),
   { file: 'board/index.html', url: '/board/', english: true },
   { file: 'fortune/tarot.html', url: '/fortune/tarot.html' },
   { file: 'rotate-tube/index.html', url: '/rotate-tube/' },
   { file: 'exaone/index.html', url: '/exaone/' }
 ];
 const FEEDS = {
-  ko: { file: 'rss.xml', home: '/', site: '무료 온라인 멀티 오락실', language: 'ko',
-    description: '설치 없이 브라우저에서 바로 하는 무료 게임과 게시판 새 소식' },
-  en: { file: 'en/rss.xml', home: '/en/', site: 'Free Online Multiplayer Arcade', language: 'en',
-    description: 'New free games you play right in your browser, nothing to install' }
+  ko: { file: 'rss.xml', home: '/', site: '파티게임', language: 'ko',
+    description: '파티게임의 새 서비스와 게시판 소식' },
+  en: { file: 'en/rss.xml', home: '/en/', site: 'PartyGame', language: 'en',
+    description: 'News from the PartyGame services, right in your browser' }
 };
 const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 
@@ -32,6 +30,10 @@ const decode = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(
 const escape = text => text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const firstCommit = file => new Date(execFileSync('git', ['log', '--diff-filter=A', '--format=%cI', '--', file], { cwd: root, encoding: 'utf8' })
   .trim().split('\n').pop() || Date.now());
+
+// Dates already published, by link.
+const published = new Map(Object.values(FEEDS).filter(feed => fs.existsSync(path.join(root, feed.file))).flatMap(feed =>
+  [...fs.readFileSync(path.join(root, feed.file), 'utf8').matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>[\s\S]*?<pubDate>([^<]+)<\/pubDate>/g)].map(m => [m[1], new Date(m[2])])));
 
 function pageItem(page, lang) {
   const file = lang === 'en' ? `en/${page.file}` : page.file;
@@ -41,7 +43,8 @@ function pageItem(page, lang) {
   const description = find(/<meta name="description" content="([^"]+)">/);
   if (!title || !description) throw new Error(`${file}: no title or description`);
   const image = find(/<meta property="og:image" content="([^"]+)">/);
-  return { title, description, link: origin + (lang === 'en' ? '/en' : '') + page.url, date: firstCommit(page.file),
+  const link = origin + (lang === 'en' ? '/en' : '') + page.url;
+  return { title, description, link, date: published.get(link) || firstCommit(page.file),
     image: image.startsWith(origin + '/') ? image : '' };
 }
 

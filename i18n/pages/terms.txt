@@ -1,34 +1,34 @@
 # terms.html
 
-이용약관 | 무료 온라인 멀티 오락실
-Terms of Use | Free Online Multiplayer Arcade
+이용약관 | 파티게임
+Terms of Use | PartyGame
 
-랜덤타워디펜스와 1945EX 이용 안내.
-How to use Random Tower Defense and 1945EX.
+파티게임 이용 안내.
+How to use PartyGame.
 
 제공 서비스
 The service
 
-무료 온라인 멀티 오락실은 무료 브라우저 타워 디펜스 게임 ‘랜덤타워디펜스’를 메인으로 제공하며, 비행기 슈팅 게임 1945EX를 선택해서 즐길 수 있습니다. 회원가입 없이 이용합니다.
-Free Online Multiplayer Arcade mainly offers the free browser tower defense game "Random Tower Defense", and you can also play the plane shooter 1945EX. There is no sign-up.
+파티게임은 심리테스트 모음, 사각지대, 섹시 고스톱 포커(19세 이상), 오늘하루 좋은생각을 소개하고 연결하는 사이트입니다. 무료 타로점, 인디게임 게시판, ROTATE TUBE, EXAONE Agent도 함께 제공합니다. 연결된 각 서비스에는 그 서비스의 이용 안내가 적용됩니다.
+PartyGame introduces and links to Personality Tests, Blind Spot, Sexy Go-Stop Poker (19+) and A Good Thought Today. It also offers Free Tarot Reading, the Indie Game Board, ROTATE TUBE and EXAONE Agent. Each linked service has its own terms.
 
-닉네임과 게임 기록
-Nicknames and game records
+게시판 이용
+Using the board
 
-닉네임을 정하면 지원되는 게임의 최고 점수가 온라인 순위에 올라갑니다. 랜덤타워디펜스 온라인 순위는 방어전 기록만 집계합니다. 돌격전·요새전은 이 브라우저에 모드별 최고 기록을 저장합니다. 부정한 방법으로 기록을 변조하거나 남을 사칭하거나 불쾌한 닉네임을 쓰지 마세요. 그런 기록은 알림 없이 지울 수 있습니다.
-Pick a nickname and your best scores in supported games go on the online ranking. The Random Tower Defense online ranking counts Defense mode records only; Assault and Fortress modes save each mode's best record in this browser. Do not tamper with records, pretend to be someone else or use offensive nicknames. Such records may be removed without notice.
+인디게임 게시판에 글을 쓰려면 로그인이 필요합니다. 남을 사칭하거나 불쾌한 닉네임을 쓰거나 불쾌한 글을 올리지 마세요. 그런 글은 알림 없이 지울 수 있습니다.
+Writing on the Indie Game Board needs a sign-in. Do not pretend to be someone else, use offensive nicknames or post offensive content. Such posts may be removed without notice.
 
 실행 환경과 서비스 변경
 Requirements and changes
 
-인터넷 연결과 JavaScript를 지원하는 브라우저가 필요합니다. 기기 성능, 브라우저 설정, 외부 서비스 상태에 따라 실행 및 기록 저장에 차이가 있을 수 있습니다. 게임 규칙과 제공 기능은 업데이트될 수 있습니다.
-You need an internet connection and a browser with JavaScript. How games run and save may vary with your device, browser settings and the state of outside services. Game rules and features may be updated.
+인터넷 연결과 JavaScript를 지원하는 브라우저가 필요합니다. 기기 성능, 브라우저 설정, 외부 서비스 상태에 따라 실행에 차이가 있을 수 있습니다. 제공 기능은 업데이트될 수 있습니다.
+You need an internet connection and a browser with JavaScript. How things run may vary with your device, browser settings and the state of outside services. Features may be updated.
 
 문의
 Contact
 
-게임 오류와 순위 관련 문의는
-For game bugs and ranking questions, see the
+서비스 오류와 문의는
+For problems and questions, see the
 
 문의 안내
 contact page

@@ -1,25 +1,16 @@
 // Shared site header, navigation, share/install buttons and footer. Page content stays in <main>.
 (() => {
   const menus = [
-    { url: '/arcade/space-shooter.html', label: '1945EX', description: '비행기 슈팅', group: 'games', paths: '<path d="m12 3 8 17-8-4-8 4 8-17Zm0 0v13"/>' },
-    { url: '/arcade/navy-defense.html', label: '학익진 디펜스', description: '수군 함대 디펜스', group: 'games', paths: '<path d="M4 15h16l-2.5 4.5h-11L4 15Z"/><path d="M12 3v12M12 4l6 7h-6M12 6 7 11h5"/>' },
-    { url: '/arcade/random-defense.html', label: '랜덤타워디펜스', description: '타워 디펜스', group: 'games', paths: '<path d="M4 21V7h4V3h8v4h4v14M3 21h18M8 11h1m6 0h1M10 21v-6h4v6"/>' },
-    { url: '/arcade/rift-blade.html', label: '던전엔드레곤 RPG', description: '액션 · 성장', group: 'games', paths: '<path d="m4 3 7 7m2 3 7 7M3 3l1 5 12 12 4-4L8 4 3 3Zm0 18 5-5m8-8 5-5m-5 0h5v5M3 16l5 5"/>' },
-    { url: '/arcade/missile-rush.html', label: '구글광고에나오는게임', description: '연산 캡슐 부대 증식', group: 'games', paths: '<path d="M12 2c2 2 3 5 3 9v6H9v-6c0-4 1-7 3-9Zm-3 11-3 3v4l3-2m6-5 3 3v4l-3-2m-5 2v4m4-4v4"/>' },
-    { url: '/arcade/fog-front.html', label: '운빨좆망겜', description: '정찰 타워 디펜스', group: 'games', paths: '<path d="M3 10h18M3 15h18M7 5v14M17 5v14"/><path d="M4 7c2-2 4 0 6-1s3-2 5-1 3 1 5 0"/>' },
-    { url: '/arcade/lantern-keeper.html', label: '뱀파이어 온라인', description: '10분 생존 액션', group: 'games', paths: '<path d="M9 3h6M12 3v2M7 9a5 5 0 0 1 10 0v7a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V9Zm0 0h10M12 12c1.4 1.3 1.4 3 0 4-1.4-1-1.4-2.7 0-4ZM9 21h6"/>' },
-    { url: '/arcade/exam-sneak.html', label: '들키면 재수', description: 'AI 수능 컨닝', group: 'games', paths: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 12h6M9 15h3"/><circle cx="17" cy="17" r="3.2"/><path d="m19.3 19.3 2 2"/>' },
-    { url: '/arcade/town-defense.html', label: '우리동네 디펜스', description: '골목 타워 디펜스', group: 'games', paths: '<path d="M3 10 12 3l9 7"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6M8 12h2m4 0h2"/>' },
-    { url: '/arcade/shadow-sniper.html', label: '윌리를 찾아 보자', description: '관찰 · 저격', group: 'games', paths: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>' },
-    { url: '/fortune/tarot.html', label: '무료 타로점', description: '오늘의 카드', group: 'games', paths: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3L12 8Z"/>' },
-    { url: 'https://zombie.partygame.pe.kr/', label: '사각지대', description: '생존 머드 MMORPG', group: 'games', paths: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 20 16-16"/>' },
-    { url: 'https://fortune.partygame.pe.kr/', label: '심리테스트 모음', description: 'MBTI·연애·전생 심리테스트', group: 'games', paths: '<path d="M19.5 14.5A8 8 0 1 1 10 4.6a6.5 6.5 0 0 0 9.5 9.9Z"/><path d="m17 3 .9 2.1L20 6l-2.1.9L17 9l-.9-2.1L14 6l2.1-.9L17 3Z"/>' },
-    { url: 'https://yagame.partygame.pe.kr/', label: '섹시 고스톱 포커', badge: '19+', description: '성인용 고스톱·포커 게임 (19세 이상)', group: 'games', paths: '<rect x="3" y="6" width="10" height="15" rx="2"/><path d="m11 3 8.5 2.3a2 2 0 0 1 1.4 2.4L18 18.5l-2-.5"/><path d="m8 11 2 2.5-2 2.5-2-2.5 2-2.5Z"/>' },
+    { url: 'https://fortune.partygame.pe.kr/', label: '심리테스트 모음', description: 'MBTI·연애·전생 심리테스트', group: 'services', paths: '<path d="M19.5 14.5A8 8 0 1 1 10 4.6a6.5 6.5 0 0 0 9.5 9.9Z"/><path d="m17 3 .9 2.1L20 6l-2.1.9L17 9l-.9-2.1L14 6l2.1-.9L17 3Z"/>' },
+    { url: 'https://zombie.partygame.pe.kr/', label: '사각지대', description: '생존 머드 MMORPG', group: 'services', paths: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 20 16-16"/>' },
+    { url: 'https://yagame.partygame.pe.kr/', label: '섹시 고스톱 포커', badge: '19+', description: '비주얼 노벨 · 고스톱 · 포커', group: 'services', paths: '<rect x="3" y="6" width="10" height="15" rx="2"/><path d="m11 3 8.5 2.3a2 2 0 0 1 1.4 2.4L18 18.5l-2-.5"/><path d="m8 11 2 2.5-2 2.5-2-2.5 2-2.5Z"/>' },
+    { url: 'https://ntf.partygame.pe.kr/', label: '오늘하루 좋은생각', description: '글을 쓰면 AI가 감정', group: 'services', paths: '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17l-1 3Z"/><path d="m14.5 7.5 3 3M13 20h7"/>' },
+    { url: '/fortune/tarot.html', label: '무료 타로점', description: '오늘의 카드', group: 'tools', paths: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3L12 8Z"/>' },
     { url: '/board/', label: '인디게임 게시판', description: '홍보 · 피드백 · 개발일지', group: 'tools', paths: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/>' },
     { url: '/rotate-tube/', label: 'ROTATE TUBE', description: '세로 유튜브 뷰어', group: 'tools', paths: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="m11 9 3 3-3 3z"/>' },
     { url: '/exaone/', label: 'EXAONE Agent', description: '로컬 AI 도구', group: 'tools', paths: '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4M9 9h6v6H9z"/>' }
   ];
-  const menuGroups = [{ id: 'games', label: '게임' }, { id: 'tools', label: '도구' }];
+  const menuGroups = [{ id: 'services', label: '서비스' }, { id: 'tools', label: '도구' }];
   const icon = paths => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
   // English pages live at /en/<same path> (scripts/i18n.js); menus and app names use the Korean path.
   const i18n = window.PartyI18n || { lang: 'ko', urlFor: (lang, path) => path, hasEnglish: () => false, switchTo() {} };
@@ -40,16 +31,10 @@
     @media(max-width:540px){.wrap{padding:0 14px}}
   `;
 
-  // Web app: each game page has its own manifest, so a phone home-screen icon opens that game.
+  // Web app: a page with its own manifest (tarot) gets its own phone home-screen icon; every other page uses the site one.
   // Manifests and icons are made by scripts/build-web-app.cjs; keep names in step with it.
-  const apps = {
-    '/arcade/rift-blade.html': ['rift-blade', '던전엔드레곤'], '/arcade/space-shooter.html': ['space-shooter', '1945EX'],
-    '/arcade/missile-rush.html': ['missile-rush', '구글광고에나오는게임'], '/arcade/fog-front.html': ['fog-front', '운빨좆망겜'],
-    '/arcade/lantern-keeper.html': ['lantern-keeper', '뱀파이어 온라인'], '/arcade/exam-sneak.html': ['exam-sneak', '들키면 재수'],
-    '/arcade/navy-defense.html': ['navy-defense', '학익진 디펜스'], '/arcade/town-defense.html': ['town-defense', '우리동네 디펜스'],
-    '/arcade/shadow-sniper.html': ['shadow-sniper', '윌리를 찾아 보자'], '/arcade/random-defense.html': ['random-defense', '랜덤타워디펜스'], '/fortune/tarot.html': ['tarot', '무료 타로점']
-  };
-  const [appId, appName] = apps[currentPath] || ['partygame', '무료 온라인 멀티 오락실'];
+  const apps = { '/fortune/tarot.html': ['tarot', '무료 타로점'] };
+  const [appId, appName] = apps[currentPath] || ['partygame', '파티게임'];
   const headTag = (tag, key, value, attrs) => {
     if (document.head.querySelector(`${tag}[${key}="${value}"]`)) return;
     const element = Object.assign(document.createElement(tag), attrs);
@@ -57,7 +42,7 @@
     document.head.append(element);
   };
   headTag('link', 'rel', 'manifest', { href: appId === 'partygame' ? '/manifest.webmanifest' : `/manifests/${appId}.webmanifest` });
-  // Tab icon: the gamepad (favicon.ico) for the site, each game's own icon on its page.
+  // Tab icon: the gamepad (favicon.ico) for the site, the tarot page has its own.
   if (appId !== 'partygame') document.head.querySelectorAll('link[rel="icon"]').forEach(link => { link.type = 'image/png'; link.href = `/assets/app/${appId}-192.png?v=20261209`; });
   headTag('link', 'rel', 'apple-touch-icon', { href: `/assets/app/${appId}-180.png?v=20261209` });
   headTag('meta', 'name', 'apple-mobile-web-app-capable', { content: 'yes' });
@@ -167,22 +152,21 @@
         }
         @media(max-width:360px){.wrap{padding-left:12px;padding-right:12px}.brand{font-size:13px}.brand-icon{margin-right:6px}.account a,.account button{padding:10px 7px;font-size:10px}.account svg{display:none}nav a{padding:10px;gap:8px}.menu-title{font-size:12px}.menu-description{font-size:10px}}
         @media(max-width:760px){.account .app-action{width:40px;padding:0}.account .app-action span{display:none}.account .app-action svg{display:block;width:19px;height:19px}}
-        @media(max-width:420px){:host(:lang(en)) .brand-pre{display:none}}
         @media(max-width:300px){.top{flex-wrap:wrap}.account{margin-left:auto}.menu-items{grid-template-columns:1fr}.menu-panel{max-height:50dvh}}
         @media(min-width:761px){.top{min-height:56px;padding-top:6px;padding-bottom:6px}nav{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;padding-top:7px!important;padding-bottom:7px!important}.menu-group,.menu-items{display:contents}.group-heading,.menu-description{display:none}.menu-group-tools{border-left:0;padding-left:0}.menu-group-tools a:first-child{margin-left:auto}nav a{flex-direction:row!important;align-items:center!important;min-height:38px;padding:5px 12px 5px 6px;gap:8px;border-radius:9px}nav a[aria-current]::after{display:none}.menu-icon{width:26px!important;height:26px!important;border-radius:7px}.menu-icon svg{width:15px!important;height:15px!important}.menu-title{font-size:12.5px!important;white-space:nowrap}}
         @keyframes menu-appear{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
         @media(prefers-reduced-motion:reduce){nav a,.chevron{transition:none}.menu-panel.is-open{animation:none}}
       </style><header>
         <a class="skip" href="#mainContent">본문 바로가기</a>
-        <div class="wrap top"><a class="brand" href="/" aria-label="무료 온라인 멀티 오락실 홈"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z"/><path fill="#ffad66" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/><circle cx="16.1" cy="13.1" r="1.15" fill="#ffad66"/><circle cx="18.4" cy="10.8" r="1.15" fill="#ffad66"/></svg></span><i class="brand-pre">무료 온라인</i><span>멀티 오락실</span><small>PLAY IN YOUR BROWSER</small></a>
+        <div class="wrap top"><a class="brand" href="/" aria-label="파티게임 홈"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z"/><path fill="#ffad66" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/><circle cx="16.1" cy="13.1" r="1.15" fill="#ffad66"/><circle cx="18.4" cy="10.8" r="1.15" fill="#ffad66"/></svg></span><span>파티게임</span><small>PLAY IN YOUR BROWSER</small></a>
           <div class="account">
             ${langLink()}<button id="shareButton" class="app-action" type="button" aria-label="이 페이지 공유하기" title="공유하기">${icon(shareIcon)}<span>공유</span></button><button id="installButton" class="app-action" type="button" aria-label="휴대폰 홈 화면에 추가" title="홈 화면에 추가" hidden>${icon(homeIcon)}<span>홈 화면 추가</span></button>
           </div>
         </div>
         <div class="menu-bar">
-          <button class="wrap menu-toggle" type="button" aria-expanded="false" aria-controls="menuPanel"><span class="current-label"><span class="current-dot" aria-hidden="true"></span>${menus.find(item => active(item.url))?.label || ({'/contact.html':'문의하기','/privacy.html':'개인정보처리방침','/terms.html':'이용약관','/404.html':'페이지 안내'}[currentPath] || '무료 온라인 멀티 오락실 둘러보기')}</span><span class="toggle-action"><span class="toggle-text">전체 메뉴</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+          <button class="wrap menu-toggle" type="button" aria-expanded="false" aria-controls="menuPanel"><span class="current-label"><span class="current-dot" aria-hidden="true"></span>${menus.find(item => active(item.url))?.label || ({'/contact.html':'문의하기','/privacy.html':'개인정보처리방침','/terms.html':'이용약관','/404.html':'페이지 안내'}[currentPath] || '파티게임 둘러보기')}</span><span class="toggle-action"><span class="toggle-text">전체 메뉴</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
           <div id="menuPanel" class="menu-panel">
-          <div class="wrap panel-heading"><strong>무료 온라인 멀티 오락실 둘러보기</strong><span>원하는 메뉴를 선택하세요</span></div>
+          <div class="wrap panel-heading"><strong>파티게임 둘러보기</strong><span>원하는 메뉴를 선택하세요</span></div>
           <nav id="primaryMenu" class="wrap" aria-label="주요 메뉴">${menuGroups.map(group => {
             const items = menus.filter(item => item.group === group.id);
             return `<section class="menu-group menu-group-${group.id}" aria-labelledby="${group.id}Label"><h2 class="group-heading" id="${group.id}Label">${group.label}<span class="group-count">${items.length}</span></h2><div class="menu-items">${items.map(({ url, label, badge, description, paths }) => `<a href="${url}"${active(url) ? ' aria-current="page"' : ''}><span class="menu-icon" aria-hidden="true">${icon(paths)}</span><span class="menu-copy"><span class="menu-title">${label}${badge ? ` <em class="menu-badge">${badge}</em>` : ''}</span><span class="menu-description">${description}</span></span></a>`).join('')}</div></section>`;
@@ -279,7 +263,7 @@
           </div>
           ${navigator.share ? '<button class="sheet-btn" type="button" data-native style="margin-top:8px">다른 앱으로 공유</button>' : ''}
           <div class="sheet-status" role="status" aria-live="polite"></div>
-          <span class="sheet-note">카카오톡은 링크를 복사해 대화방에 붙여넣으면 게임 그림과 소개가 함께 보입니다.</span>`, shareButton);
+          <span class="sheet-note">카카오톡은 링크를 복사해 대화방에 붙여넣으면 그림과 소개가 함께 보입니다.</span>`, shareButton);
         body.querySelector('[data-copy]').addEventListener('click', async () => {
           const copied = await copyText(url);
           const status = body.querySelector('.sheet-status');
@@ -300,7 +284,7 @@
 
       const steps = items => `<ol class="steps">${items.map(item => `<li><span>${item}</span></li>`).join('')}</ol>`;
       const shareGlyph = `<span class="inline-icon" aria-hidden="true">${icon(shareIcon)}</span>`;
-      const after = `<span class="sheet-note">홈 화면의 <b>${escapeHtml(appName)}</b> 아이콘을 누르면 주소창 없이 전체 화면으로 열리고, 한 번 연 게임은 인터넷이 끊겨도 열립니다.</span>`;
+      const after = `<span class="sheet-note">홈 화면의 <b>${escapeHtml(appName)}</b> 아이콘을 누르면 주소창 없이 전체 화면으로 열리고, 한 번 연 페이지는 인터넷이 끊겨도 열립니다.</span>`;
       const showInstallGuide = () => {
         const here = location.href;
         if (device.kakao) {
@@ -355,7 +339,7 @@
         footer{padding-top:22px!important;padding-bottom:24px!important}nav{display:flex;gap:12px 22px;flex-wrap:wrap}p{margin:16px 0 0;line-height:1.6}
 
         :host{margin-top:42px;background:#101722;border-color:#293448;color:#8396b2}footer{display:flex;justify-content:space-between;gap:24px;align-items:center;min-height:100px}nav{gap:10px 20px}nav a{font-size:11px;color:#a5b6cf}nav a:hover{color:#ffbf8a}p{font-size:10px;line-height:1.8;margin:0;max-width:245px;text-align:right}@media(max-width:650px){footer{align-items:start;flex-direction:column;gap:18px;padding-top:24px!important;padding-bottom:24px!important}p{text-align:left;max-width:none}nav{gap:10px 18px}}
-      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/board/">인디게임 게시판</a><a href="/arcade/space-shooter.html">1945EX</a><a href="/arcade/navy-defense.html">학익진 디펜스</a><a href="/arcade/random-defense.html">랜덤타워디펜스</a><a href="/arcade/shadow-sniper.html">윌리를 찾아 보자</a>${i18n.hasEnglish(currentPath) ? `<a href="${i18n.urlFor(otherLang, currentPath)}" hreflang="${otherLang}" lang="${otherLang}" translate="no" data-lang="${otherLang}">${otherLang === 'en' ? 'English' : '한국어'}</a>` : ''}</nav><p>© ${new Date().getFullYear()} 무료 온라인 멀티 오락실. 설치 없이 바로 하는 브라우저 게임.</p></footer>`;
+      </style><footer class="wrap"><nav aria-label="사이트 안내"><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/contact.html">문의하기</a><a href="/board/">인디게임 게시판</a>${i18n.hasEnglish(currentPath) ? `<a href="${i18n.urlFor(otherLang, currentPath)}" hreflang="${otherLang}" lang="${otherLang}" translate="no" data-lang="${otherLang}">${otherLang === 'en' ? 'English' : '한국어'}</a>` : ''}</nav><p>© ${new Date().getFullYear()} 파티게임. 설치 없이 바로 여는 브라우저 서비스.</p></footer>`;
       this.shadowRoot.querySelector('[data-lang]')?.addEventListener('click', event => { event.preventDefault(); i18n.switchTo(otherLang); });
     }
   }

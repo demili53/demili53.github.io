@@ -43,7 +43,7 @@ walk(root);
 for (const file of ['account.html', 'en/account.html', 'scripts/firebase-client.js', 'scripts/firebase-game-ranking.js', 'firestore.rules', 'firebase.json']) {
   assert(!fs.existsSync(path.join(root, file)), `${file} should be deleted`);
 }
-for (const file of ['scripts/site-layout.js', 'scripts/game-ui.js', 'scripts/game-ranking.js', 'sw.js']) {
+for (const file of ['scripts/site-layout.js', 'scripts/game-ranking.js', 'sw.js']) {
   assert(!/firebase/i.test(fs.readFileSync(path.join(root, file), 'utf8')), `${file} still mentions Firebase`);
 }
 assert(checked > 0);

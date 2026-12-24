@@ -1,16 +1,16 @@
 # privacy.html
 
-개인정보처리방침 | 무료 온라인 멀티 오락실
-Privacy Policy | Free Online Multiplayer Arcade
+개인정보처리방침 | 파티게임
+Privacy Policy | PartyGame
 
-무료 온라인 멀티 오락실 게임의 점수 순위 저장과 쿠키 처리 안내.
-How Free Online Multiplayer Arcade games save ranking scores and use cookies.
+파티게임의 개인정보와 쿠키 처리 안내.
+How PartyGame handles personal data and cookies.
 
 처리하는 정보와 목적
 What we process and why
 
-무료 온라인 멀티 오락실의 게임에는 회원가입과 로그인이 없습니다(인디게임 게시판에 글을 쓸 때만 로그인이 필요합니다). 온라인 순위에 점수를 올리면 직접 정한 닉네임, 게임 구분, 점수, 웨이브, 갱신 시각과 이 브라우저가 만든 무작위 식별값의 해시가 무료 온라인 멀티 오락실 순위 서버에 저장되며, 순위에는 닉네임과 점수가 공개됩니다. 이메일 주소는 받지 않습니다.
-The games on Free Online Multiplayer Arcade have no sign-up or login (only writing on the indie game board needs a sign-in). When you put a score on an online ranking, the nickname you chose, the game, score, wave and update time, and a hash of a random ID made by this browser are stored on the Free Online Multiplayer Arcade ranking server, and the ranking shows the nickname and score publicly. We do not collect email addresses.
+이 사이트의 첫 화면과 도구 페이지에는 회원가입과 로그인이 없습니다(인디게임 게시판에 글을 쓸 때만 로그인이 필요합니다). 첫 화면에서 연결되는 심리테스트 모음, 사각지대, 섹시 고스톱 포커, 오늘하루 좋은생각은 각각 별도 주소에서 운영되며, 처리하는 정보는 그 서비스의 안내를 확인해 주세요.
+The home page and tool pages of this site have no sign-up or login (only writing on the indie game board needs a sign-in). Personality Tests, Blind Spot, Sexy Go-Stop Poker and A Good Thought Today, linked from the home page, each run at their own address; see each service for the data it handles.
 
 인디게임 게시판
 Indie game board
@@ -21,8 +21,8 @@ Anyone can read posts and comments on the board; to write, you sign in with a Go
 브라우저 저장 정보
 Data stored in your browser
 
-기기별 최고 기록, 순위용 닉네임과 무작위 식별값을 브라우저 저장소에 보관합니다. 브라우저 데이터를 삭제하면 이 브라우저의 최고 기록이 초기화되고, 이후 점수는 새 순위 항목으로 올라갑니다.
-Browser storage holds your best records on each device, your ranking nickname and the random ID. Clearing your browser data resets the best records in this browser, and later scores go on the ranking as a new entry.
+언어 선택과 게시판 로그인 상태를 브라우저 저장소에 보관합니다. 예전 게임을 이용했다면 그때 저장된 최고 기록, 닉네임과 무작위 식별값이 남아 있을 수 있으며, 브라우저 데이터를 삭제하면 지워집니다.
+Browser storage holds your language choice and your board sign-in. If you played our earlier games, the best records, nickname and random ID saved then may still be there; clearing your browser data removes them.
 
 분석과 광고
 Analytics and ads
@@ -33,8 +33,8 @@ This site uses Google Tag Manager, Google Analytics and Google AdSense. Cookies 
 정보 확인 및 삭제 문의
 Viewing and deleting your data
 
-순위 기록의 확인·삭제 요청은 닉네임과 게임 이름을 적어
-To view or delete a ranking record, write with your nickname and the game name to
+예전 게임의 순위 서버에 올린 닉네임과 점수의 확인·삭제 요청은 닉네임과 게임 이름을 적어
+To view or delete a nickname and score you put on the ranking server of our earlier games, write with your nickname and the game name to
 
 으로 보내주세요. 본인 확인을 위해 필요한 사항을 안내할 수 있습니다.
 . We may ask for details to confirm it is you.

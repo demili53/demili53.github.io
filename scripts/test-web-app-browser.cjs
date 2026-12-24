@@ -8,8 +8,7 @@ const { chromium, devices } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon' };
-const games = ['random-defense', 'rift-blade', 'space-shooter', 'missile-rush', 'fog-front', 'lantern-keeper', 'exam-sneak', 'navy-defense', 'town-defense', 'shadow-sniper'];
-const pages = { partygame: '/', ...Object.fromEntries(games.map(id => [id, `/arcade/${id}.html`])), tarot: '/fortune/tarot.html' };
+const pages = { partygame: '/', tarot: '/fortune/tarot.html' };
 
 // Static checks: every app has a manifest whose icons exist and are the stated size.
 const pngSize = file => { const b = fs.readFileSync(file); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; };
@@ -48,7 +47,7 @@ for (const [id, url] of Object.entries(pages)) {
   const origin = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : undefined);
   const errors = [];
-  const open = async (options, url = '/arcade/fog-front.html') => {
+  const open = async (options, url = '/fortune/tarot.html') => {
     const context = await browser.newContext({ ...options, permissions: ['clipboard-read', 'clipboard-write'] });
     await context.route(/googlesyndication|googletagmanager|gstatic\.com|googleapis|ship\.partygame\.pe\.kr/, route => route.abort());
     const page = await context.newPage();
@@ -62,16 +61,16 @@ for (const [id, url] of Object.entries(pages)) {
   try {
     // PC: share opens the copy-link sheet, install stays hidden until Chrome offers it.
     let { context, page } = await open({ viewport: { width: 1280, height: 800 } });
-    assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), '/manifests/fog-front.webmanifest');
-    assert.equal(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'), '/assets/app/fog-front-180.png?v=20261209');
-    assert.equal(await page.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), '운빨좆망겜');
+    assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), '/manifests/tarot.webmanifest');
+    assert.equal(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'), '/assets/app/tarot-180.png?v=20261209');
+    assert.equal(await page.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), '무료 타로점');
     assert.equal(await page.locator('site-header #installButton').isVisible(), false);
     await page.locator('site-header #shareButton').click();
     await page.locator(`site-header ${header}`).waitFor();
-    assert.equal(await page.locator('site-header #shareUrl').inputValue(), 'https://partygame.pe.kr/arcade/fog-front.html');
+    assert.equal(await page.locator('site-header #shareUrl').inputValue(), 'https://partygame.pe.kr/fortune/tarot.html');
     await page.locator('site-header [data-copy]').click();
     await page.locator('site-header .sheet-status', { hasText: '복사했어요' }).waitFor();
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'https://partygame.pe.kr/arcade/fog-front.html');
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'https://partygame.pe.kr/fortune/tarot.html');
     // Keys inside the sheet must not reach game shortcuts.
     await page.evaluate(() => { window.gameKeys = 0; document.addEventListener('keydown', () => window.gameKeys++); });
     await page.keyboard.press('Space');
@@ -97,16 +96,26 @@ for (const [id, url] of Object.entries(pages)) {
     await page.reload();
     await page.waitForFunction(() => document.querySelector('site-header')?.shadowRoot?.querySelector('#shareButton'));
     assert.equal(await page.locator('main#mainContent').count(), 1, 'game page loads offline');
-    await page.goto(origin + '/arcade/shadow-sniper.html'); // not visited and not precached (1945EX, the first game, is)
+    await page.goto(origin + '/contact.html'); // not visited and not precached 
     await page.getByText('인터넷에 연결되어 있지 않아요').waitFor();
-    assert(await page.getByRole('link', { name: '운빨좆망겜' }).count(), 'offline page lists saved games');
+    assert(await page.getByRole('link', { name: '무료 타로점' }).count(), 'offline page lists saved pages');
+    await context.close();
+
+    // A visitor who played before the games were removed: sw.js deletes the saved copies when it starts.
+    context = await browser.newContext();
+    page = await context.newPage();
+    await page.goto(origin + '/assets/tarot/cards.json');
+    await page.evaluate(async () => { const cache = await caches.open('partygame-runtime'); for (const url of ['/arcade/rift-blade.html', '/en/arcade/rift-blade.html', '/assets/games/old.png', '/board/']) await cache.put(url, new Response('old')); });
+    await page.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; });
+    await page.waitForFunction(async () => (await (await caches.open('partygame-runtime')).keys()).length === 1, null, { polling: 250 });
+    assert.deepEqual(await page.evaluate(async () => (await (await caches.open('partygame-runtime')).keys()).map(request => new URL(request.url).pathname)), ['/board/']);
     await context.close();
 
     // iPhone Safari: home-screen guide with the Share → 홈 화면에 추가 steps; share uses the system sheet.
     ({ context, page } = await open(devices['iPhone 13']));
     await page.evaluate(() => { navigator.share = data => { window.shared = data; return Promise.resolve(); }; });
     await page.locator('site-header #shareButton').click();
-    assert.equal((await page.evaluate(() => window.shared)).url, 'https://partygame.pe.kr/arcade/fog-front.html');
+    assert.equal((await page.evaluate(() => window.shared)).url, 'https://partygame.pe.kr/fortune/tarot.html');
     await page.locator('site-header #installButton').click();
     await page.locator('site-header ol.steps', { hasText: '홈 화면에 추가' }).waitFor();
     await page.screenshot({ path: path.join(root, 'test-results/web-app-iphone-guide.png') });
@@ -136,7 +145,7 @@ for (const [id, url] of Object.entries(pages)) {
       await context.close();
     }
     assert.deepEqual(errors, []);
-    console.log('PASS: share sheet, home-screen guides and prompt, 9 manifests with icons, offline game page');
+    console.log('PASS: share sheet, home-screen guides and prompt, manifests with icons, offline page, removed games cleared from the cache');
   } finally {
     await browser.close();
     server.close();

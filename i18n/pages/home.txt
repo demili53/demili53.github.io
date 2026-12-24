@@ -1,34 +1,52 @@
 # index.html (/en/)
 
-무료 온라인 멀티 오락실 · 게임 목록과 열린 방
-Free Online Multiplayer Arcade · All Games and Open Rooms
+파티게임 · 심리테스트, 생존 게임, 비주얼 노벨, 글쓰기
+PartyGame · Personality Tests, Survival Game, Visual Novel, Writing
 
-설치 없이 PC·모바일 브라우저에서 바로 즐기는 무료 게임 모음. 1945EX, 던전엔드레곤, 학익진 디펜스 등 게임을 고르고, 친구가 만든 방에 바로 참가해 함께 플레이하세요.
-Free games you play right in your PC or phone browser, nothing to install. Pick 1945EX, Dungeon & Dragon, Crane Wing Defense and more, and join a room your friend made to play together.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 생존 머드 게임 사각지대, 섹시 고스톱 포커(19+), AI가 글에 감정가를 매기는 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, the survival MUD Blind Spot, Sexy Go-Stop Poker (19+), and A Good Thought Today, where AI appraises your writing.
 
-브라우저에서 바로 즐기는 무료 게임 모음. 열린 방에 들어가 친구와 함께 플레이하세요.
-Free games to play right in your browser. Join an open room and play with friends.
+심리테스트, 사각지대, 섹시 고스톱 포커(19+), 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, Blind Spot, Sexy Go-Stop Poker (19+) and A Good Thought Today. Nothing to install.
 
-무료 온라인 멀티 오락실 게임 목록
-Free Online Multiplayer Arcade games
+파티게임 서비스
+PartyGame services
 
-무료 온라인 멀티 오락실
-Free Online Multiplayer Arcade
+오늘은 무엇을 열어 볼까요?
+What will you open today?
 
-설치 없이 브라우저에서 바로 하는 게임 모음이에요. 친구가 만든 방을 누르면 코드 없이 바로 함께 할 수 있어요.
-Games you play right in your browser, nothing to install. Tap a room your friend made to join them, no code needed.
+파티게임이 만든 서비스를 한곳에 모았어요. 설치 없이 브라우저에서 바로 시작하세요.
+All PartyGame services in one place. Start right in your browser, nothing to install.
 
-방 만들기:
-Create a room:
+MBTI, 연애 궁합, 조선 전생 테스트와 방탈출 게임을 가입 없이 바로 해 보세요.
+MBTI, love match and Joseon past-life quizzes, plus escape rooms. No sign-up needed.
 
-에서
- →
+테스트 고르기
+Pick a test
 
-2명 함께
-2 players
+AI가 지배하는 대한민국에서 숨어 사는 생존 머드 게임. 모두가 하나의 세상을 함께 씁니다.
+A survival MUD about hiding in a Korea ruled by AI. Everyone shares one world.
 
-3명 함께
-3 players
+숨어들기
+Go into hiding
 
-AI 수능 컨닝 게임
-AI exam cheating game
+추리 비주얼 노벨과 고스톱, 포커, 섯다, 훌라를 모은 성인용 게임. 19세 이상만 이용할 수 있어요.
+Adult games: a mystery visual novel, Go-Stop, poker, Seotda and Hoola. For ages 19 and over only.
+
+19세 이상 입장
+Enter (19+)
+
+19세 이상 이용
+Ages 19 and over
+
+500자 안의 짧은 글을 쓰면 AI가 읽고 감정가를 매깁니다. 마음에 드는 글은 경매에 올려 보세요.
+Write something short, up to 500 characters, and AI reads it and gives it a price. Put the ones you like up for auction.
+
+글 쓰러 가기
+Start writing
+
+함께 쓰는 도구
+More tools
+
+타로 카드 78장 무료 해석
+Free readings with all 78 tarot cards

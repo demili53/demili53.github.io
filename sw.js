@@ -1,24 +1,19 @@
-// PartyGame web app service worker: keeps visited pages and game files for offline play.
+// PartyGame web app service worker: keeps visited pages for offline use.
 // Pages, scripts and styles come from the network first so updates show at once;
 // images and sounds come from the cache first and refresh in the background.
-// Same-origin GET requests are handled, plus the Tailwind CDN games need to start offline.
+// Same-origin GET requests are handled, plus the Tailwind CDN.
 // Ads, analytics and the ranking server (fortune.partygame.pe.kr/rank) pass straight through.
 // On the first visit the page loads before this worker runs, so the page posts its URL and loaded files
-// ({ type: 'cache', urls }) and the worker saves them: one visit is enough to play offline later.
+// ({ type: 'cache', urls }) and the worker saves them: one visit is enough to open it offline later.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
-const VERSION = '20261223a';
+const VERSION = '20261224a';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;
-const PRECACHE = ['/', '/scripts/coop-net.js?v=20261223a', '/manifest.webmanifest', '/scripts/site-layout.js', '/scripts/game-ui.js?v=20261223a', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261209'];
-const PAGE_NAMES = {
-  '/': '게임 목록', '/board/': '인디게임 게시판',
-  '/arcade/random-defense.html': '랜덤타워디펜스', '/arcade/rift-blade.html': '던전엔드레곤', '/arcade/space-shooter.html': '1945EX',
-  '/arcade/missile-rush.html': '구글광고에나오는게임', '/arcade/fog-front.html': '운빨좆망겜',
-  '/arcade/lantern-keeper.html': '뱀파이어 온라인', '/arcade/exam-sneak.html': '들키면 재수',
-  '/arcade/navy-defense.html': '학익진 디펜스', '/arcade/town-defense.html': '우리동네 디펜스',
-  '/arcade/shadow-sniper.html': '윌리를 찾아 보자', '/fortune/tarot.html': '무료 타로점'
-};
+const PRECACHE = ['/', '/manifest.webmanifest', '/scripts/site-layout.js', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261209', '/assets/services/fortune.webp', '/assets/services/zombie.webp', '/assets/services/ntf.webp'];
+// Games were removed on 2026-12-24: their saved copies are deleted when this version starts.
+const REMOVED = /^\/(?:en\/)?arcade\/|^\/assets\/games\//;
+const PAGE_NAMES = { '/': '처음 화면', '/board/': '인디게임 게시판', '/fortune/tarot.html': '무료 타로점' };
 const CDN = [/^https:\/\/cdn\.tailwindcss\.com\//];
 const isCdn = url => CDN.some(pattern => pattern.test(url.href));
 const MEDIA = /\.(?:png|jpe?g|webp|gif|svg|ico|mp3|ogg|wav|m4a|woff2?)$/i;
@@ -30,6 +25,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(key => key.startsWith('partygame-shell-') && key !== SHELL).map(key => caches.delete(key))))
+    .then(() => caches.open(RUNTIME)).then(async cache => {
+      for (const request of await cache.keys()) if (REMOVED.test(new URL(request.url).pathname)) await cache.delete(request);
+    })
     .then(() => self.clients.claim()));
 });
 
@@ -129,9 +127,9 @@ async function offlinePage() {
   const saved = keys.map(request => new URL(request.url).pathname).filter(path => PAGE_NAMES[path]);
   const links = saved.map(path => `<li><a href="${path}">${PAGE_NAMES[path]}</a></li>`).join('');
   return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>오프라인 · 무료 온라인 멀티 오락실</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1117;color:#e8eefa;font-family:system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+<title>오프라인 · 파티게임</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1117;color:#e8eefa;font-family:system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
 main{max-width:360px}h1{font-size:22px;margin:0 0 10px}p{color:#9fb0c2;line-height:1.7;font-size:14px}ul{list-style:none;padding:0;display:grid;gap:8px}
 a,button{display:block;padding:12px;border-radius:10px;background:#1b2639;border:1px solid #35455d;color:#ffd1a9;text-decoration:none;font:inherit;width:100%;box-sizing:border-box}</style></head>
-<body><main><h1>인터넷에 연결되어 있지 않아요</h1><p>${links ? '전에 열었던 게임은 지금도 할 수 있어요.' : '연결되면 다시 시도해 주세요. 한 번 열었던 게임은 다음부터 오프라인에서도 열립니다.'}</p>
+<body><main><h1>인터넷에 연결되어 있지 않아요</h1><p>${links ? '전에 열었던 페이지는 지금도 볼 수 있어요.' : '연결되면 다시 시도해 주세요. 한 번 열었던 페이지는 다음부터 오프라인에서도 열립니다.'}</p>
 <ul>${links}</ul><button onclick="location.reload()">다시 시도</button></main></body></html>`, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }

@@ -1,28 +1,25 @@
 # contact.html
 
-게임 문의 | 무료 온라인 멀티 오락실
-Contact | Free Online Multiplayer Arcade
+문의하기 | 파티게임
+Contact | PartyGame
 
-랜덤타워디펜스, 1945EX, 윌리를 찾아 보자 오류와 순위 문의.
-Report bugs in Random Tower Defense, 1945EX and Let's Find Willy, or ask about rankings.
+파티게임 서비스의 오류 신고와 문의 안내.
+How to report a problem with a PartyGame service or contact us.
 
-게임 문의
-Contact
-
-게임 오류와 점수 순위 문의는
-For game bugs or ranking questions, please write to
+서비스 오류와 문의는
+To report a problem or ask a question, please write to
 
 으로 보내주세요.
 .
 
 오류 신고 시 알려주실 내용
-What to include in a bug report
+What to include in a report
 
-게임 이름과 선택한 모드
-The game name and the mode you chose
+서비스 이름과 페이지 주소
+The service name and the page address
 
-오류가 발생한 화면 또는 웨이브
-The screen or wave where the bug happened
+오류가 발생한 화면
+The screen where the problem happened
 
 사용한 기기와 브라우저
 Your device and browser
