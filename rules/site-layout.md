@@ -1,6 +1,6 @@
 # 공통 페이지 구조
 
-- 2026-12-24에 사이트의 게임을 모두 지우고 첫 화면을 서비스 랜딩페이지로 바꿨습니다. 서비스 순서는 심리테스트 모음(fortune), 섹시 고스톱 포커 19+(yagame), 오늘하루 좋은생각(ntf)입니다. 사각지대(zombie)는 업데이트 중이라 2026-12-24에 잠시 뺐습니다. 다시 넣을 때는 이 변경을 담은 커밋을 되돌립니다.
+- 2026-12-24에 사이트의 게임을 모두 지우고 첫 화면을 서비스 랜딩페이지로 바꿨습니다. 서비스 순서는 심리테스트 모음(fortune), 오늘하루 좋은생각(ntf)입니다. 사각지대(zombie)와 섹시 고스톱 포커 19+(yagame)는 리뉴얼 중이라 2026-12-24에 잠시 뺐습니다. 다시 넣을 때는 각각을 뺀 커밋(git log)을 참고합니다.
 - 서비스를 더하거나 이름을 바꾸면 `index.html`(카드·JSON-LD), `scripts/site-layout.js`의 menus, 타로의 `pg-more`, `scripts/build-sitemap.cjs`의 PAGES, `i18n/pages/home.txt`, `scripts/i18n/en/common.js`, `scripts/test-site-seo.cjs`를 함께 고칩니다. 그다음 build-en → build-rss → build-sitemap 순서로 돌립니다.
 
 - 일반 페이지의 `<head>`에 `<script src="/scripts/site-layout.js" defer></script>`를 포함합니다.

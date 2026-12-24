@@ -4,10 +4,9 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const origin = 'https://partygame.pe.kr';
-// Our services on other subdomains: 심리테스트 모음, 섹시 고스톱 포커 (19+), 오늘하루 좋은생각 (ntf).
-const adult = 'https://yagame.partygame.pe.kr/';
-const sites = ['https://fortune.partygame.pe.kr/', adult, 'https://ntf.partygame.pe.kr/'];
-const adultLabel = /href="https:\/\/yagame\.partygame\.pe\.kr\/"(?:(?!<\/a>)[\s\S])*19\+/;
+// Our services on other subdomains: 심리테스트 모음, 오늘하루 좋은생각 (ntf).
+const sites = ['https://fortune.partygame.pe.kr/', 'https://ntf.partygame.pe.kr/'];
+const paused = /(?:zombie|yagame)\.partygame/; // 사각지대 and 섹시 고스톱 포커: off the site while they are renewed
 // The home page is the landing page of the services.
 for (const file of ['index.html', 'en/index.html']) {
   const home = read(file);
@@ -15,12 +14,12 @@ for (const file of ['index.html', 'en/index.html']) {
   assert.equal((home.match(/<h1\b/g) || []).length, 1, file);
   assert.match(home, /<meta name="description" content="[^"]{30,}"/, file);
   assert.deepEqual([...home.match(/<ul class="services">[\s\S]*?<\/ul>/)[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]), sites, `${file}: the services`);
-  assert.match(home, adultLabel, `${file}: 19+ label`);
+  assert(!paused.test(home), `${file}: paused service`);
   for (const url of ['/fortune/tarot.html', '/board/', '/rotate-tube/', '/exaone/']) assert(home.includes(`href="${url}"`) || home.includes(`href="/en${url}"`), `${file}: ${url}`);
 }
 // The games were removed on 2026-12-24: no file, link or feed entry may point at them.
 for (const dir of ['arcade', 'en/arcade', 'assets/games', 'rules/games']) assert(!fs.existsSync(path.join(root, dir)), dir);
-for (const file of ['sitemap.xml', 'rss.xml', 'en/rss.xml', 'manifest.webmanifest', 'scripts/site-layout.js', 'scripts/i18n.js']) assert(!/\/arcade\//.test(read(file)), `${file}: link to a removed game`);
+for (const file of ['sitemap.xml', 'rss.xml', 'en/rss.xml', 'manifest.webmanifest', 'scripts/site-layout.js', 'scripts/i18n.js']) { assert(!/\/arcade\//.test(read(file)), `${file}: link to a removed game`); assert(!paused.test(read(file)), `${file}: paused service`); };
 // sitemap.xml is an index of one sitemap per page in sitemaps/ (scripts/build-sitemap.cjs).
 const sitemapIndex = read('sitemap.xml');
 assert.match(sitemapIndex, /<sitemapindex /);
@@ -59,7 +58,7 @@ for (const [file, url] of [['fortune/tarot.html', '/fortune/tarot.html']]) {
   const more = html.match(/<section class="pg-more"[\s\S]*?<\/section>/);
   assert(more, `${file}: static links to the services`);
   const linked = [...more[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]);
-  assert.match(more[0], adultLabel, `${file}: 19+ label`);
+  assert(!paused.test(more[0]), `${file}: paused service`);
   assert(!linked.some(href => /ship\.partygame/.test(href)), `${file}: links to a removed game`);
   for (const site of sites) assert(linked.includes(site), `${file}: links to ${site}`);
   assert(!linked.includes(url), `${file}: links to itself`);
