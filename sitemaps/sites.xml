@@ -11,6 +11,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://room.partygame.pe.kr/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://board.partygame.pe.kr/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

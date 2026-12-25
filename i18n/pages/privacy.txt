@@ -9,8 +9,8 @@ How PartyGame handles personal data and cookies.
 처리하는 정보와 목적
 What we process and why
 
-이 사이트의 첫 화면과 도구 페이지에는 회원가입과 로그인이 없습니다(인디게임 게시판에 글을 쓸 때만 로그인이 필요합니다). 첫 화면에서 연결되는 심리테스트 모음, 저는 괜찮습니다, 보드게임, 섹시 고스톱 포커, 오늘하루 좋은생각은 각각 별도 주소에서 운영되며, 처리하는 정보는 그 서비스의 안내를 확인해 주세요.
-The home page and tool pages of this site have no sign-up or login (only writing on the indie game board needs a sign-in). Personality Tests, I'm Fine, Board Games, Sexy Go-Stop Poker and A Good Thought Today, linked from the home page, each run at their own address; see each service for the data it handles.
+이 사이트의 첫 화면과 도구 페이지에는 회원가입과 로그인이 없습니다(인디게임 게시판에 글을 쓸 때만 로그인이 필요합니다). 첫 화면에서 연결되는 심리테스트 모음, 저는 괜찮습니다, 방탈출, 보드게임, 섹시 고스톱 포커, 오늘하루 좋은생각은 각각 별도 주소에서 운영되며, 처리하는 정보는 그 서비스의 안내를 확인해 주세요.
+The home page and tool pages of this site have no sign-up or login (only writing on the indie game board needs a sign-in). Personality Tests, I'm Fine, Escape Rooms, Board Games, Sexy Go-Stop Poker and A Good Thought Today, linked from the home page, each run at their own address; see each service for the data it handles.
 
 인디게임 게시판
 Indie game board

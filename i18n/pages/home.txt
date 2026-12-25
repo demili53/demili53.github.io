@@ -1,13 +1,13 @@
 # index.html (/en/)
 
-파티게임 · 심리테스트, 소통 게임, 보드게임, 카드게임, 글쓰기
-PartyGame · Personality Tests, Talking Game, Board Games, Card Games, Writing
+파티게임 · 심리테스트, 소통 게임, 방탈출, 보드게임, 카드게임, 글쓰기
+PartyGame · Personality Tests, Talking Game, Escape Rooms, Board Games, Card Games, Writing
 
-설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 좀비들의 소통 게임 저는 괜찮습니다, 가입 없이 두는 보드게임, 섹시 고스톱 포커(19+), AI가 글에 감정가를 매기는 오늘하루 좋은생각을 만나 보세요.
-PartyGame services that open right in your browser, nothing to install: Personality Tests, the zombie talking game I'm Fine, Board Games with no sign-up, Sexy Go-Stop Poker (19+), and A Good Thought Today, where AI appraises your writing.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 좀비들의 소통 게임 저는 괜찮습니다, 3D 방탈출, 가입 없이 두는 보드게임, 섹시 고스톱 포커(19+), AI가 글에 감정가를 매기는 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, the zombie talking game I'm Fine, Escape Rooms, Board Games with no sign-up, Sexy Go-Stop Poker (19+), and A Good Thought Today, where AI appraises your writing.
 
-심리테스트, 저는 괜찮습니다, 보드게임, 섹시 고스톱 포커(19+), 오늘하루 좋은생각. 설치 없이 바로 열어요.
-Personality Tests, I'm Fine, Board Games, Sexy Go-Stop Poker (19+) and A Good Thought Today. Nothing to install.
+심리테스트, 저는 괜찮습니다, 방탈출, 보드게임, 섹시 고스톱 포커(19+), 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, I'm Fine, Escape Rooms, Board Games, Sexy Go-Stop Poker (19+) and A Good Thought Today. Nothing to install.
 
 파티게임 서비스
 PartyGame services
@@ -29,6 +29,12 @@ We said "I'm fine" until we turned into zombies. A talking sim about understandi
 
 마을로 나가기
 Head into town
+
+멈춘 시계방, 한밤의 목욕탕, 다락방의 작은 집. 단서를 찾아 나가는 무료 3D 방탈출 게임 3편이에요.
+The Stopped Clock Room, The Midnight Bathhouse and The Little House in the Attic. Three free 3D escape games: find the clues and get out.
+
+방 고르기
+Pick a room
 
 오목, 장기, 바둑, 체스, 윷놀이 등 8종. 컴퓨터와 두거나 링크를 보내 친구와 둘 수 있어요.
 Omok, Janggi, Go, Chess, Yutnori and more: 8 games. Play the computer, or send a friend a link.
