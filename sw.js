@@ -6,7 +6,7 @@
 // On the first visit the page loads before this worker runs, so the page posts its URL and loaded files
 // ({ type: 'cache', urls }) and the worker saves them: one visit is enough to open it offline later.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
-const VERSION = '20261225b';
+const VERSION = '20261226a';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;

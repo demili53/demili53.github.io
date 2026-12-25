@@ -62,3 +62,33 @@ More tools
 
 타로 카드 78장 무료 해석
 Free readings with all 78 tarot cards
+
+아무거나 골라 줘
+Pick one for me
+
+다시 골라 줘
+Pick again
+
+{0} 어때요?
+How about {0}?
+
+지난번에 연 곳
+Opened last time
+
+MBTI · 궁합
+MBTI · Love match
+
+소통 게임
+Talking game
+
+3D 퍼즐
+3D puzzle
+
+두뇌 게임
+Strategy games
+
+카드게임
+Card games
+
+글쓰기 · AI
+Writing · AI
