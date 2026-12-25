@@ -7,6 +7,8 @@ PartyI18n.add({
   '좀비들의 소통 게임': 'A zombie talking game',
   '심리테스트 모음': 'Personality Tests',
   'MBTI·연애·전생 심리테스트': 'MBTI, love and past-life quizzes',
+  '보드게임': 'Board Games',
+  '오목 · 장기 · 바둑 · 체스': 'Omok, Janggi, Go, Chess',
   '섹시 고스톱 포커': 'Sexy Go-Stop Poker',
   '섹시 고스톱 포커 (19+)': 'Sexy Go-Stop Poker (19+)',
   '고스톱 · 포커 · 섯다': 'Go-Stop, Poker, Seotda',
