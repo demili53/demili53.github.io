@@ -2,7 +2,7 @@
   "id": "/",
   "name": "파티게임",
   "short_name": "파티게임",
-  "description": "심리테스트, 카드게임, 글쓰기를 브라우저에서 바로",
+  "description": "심리테스트, 소통 게임, 카드게임, 글쓰기를 브라우저에서 바로",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/",

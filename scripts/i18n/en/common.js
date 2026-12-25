@@ -3,9 +3,8 @@
 PartyI18n.add({
   // Service names and one-line descriptions
   '무료 타로점': 'Free Tarot Reading',
-  '사각지대': 'Blind Spot',
-  'AI가 지배하는 대한민국 생존 머드 MMORPG': 'Survival MUD MMORPG in an AI-ruled Korea',
-  '생존 머드 MMORPG': 'Survival MUD MMORPG',
+  '저는 괜찮습니다': "I'm Fine",
+  '좀비들의 소통 게임': 'A zombie talking game',
   '심리테스트 모음': 'Personality Tests',
   'MBTI·연애·전생 심리테스트': 'MBTI, love and past-life quizzes',
   '섹시 고스톱 포커': 'Sexy Go-Stop Poker',

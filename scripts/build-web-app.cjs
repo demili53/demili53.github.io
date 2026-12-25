@@ -9,7 +9,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 const APPS = [
-  { id: 'partygame', url: '/', name: '파티게임', short: '파티게임', description: '심리테스트, 카드게임, 글쓰기를 브라우저에서 바로', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'gamepad' },
+  { id: 'partygame', url: '/', name: '파티게임', short: '파티게임', description: '심리테스트, 소통 게임, 카드게임, 글쓰기를 브라우저에서 바로', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'gamepad' },
   { id: 'tarot', url: '/fortune/tarot.html', name: '무료 타로점', short: '무료 타로점', description: '타로 카드 78장 무료 해석', bg: ['#5c3aa0', '#1d1240'], fg: '#f6e2ff', paths: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3L12 8Z"/>' }
 ];
 

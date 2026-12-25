@@ -2,6 +2,7 @@
 (() => {
   const menus = [
     { url: 'https://fortune.partygame.pe.kr/', label: '심리테스트 모음', description: 'MBTI·연애·전생 심리테스트', group: 'services', paths: '<path d="M19.5 14.5A8 8 0 1 1 10 4.6a6.5 6.5 0 0 0 9.5 9.9Z"/><path d="m17 3 .9 2.1L20 6l-2.1.9L17 9l-.9-2.1L14 6l2.1-.9L17 3Z"/>' },
+    { url: 'https://zombie.partygame.pe.kr/', label: '저는 괜찮습니다', description: '좀비들의 소통 게임', group: 'services', paths: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8.5 9.5h.01M15.5 9.5h.01M8.5 13c1.2-1 2.3 1 3.5 0s2.3 1 3.5 0"/>' },
     { url: 'https://yagame.partygame.pe.kr/', label: '섹시 고스톱 포커', badge: '19+', description: '고스톱 · 포커 · 섯다', group: 'services', paths: '<rect x="3" y="6" width="10" height="15" rx="2"/><path d="m11 3 8.5 2.3a2 2 0 0 1 1.4 2.4L18 18.5l-2-.5"/><path d="m8 11 2 2.5-2 2.5-2-2.5 2-2.5Z"/>' },
     { url: 'https://ntf.partygame.pe.kr/', label: '오늘하루 좋은생각', description: '글을 쓰면 AI가 감정', group: 'services', paths: '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17l-1 3Z"/><path d="m14.5 7.5 3 3M13 20h7"/>' },
     { url: '/fortune/tarot.html', label: '무료 타로점', description: '오늘의 카드', group: 'tools', paths: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3L12 8Z"/>' },

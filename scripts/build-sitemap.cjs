@@ -17,9 +17,10 @@ const PAGES = [
   { group: 'board', file: 'board/index.html', url: '/board/', changefreq: 'daily', priority: '0.7' },
   { group: 'rotate-tube', file: 'rotate-tube/index.html', url: '/rotate-tube/', changefreq: 'monthly', priority: '0.7' },
   { group: 'tarot', file: 'fortune/tarot.html', url: '/fortune/tarot.html', changefreq: 'monthly', priority: '0.8' },
-  // 심리테스트 모음, 섹시 고스톱 포커 (19+) and 오늘하루 좋은생각 (ntf) live on their own subdomains (other repositories). Search engines may skip a URL on another host
+  // 심리테스트 모음, 저는 괜찮습니다, 섹시 고스톱 포커 (19+) and 오늘하루 좋은생각 (ntf) live on their own subdomains (other repositories). Search engines may skip a URL on another host
   // unless that host is verified in the same Search Console property; listed on request.
   { group: 'sites', href: 'https://fortune.partygame.pe.kr/', changefreq: 'weekly', priority: '0.8', image: false },
+  { group: 'sites', href: 'https://zombie.partygame.pe.kr/', changefreq: 'weekly', priority: '0.8', image: false },
   { group: 'sites', href: 'https://yagame.partygame.pe.kr/', changefreq: 'weekly', priority: '0.8', image: false },
   { group: 'sites', href: 'https://ntf.partygame.pe.kr/', changefreq: 'daily', priority: '0.8', image: false }
 ];
