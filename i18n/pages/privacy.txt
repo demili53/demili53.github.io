@@ -36,6 +36,9 @@ What each service stores
 인디게임 게시판: 이메일 주소를 되돌릴 수 없게 바꾼 값(해시), 직접 정한 닉네임, 쓴 글과 댓글을 저장합니다. 이메일 주소 자체는 저장하지 않고, 프로필 사진 주소는 이용자의 브라우저에만 남습니다.
 Indie game board: a one-way hash of your email address, the nickname you chose, and your posts and comments. The email address itself is not stored, and the profile picture address stays only in your browser.
 
+첫차까지: 구글 로그인을 선택하면 캐릭터, 장비, 깬 층을 계정에 연결해 저장합니다. 구글 이름과 이메일은 받지 않습니다.
+Until the First Train: if you choose to sign in with Google, your characters, gear and cleared floors, linked to your account. Your Google name and email are not received.
+
 방탈출: 진행 상황, 탈출 기록, 별명을 계정에 연결해 저장합니다. 구글 이름과 이메일은 저장하지 않습니다.
 Escape Rooms: your progress, escape records and nickname, linked to your account. Your Google name and email are not stored.
 
@@ -45,8 +48,8 @@ A Good Thought Today: your email address, pen name, posts and appraisals, bids a
 섹시 고스톱 포커(19+): 계정 식별자의 해시와 게임 기록을 저장합니다. 이름, 이메일, 프로필 사진 주소는 이용자 브라우저의 로그인 쿠키에만 담깁니다.
 Sexy Go-Stop Poker (19+): a hash of your account ID and your game records. Your name, email and profile picture address are kept only in the sign-in cookie in your browser.
 
-서비스마다 따로 안내한 개인정보 페이지가 있으면 자세한 내용은 그 안내를 함께 확인해 주세요. 심리테스트 모음, 저는 괜찮습니다, 보드게임은 로그인 없이 이용합니다.
-Where a service has its own privacy page, please read it too for details. Personality Tests, I'm Fine and Board Games are used without signing in.
+서비스마다 따로 안내한 개인정보 페이지가 있으면 자세한 내용은 그 안내를 함께 확인해 주세요. 심리테스트 모음과 보드게임은 로그인 없이 이용합니다.
+Where a service has its own privacy page, please read it too for details. Personality Tests and Board Games are used without signing in.
 
 인디게임 게시판에 글을 쓸 때
 When you write on the indie game board

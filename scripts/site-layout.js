@@ -2,7 +2,7 @@
 (() => {
   const menus = [
     { url: 'https://fortune.partygame.pe.kr/', label: '심리테스트 모음', description: 'MBTI·연애·전생 심리테스트', group: 'services', paths: '<path d="M19.5 14.5A8 8 0 1 1 10 4.6a6.5 6.5 0 0 0 9.5 9.9Z"/><path d="m17 3 .9 2.1L20 6l-2.1.9L17 9l-.9-2.1L14 6l2.1-.9L17 3Z"/>' },
-    { url: 'https://zombie.partygame.pe.kr/', label: '저는 괜찮습니다', description: '좀비들의 소통 게임', group: 'services', paths: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8.5 9.5h.01M15.5 9.5h.01M8.5 13c1.2-1 2.3 1 3.5 0s2.3 1 3.5 0"/>' },
+    { url: 'https://zombie.partygame.pe.kr/', label: '첫차까지', description: '친구와 하는 좀비 슈팅', group: 'services', paths: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M12 3v8M8.5 14h.01M15.5 14h.01M8 17l-2 4M16 17l2 4"/>' },
     { url: 'https://room.partygame.pe.kr/', label: '방탈출', description: '혼자 하는 3D 방탈출 3편', group: 'services', paths: '<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18"/><path d="M14.5 12h.01"/>' },
     { url: 'https://board.partygame.pe.kr/', label: '보드게임', description: '오목 · 장기 · 바둑 · 체스', group: 'services', paths: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><circle cx="9" cy="15" r="2.4" fill="currentColor"/><circle cx="15" cy="9" r="2.4" fill="currentColor"/>' },
     { url: 'https://ntf.partygame.pe.kr/', label: '오늘하루 좋은생각', description: '글을 쓰면 AI가 감정', group: 'services', paths: '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17l-1 3Z"/><path d="m14.5 7.5 3 3M13 20h7"/>' },

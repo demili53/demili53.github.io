@@ -18,6 +18,8 @@ const PAGES = [
   { file: 'rotate-tube/index.html', url: '/rotate-tube/' },
   { file: 'exaone/index.html', url: '/exaone/' }
 ];
+// Board posts about a removed service stay on the board but not in the feed.
+const REMOVED_POST = /^\[저는 괜찮습니다\]/;
 const FEEDS = {
   ko: { file: 'rss.xml', home: '/', site: '파티게임', language: 'ko',
     description: '파티게임의 새 서비스와 게시판 소식' },
@@ -56,7 +58,7 @@ async function boardItems() {
     return data;
   };
   const { posts, notices } = await get('list?page=1');
-  const own = [...new Map([...notices, ...posts].filter(post => post.tag === '운영자').map(post => [post.id, post])).values()];
+  const own = [...new Map([...notices, ...posts].filter(post => post.tag === '운영자' && !REMOVED_POST.test(post.title)).map(post => [post.id, post])).values()];
   return Promise.all(own.map(async ({ id }) => {
     const { post } = await get(`post?id=${id}`);
     const text = post.body.replace(/\s+/g, ' ').trim();

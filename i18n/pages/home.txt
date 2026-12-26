@@ -1,13 +1,13 @@
 # index.html (/en/)
 
-파티게임 · 심리테스트, 소통 게임, 방탈출, 보드게임, 카드게임, 글쓰기
-PartyGame · Personality Tests, Talking Game, Escape Rooms, Board Games, Card Games, Writing
+파티게임 · 심리테스트, 좀비 게임, 방탈출, 보드게임, 카드게임, 글쓰기
+PartyGame · Personality Tests, Zombie Shooter, Escape Rooms, Board Games, Card Games, Writing
 
-설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 좀비들의 소통 게임 저는 괜찮습니다, 3D 방탈출, 가입 없이 두는 보드게임, 섹시 고스톱 포커(19+), AI가 글에 감정가를 매기는 오늘하루 좋은생각을 만나 보세요.
-PartyGame services that open right in your browser, nothing to install: Personality Tests, the zombie talking game I'm Fine, Escape Rooms, Board Games with no sign-up, Sexy Go-Stop Poker (19+), and A Good Thought Today, where AI appraises your writing.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 친구와 함께 하는 좀비 협동 슈팅 첫차까지, 3D 방탈출, 가입 없이 두는 보드게임, 섹시 고스톱 포커(19+), AI가 글에 감정가를 매기는 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, the zombie co-op shooter Until the First Train, Escape Rooms, Board Games with no sign-up, Sexy Go-Stop Poker (19+), and A Good Thought Today, where AI appraises your writing.
 
-심리테스트, 저는 괜찮습니다, 방탈출, 보드게임, 섹시 고스톱 포커(19+), 오늘하루 좋은생각. 설치 없이 바로 열어요.
-Personality Tests, I'm Fine, Escape Rooms, Board Games, Sexy Go-Stop Poker (19+) and A Good Thought Today. Nothing to install.
+심리테스트, 첫차까지, 방탈출, 보드게임, 섹시 고스톱 포커(19+), 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, Until the First Train, Escape Rooms, Board Games, Sexy Go-Stop Poker (19+) and A Good Thought Today. Nothing to install.
 
 파티게임 서비스
 PartyGame services
@@ -80,9 +80,6 @@ MBTI · Love match
 
 협동 슈팅 게임
 Co-op shooter
-
-첫차까지
-Until the First Train
 
 3D 퍼즐
 3D puzzle
