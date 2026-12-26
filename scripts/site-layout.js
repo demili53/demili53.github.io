@@ -44,9 +44,9 @@
     document.head.append(element);
   };
   headTag('link', 'rel', 'manifest', { href: appId === 'partygame' ? '/manifest.webmanifest' : `/manifests/${appId}.webmanifest` });
-  // Tab icon: the gamepad (favicon.ico) for the site, the tarot page has its own.
-  if (appId !== 'partygame') document.head.querySelectorAll('link[rel="icon"]').forEach(link => { link.type = 'image/png'; link.href = `/assets/app/${appId}-192.png?v=20261209`; });
-  headTag('link', 'rel', 'apple-touch-icon', { href: `/assets/app/${appId}-180.png?v=20261209` });
+  // Tab icon: the six-dot logo (favicon.ico) for the site, the tarot page has its own.
+  if (appId !== 'partygame') document.head.querySelectorAll('link[rel="icon"]').forEach(link => { link.type = 'image/png'; link.href = `/assets/app/${appId}-192.png?v=20261227`; });
+  headTag('link', 'rel', 'apple-touch-icon', { href: `/assets/app/${appId}-180.png?v=20261227` });
   headTag('meta', 'name', 'apple-mobile-web-app-capable', { content: 'yes' });
   headTag('meta', 'name', 'mobile-web-app-capable', { content: 'yes' });
   headTag('meta', 'name', 'apple-mobile-web-app-title', { content: appName });
@@ -110,7 +110,7 @@
         .wrap{max-width:1280px;padding-left:28px;padding-right:28px}
         .top{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:64px;padding-top:10px;padding-bottom:10px}
         .brand{display:flex;align-items:center;flex-shrink:0;font-size:18px;font-weight:850;letter-spacing:.035em;white-space:nowrap}.brand>span:not(.brand-icon){color:#ffad66}
-        .brand-icon{display:grid;place-items:center;margin-right:11px;background:#ffad66;color:#231a14;width:32px;height:34px;border-radius:10px;font-size:23px}.brand-icon svg{width:76%;height:76%}
+        .brand-icon{display:grid;place-items:center;margin-right:11px;background:#ffad62;width:34px;height:34px;border-radius:8px}.brand-icon svg{width:100%;height:100%}
         .brand-pre{font-style:normal;margin-right:.32em}.brand small{font-size:9px;letter-spacing:.12em;font-weight:500;color:#9bacc5;max-width:100px;line-height:1.6;margin-left:18px;padding-left:18px;border-left:1px solid #354257;white-space:normal}
         .account{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;flex-shrink:0}
         #name,#detail{display:block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#name{color:#d2dcee;font-size:12px;font-weight:600}#detail{color:#9bacc5;font-size:11px;margin-top:4px}
@@ -147,7 +147,7 @@
         @media(max-width:1100px){.brand small{display:none}.identity{max-width:230px}nav{gap:12px;grid-template-columns:minmax(0,4fr) minmax(150px,1fr)}.menu-group-tools{padding-left:12px}nav a{padding:10px 7px;gap:7px}.menu-icon{width:28px;height:30px}.menu-title{font-size:12px}.menu-description{font-size:10px}}
         @media(min-width:761px) and (max-width:900px){nav a{align-items:flex-start;flex-direction:column;gap:6px}.menu-icon{width:26px;height:26px}.menu-icon svg{width:18px;height:18px}.menu-title{font-size:12px}}
         @media(max-width:760px){
-          .wrap{padding-left:16px;padding-right:16px}.top{min-height:66px;gap:8px;padding-top:10px;padding-bottom:10px}.brand{font-size:15px}.brand-icon{width:28px;height:30px;margin-right:8px;font-size:21px}.identity{display:none}.account{gap:6px}.account a,.account button{font-size:11px;padding:10px 9px}
+          .wrap{padding-left:16px;padding-right:16px}.top{min-height:66px;gap:8px;padding-top:10px;padding-bottom:10px}.brand{font-size:15px}.brand-icon{width:30px;height:30px;margin-right:8px;border-radius:7px}.identity{display:none}.account{gap:6px}.account a,.account button{font-size:11px;padding:10px 9px}
           .menu-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;border:0;background:transparent;color:#bac8dd;text-align:left;font-size:12px}.current-label{display:flex;align-items:center;gap:8px;min-width:0;color:#ffd1a9;font-weight:700}.current-dot{width:5px;height:5px;background:#ffad66;border-radius:50%;flex-shrink:0}.toggle-action{display:flex;align-items:center;gap:8px;flex-shrink:0}.chevron{width:16px;height:16px;transition:transform .18s}.menu-toggle[aria-expanded="true"] .chevron{transform:rotate(180deg)}
           .menu-panel{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain;background:#101722;border-bottom:1px solid #445069;box-shadow:0 18px 24px #0006;border-radius:0 0 18px 18px}.menu-panel.is-open{display:block;animation:menu-appear .16s ease-out}.panel-heading{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:12px;font-size:11px;color:#a0b1c9}.panel-heading strong{font-size:11px;font-weight:600;letter-spacing:.08em;color:#d2dcee}
           nav{grid-template-columns:minmax(0,1fr);padding-top:0!important;padding-bottom:16px!important;gap:16px}.menu-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.menu-group-tools{border-left:0;border-top:1px solid #2b394e;padding-left:0;padding-top:14px}.group-heading{margin:0 0 10px 0;font-size:12px}nav a{min-height:80px;padding:12px;gap:10px;background:#152033;border-color:#29364b}.menu-icon{width:34px;height:36px}.menu-title{font-size:13px}.menu-description{font-size:11px}.menu-group-tools a{min-height:64px}.menu-group-tools .menu-copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}.menu-group-tools .menu-description{margin-top:0}.menu-toggle:hover{color:#ffd1a9}
@@ -160,7 +160,7 @@
         @media(prefers-reduced-motion:reduce){nav a,.chevron{transition:none}.menu-panel.is-open{animation:none}}
       </style><header>
         <a class="skip" href="#mainContent">본문 바로가기</a>
-        <div class="wrap top"><a class="brand" href="/" aria-label="파티게임 홈"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z"/><path fill="#ffad66" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/><circle cx="16.1" cy="13.1" r="1.15" fill="#ffad66"/><circle cx="18.4" cy="10.8" r="1.15" fill="#ffad66"/></svg></span><span>파티게임</span><small>PLAY IN YOUR BROWSER</small></a>
+        <div class="wrap top"><a class="brand" href="/" aria-label="파티게임 홈"><span class="brand-icon" aria-hidden="true"><svg viewBox="10 10 100 100" aria-hidden="true"><path fill="#151a26" d="M30.7 29.5a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0ZM63.7 29.5a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0ZM30.7 60a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0ZM63.7 60a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0ZM30.7 90.5a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0Z"/><circle cx="76.5" cy="90.5" r="12.8" fill="#ee8533"/></svg></span><span>파티게임</span><small>PLAY IN YOUR BROWSER</small></a>
           <div class="account">
             ${langLink()}<button id="shareButton" class="app-action" type="button" aria-label="이 페이지 공유하기" title="공유하기">${icon(shareIcon)}<span>공유</span></button><button id="installButton" class="app-action" type="button" aria-label="휴대폰 홈 화면에 추가" title="홈 화면에 추가" hidden>${icon(homeIcon)}<span>홈 화면 추가</span></button>
           </div>

@@ -9,13 +9,13 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 const APPS = [
-  { id: 'partygame', url: '/', name: '파티게임', short: '파티게임', description: '심리테스트, 소통 게임, 방탈출, 보드게임, 카드게임, 글쓰기를 브라우저에서 바로', bg: ['#ffbe82', '#e5772e'], fg: '#231a14', glyph: 'gamepad' },
+  { id: 'partygame', url: '/', name: '파티게임', short: '파티게임', description: '심리테스트, 소통 게임, 방탈출, 보드게임, 카드게임, 글쓰기를 브라우저에서 바로', bg: '#ffad62', glyph: 'dots' },
   { id: 'tarot', url: '/fortune/tarot.html', name: '무료 타로점', short: '무료 타로점', description: '타로 카드 78장 무료 해석', bg: ['#5c3aa0', '#1d1240'], fg: '#f6e2ff', paths: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3L12 8Z"/>' }
 ];
 
 const manifestPath = app => app.id === 'partygame' ? 'manifest.webmanifest' : `manifests/${app.id}.webmanifest`;
 // Bump ICON_VERSION when icons are redrawn: browsers and home screens cache icons by URL.
-const ICON_VERSION = '20261209';
+const ICON_VERSION = '20261227';
 const iconUrl = (app, kind) => `/assets/app/${app.id}-${kind}.png?v=${ICON_VERSION}`;
 // Install-dialog screenshots: Chrome shows a larger app sheet when a manifest has them.
 const SHOTS = [
@@ -60,21 +60,20 @@ function manifest(app) {
   return JSON.stringify(data, null, 2).replace(/\n/g, '\r\n') + '\r\n';
 }
 
-const GAMEPAD = 'M7 6.5h10a5 5 0 0 1 4.9 4l1 5.4a2.7 2.7 0 0 1-4.7 2.3l-1.8-2.2H7.6l-1.8 2.2a2.7 2.7 0 0 1-4.7-2.3l1-5.4A5 5 0 0 1 7 6.5Z';
+// The site logo: six dots, the last one lit, on a 120 x 120 tile. The header in scripts/site-layout.js draws the same dots.
+const DOTS = '<path fill="#151a26" d="M30.7 29.5a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0ZM63.7 29.5a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0ZM30.7 60a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0ZM63.7 60a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0ZM30.7 90.5a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0-25.6 0Z"/><circle cx="76.5" cy="90.5" r="12.8" fill="#ee8533"/>';
 
 // kind: any = rounded tile with transparent corners, favicon = the same with a bigger glyph, full = square tile (maskable, Apple).
 function iconHtml(app, size, kind) {
+  // The site logo is flat and fills the tile; its dots already sit inside the maskable safe zone. The favicon crops in so the dots read at 16 px.
+  if (app.glyph === 'dots') return `<!doctype html><html><body style="margin:0;background:transparent">
+    <svg viewBox="${kind === 'favicon' ? '10 10 100 100' : '0 0 120 120'}" width="${size}" height="${size}" style="display:block;background:${app.bg};border-radius:${kind === 'full' ? 0 : size * 0.22}px">${DOTS}</svg></body></html>`;
   const tile = kind !== 'full';
   const glyphScale = kind === 'favicon' ? 0.76 : kind === 'any' ? 0.56 : 0.48; // favicon reads at 16 px; maskable stays in the 80% safe zone
   const radius = tile ? size * 0.22 : 0;
   const inset = kind === 'any' ? size * 0.04 : 0;
   const g = size * glyphScale;
-  // PartyGame itself: a gamepad, the sign for "games". The D-pad and buttons are cut in the tile's dark colour.
-  const glyph = app.glyph === 'gamepad'
-    ? `<svg viewBox="0 0 24 24" width="${g}" height="${g}"><path fill="${app.fg}" d="${GAMEPAD}"/>
-        <path fill="${app.bg[1]}" d="M6.4 9.6h1.7v1.7h1.7V13H8.1v1.7H6.4V13H4.7v-1.7h1.7Z"/>
-        <circle cx="16.1" cy="13.1" r="1.15" fill="${app.bg[1]}"/><circle cx="18.4" cy="10.8" r="1.15" fill="${app.bg[1]}"/></svg>`
-    : `<svg viewBox="0 0 24 24" width="${g}" height="${g}" fill="none" stroke="${app.fg}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${app.paths}</svg>`;
+  const glyph = `<svg viewBox="0 0 24 24" width="${g}" height="${g}" fill="none" stroke="${app.fg}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${app.paths}</svg>`;
   return `<!doctype html><html><body style="margin:0;width:${size}px;height:${size}px;background:transparent">
     <div style="position:absolute;inset:${inset}px;border-radius:${radius}px;overflow:hidden;display:grid;place-items:center;
       background:radial-gradient(circle at 30% 22%,${app.bg[0]},${app.bg[1]} 78%);box-shadow:inset 0 0 0 ${size * 0.012}px #ffffff22">

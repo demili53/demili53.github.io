@@ -62,7 +62,7 @@ for (const [id, url] of Object.entries(pages)) {
     // PC: share opens the copy-link sheet, install stays hidden until Chrome offers it.
     let { context, page } = await open({ viewport: { width: 1280, height: 800 } });
     assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), '/manifests/tarot.webmanifest');
-    assert.equal(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'), '/assets/app/tarot-180.png?v=20261209');
+    assert.equal(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'), '/assets/app/tarot-180.png?v=20261227');
     assert.equal(await page.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), '무료 타로점');
     assert.equal(await page.locator('site-header #installButton').isVisible(), false);
     await page.locator('site-header #shareButton').click();
