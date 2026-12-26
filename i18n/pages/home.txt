@@ -24,11 +24,11 @@ MBTI, love match and Joseon past-life quizzes, plus escape rooms. No sign-up nee
 테스트 고르기
 Pick a test
 
-괜찮다는 말만 하다가 좀비가 된 우리. 서로의 신음을 알아듣는 소통 시뮬레이션 게임이에요.
-We said "I'm fine" until we turned into zombies. A talking sim about understanding each other's groans.
+몰려오는 좀비 떼를 뚫고 첫차를 타는 무료 2D 협동 슈팅 게임이에요. 혼자서도, 친구 네 명이서도 할 수 있어요.
+A free 2D co-op shooter: break through the zombie horde and catch the first train. Play solo or as a team of four.
 
-마을로 나가기
-Head into town
+첫차 타러 가기
+Catch the first train
 
 멈춘 시계방, 한밤의 목욕탕, 다락방의 작은 집. 단서를 찾아 나가는 무료 3D 방탈출 게임 3편이에요.
 The Stopped Clock Room, The Midnight Bathhouse and The Little House in the Attic. Three free 3D escape games: find the clues and get out.
@@ -78,8 +78,11 @@ Opened last time
 MBTI · 궁합
 MBTI · Love match
 
-소통 게임
-Talking game
+협동 슈팅 게임
+Co-op shooter
+
+첫차까지
+Until the First Train
 
 3D 퍼즐
 3D puzzle
