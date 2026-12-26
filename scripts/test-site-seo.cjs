@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const origin = 'https://partygame.pe.kr';
-// Our services on other subdomains: 심리테스트 모음, 저는 괜찮습니다, 방탈출 (room), 보드게임 (board), 오늘하루 좋은생각 (ntf), 섹시 고스톱 포커 (19+, always last).
+// Our services on other subdomains: 심리테스트 모음, 첫차까지, 방탈출 (room), 보드게임 (board), 오늘하루 좋은생각 (ntf), 섹시 고스톱 포커 (19+, always last).
 const adult = 'https://yagame.partygame.pe.kr/';
 const sites = ['https://fortune.partygame.pe.kr/', 'https://zombie.partygame.pe.kr/', 'https://room.partygame.pe.kr/', 'https://board.partygame.pe.kr/', 'https://ntf.partygame.pe.kr/', adult];
 const adultLabel = /href="https:\/\/yagame\.partygame\.pe\.kr\/"(?:(?!<\/a>)[\s\S])*19\+/;

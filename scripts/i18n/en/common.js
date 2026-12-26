@@ -3,8 +3,8 @@
 PartyI18n.add({
   // Service names and one-line descriptions
   '무료 타로점': 'Free Tarot Reading',
-  '저는 괜찮습니다': "I'm Fine",
-  '좀비들의 소통 게임': 'A zombie talking game',
+  '첫차까지': 'Until the First Train',
+  '친구와 하는 좀비 슈팅': 'A zombie shooter to play with friends',
   '심리테스트 모음': 'Personality Tests',
   'MBTI·연애·운세 테스트, 새해 카드': 'MBTI, love and fortune quizzes, New Year cards',
   '방탈출': 'Escape Rooms',

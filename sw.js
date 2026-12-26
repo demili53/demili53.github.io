@@ -10,7 +10,7 @@ const VERSION = '20261227b';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;
-const PRECACHE = ['/', '/manifest.webmanifest', '/scripts/site-layout.js', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261227', '/assets/services/fortune.webp?v=20261227', '/assets/services/zombie.webp', '/assets/services/room.webp', '/assets/services/board.webp', '/assets/services/ntf.webp'];
+const PRECACHE = ['/', '/manifest.webmanifest', '/scripts/site-layout.js', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261227', '/assets/services/fortune.webp?v=20261227', '/assets/services/zombie.webp?v=20261227', '/assets/services/room.webp', '/assets/services/board.webp', '/assets/services/ntf.webp'];
 // Games were removed on 2026-12-24: their saved copies are deleted when this version starts.
 const REMOVED = /^\/(?:en\/)?arcade\/|^\/assets\/games\//;
 const PAGE_NAMES = { '/': '처음 화면', '/board/': '인디게임 게시판', '/fortune/tarot.html': '무료 타로점' };
