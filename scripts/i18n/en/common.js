@@ -6,7 +6,7 @@ PartyI18n.add({
   '저는 괜찮습니다': "I'm Fine",
   '좀비들의 소통 게임': 'A zombie talking game',
   '심리테스트 모음': 'Personality Tests',
-  'MBTI·연애·전생 심리테스트': 'MBTI, love and past-life quizzes',
+  'MBTI·연애·운세 테스트, 새해 카드': 'MBTI, love and fortune quizzes, New Year cards',
   '방탈출': 'Escape Rooms',
   '혼자 하는 3D 방탈출 3편': 'Three solo 3D escape games',
   '보드게임': 'Board Games',
