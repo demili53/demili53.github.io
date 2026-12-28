@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const origin = 'https://partygame.pe.kr';
-// Our services on other subdomains: 심리테스트 모음, 첫차까지, 방탈출 (room), 보드게임 (board), 퍼즐 맞추기 (puzzle), 오늘하루 좋은생각 (ntf), YAGAME 애니 카드게임 (19+, always last).
+// Our services on other subdomains: 심리테스트 모음, 첫차까지, 방탈출 (room), 보드게임 (board), 조각퍼즐나라 (puzzle), 오늘하루 좋은생각 (ntf), YAGAME 애니 카드게임 (19+, always last).
 const adult = 'https://yagame.partygame.pe.kr/';
 const sites = ['https://fortune.partygame.pe.kr/', 'https://zombie.partygame.pe.kr/', 'https://room.partygame.pe.kr/', 'https://board.partygame.pe.kr/', 'https://puzzle.partygame.pe.kr/', 'https://ntf.partygame.pe.kr/', adult];
 const enSites = ['https://fortune.partygame.pe.kr/en/', 'https://zombie.partygame.pe.kr/en/', 'https://room.partygame.pe.kr/en/', 'https://board.partygame.pe.kr/en/', 'https://puzzle.partygame.pe.kr/en/', 'https://ntf.partygame.pe.kr/en', adult + '?lang=en'];

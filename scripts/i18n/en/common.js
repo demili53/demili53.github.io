@@ -11,7 +11,7 @@ PartyI18n.add({
   '3D 방탈출 24편': 'Free 3D escape rooms',
   '보드게임': 'Board Games',
   '오목 · 장기 · 체스 등 19가지': 'Omok, Janggi, Chess and more',
-  '퍼즐 맞추기': 'Jigsaw Puzzles',
+  '조각퍼즐나라': 'Jigsaw Puzzles',
   '명화와 내 사진 직소 퍼즐': 'Famous paintings and your own photos',
   'YAGAME 애니 카드게임': 'YAGAME Anime Card Games',
   'YAGAME 애니 카드게임 (19+)': 'YAGAME Anime Card Games (19+)',
