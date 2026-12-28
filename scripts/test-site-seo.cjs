@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const origin = 'https://partygame.pe.kr';
-// Our services on other subdomains: 심리테스트 모음, 방탈출 (room), 보드게임 (board), 조각퍼즐나라 (puzzle), 오늘하루 좋은생각 (ntf).
+// Our services on other subdomains: 심리테스트 모음, 방탈출 (room), 도미노 시뮬레이터 (board), 조각퍼즐나라 (puzzle), 오늘하루 좋은생각 (ntf).
 const sites = ['https://fortune.partygame.pe.kr/', 'https://room.partygame.pe.kr/', 'https://board.partygame.pe.kr/', 'https://puzzle.partygame.pe.kr/', 'https://ntf.partygame.pe.kr/'];
 const enSites = ['https://fortune.partygame.pe.kr/en/', 'https://room.partygame.pe.kr/en/', 'https://board.partygame.pe.kr/en/', 'https://puzzle.partygame.pe.kr/en/', 'https://ntf.partygame.pe.kr/en'];
 // The home page is the landing page of the services.

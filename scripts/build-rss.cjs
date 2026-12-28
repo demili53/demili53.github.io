@@ -17,7 +17,7 @@ const PAGES = [
   { file: 'fortune/tarot.html', url: '/fortune/tarot.html' }
 ];
 // Board posts about a removed service stay on the board but not in the feed.
-const REMOVED_POST = /^\[저는 괜찮습니다\]/;
+const REMOVED_POST = /^\[(저는 괜찮습니다|보드게임)\]/;
 const FEEDS = {
   ko: { file: 'rss.xml', home: '/', site: '파티게임', language: 'ko',
     description: '파티게임의 새 서비스와 게시판 소식' },

@@ -1,6 +1,6 @@
 # 공통 페이지 구조
 
-- 2026-12-24에 사이트의 게임을 모두 지우고 첫 화면을 서비스 랜딩페이지로 바꿨습니다. 서비스 순서는 심리테스트 모음(fortune), 방탈출(room), 보드게임(board), 조각퍼즐나라(puzzle), 오늘하루 좋은생각(ntf)입니다. 카드게임(yagame)은 2026-12-29에 내렸습니다. 첫차까지(zombie)는 2026-12-29에 문을 닫아 뺐고, 계정 기록을 보관하고 있어 개인정보처리방침에만 남아 있습니다.
+- 2026-12-24에 사이트의 게임을 모두 지우고 첫 화면을 서비스 랜딩페이지로 바꿨습니다. 서비스 순서는 심리테스트 모음(fortune), 방탈출(room), 도미노 시뮬레이터(board, 2026-12-29에 보드게임에서 바꿈), 조각퍼즐나라(puzzle), 오늘하루 좋은생각(ntf)입니다. 카드게임(yagame)은 2026-12-29에 내렸습니다. 첫차까지(zombie)는 2026-12-29에 문을 닫아 뺐고, 계정 기록을 보관하고 있어 개인정보처리방침에만 남아 있습니다.
 - 서비스를 더하거나 이름을 바꾸면 `index.html`(카드·JSON-LD), `privacy.html`·`terms.html`과 그 번역(`i18n/pages/`), `scripts/site-layout.js`의 menus, 타로의 `pg-more`, `scripts/build-sitemap.cjs`의 PAGES, `i18n/pages/home.txt`, `scripts/i18n/en/common.js`, `scripts/test-site-seo.cjs`를 함께 고칩니다. 그다음 build-en → build-rss → build-sitemap 순서로 돌립니다.
 
 - 일반 페이지의 `<head>`에 `<script src="/scripts/site-layout.js" defer></script>`를 포함합니다.
