@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const origin = 'https://partygame.pe.kr';
-// Our services on other subdomains: 심리테스트 모음, 첫차까지, 방탈출 (room), 보드게임 (board), 조각퍼즐나라 (puzzle), 오늘하루 좋은생각 (ntf).
-const sites = ['https://fortune.partygame.pe.kr/', 'https://zombie.partygame.pe.kr/', 'https://room.partygame.pe.kr/', 'https://board.partygame.pe.kr/', 'https://puzzle.partygame.pe.kr/', 'https://ntf.partygame.pe.kr/'];
-const enSites = ['https://fortune.partygame.pe.kr/en/', 'https://zombie.partygame.pe.kr/en/', 'https://room.partygame.pe.kr/en/', 'https://board.partygame.pe.kr/en/', 'https://puzzle.partygame.pe.kr/en/', 'https://ntf.partygame.pe.kr/en'];
+// Our services on other subdomains: 심리테스트 모음, 방탈출 (room), 보드게임 (board), 조각퍼즐나라 (puzzle), 오늘하루 좋은생각 (ntf).
+const sites = ['https://fortune.partygame.pe.kr/', 'https://room.partygame.pe.kr/', 'https://board.partygame.pe.kr/', 'https://puzzle.partygame.pe.kr/', 'https://ntf.partygame.pe.kr/'];
+const enSites = ['https://fortune.partygame.pe.kr/en/', 'https://room.partygame.pe.kr/en/', 'https://board.partygame.pe.kr/en/', 'https://puzzle.partygame.pe.kr/en/', 'https://ntf.partygame.pe.kr/en'];
 // The home page is the landing page of the services.
 for (const file of ['index.html', 'en/index.html']) {
   const home = read(file);
@@ -24,6 +24,8 @@ for (const dir of ['rotate-tube', 'exaone', '.well-known']) assert(!fs.existsSyn
 for (const file of ['index.html', 'en/index.html', 'terms.html', 'en/terms.html', 'sitemap.xml', 'rss.xml', 'en/rss.xml', 'scripts/site-layout.js']) assert(!/rotate[- ]tube|exaone/i.test(read(file)), `${file}: lists a removed tool`);
 // The card game service (yagame) was taken down on 2026-12-29: nothing may link to it.
 for (const file of ['index.html', 'en/index.html', 'terms.html', 'en/terms.html', 'fortune/tarot.html', 'sitemaps/sites.xml', 'rss.xml', 'en/rss.xml', 'scripts/site-layout.js']) assert(!/yagame/i.test(read(file)), `${file}: lists the removed card game service`);
+// 첫차까지 (zombie) was closed on 2026-12-29: no page or sitemap may list it (the privacy policy still names it).
+for (const file of ['index.html', 'en/index.html', 'terms.html', 'en/terms.html', 'fortune/tarot.html', 'sitemaps/sites.xml', 'scripts/site-layout.js', 'sw.js']) assert(!/zombie\.partygame|zombie\.webp|첫차까지|First Train Home/.test(read(file)), `${file}: lists the closed game`);
 // sitemap.xml is an index of one sitemap per page in sitemaps/ (scripts/build-sitemap.cjs).
 const sitemapIndex = read('sitemap.xml');
 assert.match(sitemapIndex, /<sitemapindex /);

@@ -36,8 +36,8 @@ What each service stores
 인디게임 게시판: 이메일 주소를 되돌릴 수 없게 바꾼 값(해시), 직접 정한 닉네임, 쓴 글과 댓글을 저장합니다. 이메일 주소 자체는 저장하지 않고, 프로필 사진 주소는 이용자의 브라우저에만 남습니다.
 Indie game board: a one-way hash of your email address, the nickname you chose, and your posts and comments. The email address itself is not stored, and the profile picture address stays only in your browser.
 
-첫차까지: 구글 로그인을 선택하면 캐릭터, 장비, 깬 층을 계정에 연결해 저장합니다. 구글 이름과 이메일은 받지 않습니다.
-First Train Home: if you choose to sign in with Google, your characters, gear and cleared floors, linked to your account. Your Google name and email are not received.
+첫차까지(2026년 12월 29일 종료): 구글 로그인을 선택한 이용자의 캐릭터, 장비, 깬 층 기록을 보관하고 있습니다. 구글 이름과 이메일은 받지 않았습니다.
+First Train Home (closed on December 29, 2026): we still keep the characters, gear and cleared floors of players who signed in with Google. Google names and emails were not received.
 
 방탈출: 진행 상황, 탈출 기록, 별명을 계정에 연결해 저장합니다. 구글 이름과 이메일은 저장하지 않습니다.
 Escape Rooms: your progress, escape records and nickname, linked to your account. Your Google name and email are not stored.

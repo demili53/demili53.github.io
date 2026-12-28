@@ -28,7 +28,6 @@ const URLS = new Set(PAGES.map(page => page.url));
 const EN_SITES = {
   'https://fortune.partygame.pe.kr/': 'https://fortune.partygame.pe.kr/en/',
   'https://board.partygame.pe.kr/': 'https://board.partygame.pe.kr/en/',
-  'https://zombie.partygame.pe.kr/': 'https://zombie.partygame.pe.kr/en/',
   'https://room.partygame.pe.kr/': 'https://room.partygame.pe.kr/en/',
   'https://puzzle.partygame.pe.kr/': 'https://puzzle.partygame.pe.kr/en/',
   'https://ntf.partygame.pe.kr/': 'https://ntf.partygame.pe.kr/en'

@@ -6,13 +6,13 @@
 // On the first visit the page loads before this worker runs, so the page posts its URL and loaded files
 // ({ type: 'cache', urls }) and the worker saves them: one visit is enough to open it offline later.
 // Emergency off switch: replace this file with `self.registration.unregister()` and push.
-const VERSION = '20261228b';
+const VERSION = '20261229';
 const SHELL = `partygame-shell-${VERSION}`;
 const RUNTIME = 'partygame-runtime';
 const MAX_RUNTIME_ENTRIES = 300;
-const PRECACHE = ['/', '/manifest.webmanifest', '/scripts/site-layout.js', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261227', '/assets/services/fortune.webp?v=20261227', '/assets/services/zombie.webp?v=20261227', '/assets/services/room.webp?v=20261227b', '/assets/services/board.webp?v=20261227b', '/assets/services/ntf.webp?v=20261227b'];
-// Games were removed on 2026-12-24, ROTATE TUBE and EXAONE Agent on 2026-12-28: their saved copies are deleted when this version starts.
-const REMOVED = /^\/(?:en\/)?arcade\/|^\/assets\/games\/|^\/(?:rotate-tube|exaone)\//;
+const PRECACHE = ['/', '/manifest.webmanifest', '/scripts/site-layout.js', '/styles/site-design.css', '/assets/app/partygame-192.png?v=20261227', '/assets/services/fortune.webp?v=20261227', '/assets/services/room.webp?v=20261227b', '/assets/services/board.webp?v=20261227b', '/assets/services/ntf.webp?v=20261227b'];
+// Games were removed on 2026-12-24, ROTATE TUBE and EXAONE Agent on 2026-12-28, the zombie game's picture on 2026-12-29: their saved copies are deleted when this version starts.
+const REMOVED = /^\/(?:en\/)?arcade\/|^\/assets\/games\/|^\/(?:rotate-tube|exaone)\/|^\/assets\/services\/zombie/;
 const PAGE_NAMES = { '/': '처음 화면', '/board/': '인디게임 게시판', '/fortune/tarot.html': '무료 타로점' };
 const CDN = [/^https:\/\/cdn\.tailwindcss\.com\//];
 const isCdn = url => CDN.some(pattern => pattern.test(url.href));

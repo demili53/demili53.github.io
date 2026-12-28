@@ -1,13 +1,13 @@
 # index.html (/en/)
 
-파티게임 · 심리테스트, 좀비 게임, 방탈출, 보드게임, 명언
-PartyGame · Personality Tests, Zombie Shooter, Escape Rooms, Board Games, Quotes
+파티게임 · 심리테스트, 방탈출, 보드게임, 명언
+PartyGame · Personality Tests, Escape Rooms, Board Games, Quotes
 
-설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 친구와 함께 하는 좀비 협동 슈팅 첫차까지, 3D 방탈출, 가입 없이 두는 보드게임, 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
-PartyGame services that open right in your browser, nothing to install: Personality Tests, the zombie co-op shooter First Train Home, Escape Rooms, Board Games with no sign-up, and Good Thoughts Today, a collection of quotes and movie lines.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 3D 방탈출, 가입 없이 두는 보드게임, 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, Escape Rooms, Board Games with no sign-up, and Good Thoughts Today, a collection of quotes and movie lines.
 
-심리테스트, 첫차까지, 방탈출, 보드게임, 오늘하루 좋은생각. 설치 없이 바로 열어요.
-Personality Tests, First Train Home, Escape Rooms, Board Games and Good Thoughts Today. Nothing to install.
+심리테스트, 방탈출, 보드게임, 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, Escape Rooms, Board Games and Good Thoughts Today. Nothing to install.
 
 파티게임 서비스
 PartyGame services
@@ -23,12 +23,6 @@ MBTI, love match, birth-day pillar and 2027 fortune: more than 20 quizzes. You c
 
 테스트 고르기
 Pick a test
-
-몰려오는 좀비 떼를 뚫고 첫차를 타는 무료 2D 협동 슈팅 게임이에요. 혼자서도, 친구 네 명이서도 할 수 있어요.
-A free 2D co-op shooter: break through the zombie horde and catch the first train. Play solo or as a team of four.
-
-첫차 타러 가기
-Catch the first train
 
 5분짜리 쉬운 방부터 공포 방까지 무료 3D 방탈출 게임 24편. 혼자서도, 친구와 4명까지 함께 할 수 있어요.
 More than 20 free 3D escape rooms, from easy five-minute rooms to horror. Play solo or with up to three friends.
