@@ -1,13 +1,13 @@
 # index.html (/en/)
 
-파티게임 · 심리테스트, 좀비 게임, 방탈출, 보드게임, 카드게임, 명언
-PartyGame · Personality Tests, Zombie Shooter, Escape Rooms, Board Games, Card Games, Quotes
+파티게임 · 심리테스트, 좀비 게임, 방탈출, 보드게임, 명언
+PartyGame · Personality Tests, Zombie Shooter, Escape Rooms, Board Games, Quotes
 
-설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 친구와 함께 하는 좀비 협동 슈팅 첫차까지, 3D 방탈출, 가입 없이 두는 보드게임, YAGAME 애니 카드게임(19+), 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
-PartyGame services that open right in your browser, nothing to install: Personality Tests, the zombie co-op shooter First Train Home, Escape Rooms, Board Games with no sign-up, YAGAME Anime Card Games (19+), and Good Thoughts Today, a collection of quotes and movie lines.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 친구와 함께 하는 좀비 협동 슈팅 첫차까지, 3D 방탈출, 가입 없이 두는 보드게임, 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, the zombie co-op shooter First Train Home, Escape Rooms, Board Games with no sign-up, and Good Thoughts Today, a collection of quotes and movie lines.
 
-심리테스트, 첫차까지, 방탈출, 보드게임, YAGAME 애니 카드게임(19+), 오늘하루 좋은생각. 설치 없이 바로 열어요.
-Personality Tests, First Train Home, Escape Rooms, Board Games, YAGAME Anime Card Games (19+) and Good Thoughts Today. Nothing to install.
+심리테스트, 첫차까지, 방탈출, 보드게임, 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, First Train Home, Escape Rooms, Board Games and Good Thoughts Today. Nothing to install.
 
 파티게임 서비스
 PartyGame services

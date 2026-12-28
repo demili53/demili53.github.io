@@ -4,11 +4,9 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const origin = 'https://partygame.pe.kr';
-// Our services on other subdomains: 심리테스트 모음, 첫차까지, 방탈출 (room), 보드게임 (board), 조각퍼즐나라 (puzzle), 오늘하루 좋은생각 (ntf), YAGAME 애니 카드게임 (19+, always last).
-const adult = 'https://yagame.partygame.pe.kr/';
-const sites = ['https://fortune.partygame.pe.kr/', 'https://zombie.partygame.pe.kr/', 'https://room.partygame.pe.kr/', 'https://board.partygame.pe.kr/', 'https://puzzle.partygame.pe.kr/', 'https://ntf.partygame.pe.kr/', adult];
-const enSites = ['https://fortune.partygame.pe.kr/en/', 'https://zombie.partygame.pe.kr/en/', 'https://room.partygame.pe.kr/en/', 'https://board.partygame.pe.kr/en/', 'https://puzzle.partygame.pe.kr/en/', 'https://ntf.partygame.pe.kr/en', adult + '?lang=en'];
-const adultLabel = /href="https:\/\/yagame\.partygame\.pe\.kr\/(?:\?lang=en)?"(?:(?!<\/a>)[\s\S])*19\+/;
+// Our services on other subdomains: 심리테스트 모음, 첫차까지, 방탈출 (room), 보드게임 (board), 조각퍼즐나라 (puzzle), 오늘하루 좋은생각 (ntf).
+const sites = ['https://fortune.partygame.pe.kr/', 'https://zombie.partygame.pe.kr/', 'https://room.partygame.pe.kr/', 'https://board.partygame.pe.kr/', 'https://puzzle.partygame.pe.kr/', 'https://ntf.partygame.pe.kr/'];
+const enSites = ['https://fortune.partygame.pe.kr/en/', 'https://zombie.partygame.pe.kr/en/', 'https://room.partygame.pe.kr/en/', 'https://board.partygame.pe.kr/en/', 'https://puzzle.partygame.pe.kr/en/', 'https://ntf.partygame.pe.kr/en'];
 // The home page is the landing page of the services.
 for (const file of ['index.html', 'en/index.html']) {
   const home = read(file);
@@ -16,7 +14,6 @@ for (const file of ['index.html', 'en/index.html']) {
   assert.equal((home.match(/<h1\b/g) || []).length, 1, file);
   assert.match(home, /<meta name="description" content="[^"]{30,}"/, file);
   assert.deepEqual([...home.match(/<ul class="services">[\s\S]*?<\/ul>/)[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]), file.startsWith('en') ? enSites : sites, `${file}: the services`);
-  assert.match(home, adultLabel, `${file}: 19+ label`);
   for (const url of ['/fortune/tarot.html', '/board/']) assert(home.includes(`href="${url}"`) || home.includes(`href="/en${url}"`), `${file}: ${url}`);
 }
 // The games were removed on 2026-12-24: no file, link or feed entry may point at them.
@@ -25,6 +22,8 @@ for (const file of ['sitemap.xml', 'rss.xml', 'en/rss.xml', 'manifest.webmanifes
 // ROTATE TUBE and EXAONE Agent were deleted on 2026-12-28 (last in commit 487e523): no file or link may remain.
 for (const dir of ['rotate-tube', 'exaone', '.well-known']) assert(!fs.existsSync(path.join(root, dir)), dir);
 for (const file of ['index.html', 'en/index.html', 'terms.html', 'en/terms.html', 'sitemap.xml', 'rss.xml', 'en/rss.xml', 'scripts/site-layout.js']) assert(!/rotate[- ]tube|exaone/i.test(read(file)), `${file}: lists a removed tool`);
+// The card game service (yagame) was taken down on 2026-12-29: nothing may link to it.
+for (const file of ['index.html', 'en/index.html', 'terms.html', 'en/terms.html', 'fortune/tarot.html', 'sitemaps/sites.xml', 'rss.xml', 'en/rss.xml', 'scripts/site-layout.js']) assert(!/yagame/i.test(read(file)), `${file}: lists the removed card game service`);
 // sitemap.xml is an index of one sitemap per page in sitemaps/ (scripts/build-sitemap.cjs).
 const sitemapIndex = read('sitemap.xml');
 assert.match(sitemapIndex, /<sitemapindex /);
@@ -63,7 +62,6 @@ for (const [file, url] of [['fortune/tarot.html', '/fortune/tarot.html']]) {
   const more = html.match(/<section class="pg-more"[\s\S]*?<\/section>/);
   assert(more, `${file}: static links to the services`);
   const linked = [...more[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]);
-  assert.match(more[0], adultLabel, `${file}: 19+ label`);
   assert(!linked.some(href => /ship\.partygame/.test(href)), `${file}: links to a removed game`);
   for (const site of sites) assert(linked.includes(site), `${file}: links to ${site}`);
   assert(!linked.includes(url), `${file}: links to itself`);
@@ -102,7 +100,7 @@ for (const [file, url] of [['index.html', '/'], ['board/index.html', '/board/'],
     assert(fs.existsSync(target), `en/${file}: broken local link ${match[1]}`);
   }
 }
-// RSS feeds (scripts/build-rss.cjs): the home and board pages link to them, no removed game or adult site.
+// RSS feeds (scripts/build-rss.cjs): the home and board pages link to them, no removed game.
 for (const [file, prefix] of [['rss.xml', ''], ['en/rss.xml', '/en']]) {
   const feed = read(file);
   assert(feed.includes(`<atom:link href="${origin}/${file}" rel="self"`), file);
@@ -111,7 +109,7 @@ for (const [file, prefix] of [['rss.xml', ''], ['en/rss.xml', '/en']]) {
   const dates = [...feed.matchAll(/<pubDate>([^<]+)<\/pubDate>/g)].map(m => Date.parse(m[1]));
   assert.equal(dates.length, links.length, `${file}: pubDate on every item`);
   assert.deepEqual(dates, [...dates].sort((a, b) => b - a), `${file}: newest first`);
-  assert(!/ship\.partygame|yagame\.partygame|EXODUS/.test(feed), file);
+  assert(!/ship\.partygame|EXODUS/.test(feed), file);
   if (prefix) assert(!/[가-힣]/.test(feed), `${file}: Korean left`);
   for (const page of ['index.html', 'board/index.html']) assert(read((prefix ? 'en/' : '') + page).includes(`type="application/rss+xml" title="${prefix ? 'PartyGame' : '파티게임'}`) && read((prefix ? 'en/' : '') + page).includes(`href="/${file}"`), `${page}: link to ${file}`);
 }

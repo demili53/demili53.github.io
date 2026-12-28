@@ -31,8 +31,7 @@ const EN_SITES = {
   'https://zombie.partygame.pe.kr/': 'https://zombie.partygame.pe.kr/en/',
   'https://room.partygame.pe.kr/': 'https://room.partygame.pe.kr/en/',
   'https://puzzle.partygame.pe.kr/': 'https://puzzle.partygame.pe.kr/en/',
-  'https://ntf.partygame.pe.kr/': 'https://ntf.partygame.pe.kr/en',
-  'https://yagame.partygame.pe.kr/': 'https://yagame.partygame.pe.kr/?lang=en'
+  'https://ntf.partygame.pe.kr/': 'https://ntf.partygame.pe.kr/en'
 };
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const hash = file => crypto.createHash('sha1').update(read(file).replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
