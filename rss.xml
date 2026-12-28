@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>파티게임</title>
+    <link>https://partygame.pe.kr/</link>
+    <description>파티게임의 새 서비스와 게시판 소식</description>
+    <language>ko</language>
+    <lastBuildDate>Wed, 23 Dec 2026 00:58:06 GMT</lastBuildDate>
+    <atom:link href="https://partygame.pe.kr/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>[심리테스트 모음] 1분이면 끝나는 MBTI·연애·전생 테스트</title>
+      <link>https://partygame.pe.kr/board/?id=3</link>
+      <guid isPermaLink="true">https://partygame.pe.kr/board/?id=3</guid>
+      <pubDate>Wed, 23 Dec 2026 00:58:06 GMT</pubDate>
+      <description>가입 없이 바로 할 수 있는 무료 심리테스트 세 가지를 모았습니다. - 쉬는 날 MBTI 테스트: 알람 없이 눈을 뜬 쉬는 날, 잠들 때까지의 12가지 상황으로 내 유형과 잘 맞는 상대를 알아봅니다. - 내 연애가 영화라면: 첫 만남부터 첫 기념일까지 12장면에 답하면 내 연애가 영화 한 편으로 나옵니다. 둘의 궁합도 볼 수 있어요. - 조선 전생 테스트: 눈을 떠 보니 조선의 새벽 나루터. 9문항으로 전생의 직업과 단짝, 앙숙을 알려 드려요. 재미로 보는 테스트이고 답은 저장하지 않습니다. 어떤 결과가 나왔는지 댓글로 알려 주세…</description>
+    </item>
+    <item>
+      <title>인디게임 개발 게시판 · 게임 홍보, 피드백, 개발일지</title>
+      <link>https://partygame.pe.kr/board/</link>
+      <guid isPermaLink="true">https://partygame.pe.kr/board/</guid>
+      <pubDate>Sat, 12 Dec 2026 07:40:22 GMT</pubDate>
+      <description>인디게임 개발자를 위한 무료 게시판. 만든 게임을 홍보하고, 플레이 피드백을 받고, 개발일지와 질문을 나눠요. 구글 계정이나 이메일 코드로 로그인해서 바로 글을 쓸 수 있어요.</description>
+      <enclosure url="https://partygame.pe.kr/site-share.png?v=20261227" length="438363" type="image/png"/>
+    </item>
+    <item>
+      <title>무료 타로점 | 오늘의 타로 카드 뽑기</title>
+      <link>https://partygame.pe.kr/fortune/tarot.html</link>
+      <guid isPermaLink="true">https://partygame.pe.kr/fortune/tarot.html</guid>
+      <pubDate>Thu, 19 Nov 2026 03:42:10 GMT</pubDate>
+      <description>1909년 라이더-웨이트 타로 78장으로 보는 무료 타로점. 고민을 글로 적고 카드를 직접 고르면 연애·재회·금전·취업·시험·건강 등 주제와 질문에 맞춰 해석해 드립니다.</description>
+      <enclosure url="https://partygame.pe.kr/assets/tarot/share.jpg" length="140940" type="image/jpeg"/>
+    </item>
+  </channel>
+</rss>

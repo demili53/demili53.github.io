@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>PartyGame</title>
+    <link>https://partygame.pe.kr/en/</link>
+    <description>News from the PartyGame services, right in your browser</description>
+    <language>en</language>
+    <lastBuildDate>Sat, 12 Dec 2026 07:40:22 GMT</lastBuildDate>
+    <atom:link href="https://partygame.pe.kr/en/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Indie Game Dev Board · Promote, get feedback, devlogs</title>
+      <link>https://partygame.pe.kr/en/board/</link>
+      <guid isPermaLink="true">https://partygame.pe.kr/en/board/</guid>
+      <pubDate>Sat, 12 Dec 2026 07:40:22 GMT</pubDate>
+      <description>A free board for indie game developers. Promote your game, get play feedback, and share devlogs and questions. Sign in with Google or an email code and start posting.</description>
+      <enclosure url="https://partygame.pe.kr/site-share.png?v=20261227" length="438363" type="image/png"/>
+    </item>
+  </channel>
+</rss>

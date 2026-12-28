@@ -1,0 +1,28 @@
+# contact.html
+
+문의하기 | 파티게임
+Contact | PartyGame
+
+파티게임 서비스의 오류 신고와 문의 안내.
+How to report a problem with a PartyGame service or contact us.
+
+서비스 오류와 문의는
+To report a problem or ask a question, please write to
+
+으로 보내주세요.
+.
+
+오류 신고 시 알려주실 내용
+What to include in a report
+
+서비스 이름과 페이지 주소
+The service name and the page address
+
+오류가 발생한 화면
+The screen where the problem happened
+
+사용한 기기와 브라우저
+Your device and browser
+
+문제가 발생하기까지의 조작 순서
+The steps that led to the problem

@@ -1,0 +1,19 @@
+# Text on many pages. Korean line, then English line; blank line between.
+
+파티게임 새 소식
+PartyGame news
+
+처음으로
+Home
+
+바로 가기
+Go to
+
+업데이트: 2026년 12월 24일
+Updated: December 24, 2026
+
+업데이트: 2026년 12월 25일
+Updated: December 25, 2026
+
+업데이트: 2026년 12월 27일
+Updated: December 27, 2026
