@@ -3,11 +3,11 @@
 파티게임 · 심리테스트, 좀비 게임, 방탈출, 보드게임, 카드게임, 명언
 PartyGame · Personality Tests, Zombie Shooter, Escape Rooms, Board Games, Card Games, Quotes
 
-설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 친구와 함께 하는 좀비 협동 슈팅 첫차까지, 3D 방탈출, 가입 없이 두는 보드게임, 섹시 고스톱 포커(19+), 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
-PartyGame services that open right in your browser, nothing to install: Personality Tests, the zombie co-op shooter First Train Home, Escape Rooms, Board Games with no sign-up, Sexy Go-Stop & Poker (19+), and Good Thoughts Today, a collection of quotes and movie lines.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 친구와 함께 하는 좀비 협동 슈팅 첫차까지, 3D 방탈출, 가입 없이 두는 보드게임, YAGAME 애니 카드게임(19+), 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, the zombie co-op shooter First Train Home, Escape Rooms, Board Games with no sign-up, YAGAME Anime Card Games (19+), and Good Thoughts Today, a collection of quotes and movie lines.
 
-심리테스트, 첫차까지, 방탈출, 보드게임, 섹시 고스톱 포커(19+), 오늘하루 좋은생각. 설치 없이 바로 열어요.
-Personality Tests, First Train Home, Escape Rooms, Board Games, Sexy Go-Stop & Poker (19+) and Good Thoughts Today. Nothing to install.
+심리테스트, 첫차까지, 방탈출, 보드게임, YAGAME 애니 카드게임(19+), 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, First Train Home, Escape Rooms, Board Games, YAGAME Anime Card Games (19+) and Good Thoughts Today. Nothing to install.
 
 파티게임 서비스
 PartyGame services
@@ -42,14 +42,11 @@ Omok, Janggi, Go, Chess, plus party card and dice games: 19 in all. Play the com
 한 판 두기
 Play a game
 
-고스톱, 포커, 섯다, 훌라를 모은 성인용 게임. 19세 이상만 이용할 수 있어요.
-Adult card games: Go-Stop, poker, Seotda and Hoola. For ages 19 and over only.
+애니 캐릭터와 겨루는 무료 고스톱, 포커, 섯다, 훌라. 혼자서도 온라인으로도 할 수 있고, 19세 이상만 이용할 수 있어요.
+Free Go-Stop, poker, Seotda and Hula against anime characters. Play solo or online. For ages 19 and over only.
 
 19세 이상 입장
 Enter (19+)
-
-19세 이상 이용
-Ages 19 and over
 
 출처를 적은 명언과 영화 명대사를 짤로 저장하고 공유하세요. 직접 쓴 짧은 글은 AI가 읽고 등급을 매겨 줘요.
 Save and share quotes and movie lines, each with its source. Write something short and AI will grade it.
