@@ -1,13 +1,13 @@
 # index.html (/en/)
 
-파티게임 · 심리테스트, 방탈출, 도미노, 명언
-PartyGame · Personality Tests, Escape Rooms, Dominoes, Quotes
+파티게임 · 심리테스트, 좀비 퍼즐, 방탈출, 도미노, 명언
+PartyGame · Personality Tests, Zombie Puzzle, Escape Rooms, Dominoes, Quotes
 
-설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 3D 방탈출, 가입 없이 하는 도미노 시뮬레이터, 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
-PartyGame services that open right in your browser, nothing to install: Personality Tests, Escape Rooms, Domino Simulator with no sign-up, and Good Thoughts Today, a collection of quotes and movie lines.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 하루 세 판 좀비 퍼즐, 3D 방탈출, 가입 없이 하는 도미노 시뮬레이터, 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, a daily zombie puzzle, Escape Rooms, Domino Simulator with no sign-up, and Good Thoughts Today, a collection of quotes and movie lines.
 
-심리테스트, 방탈출, 도미노, 오늘하루 좋은생각. 설치 없이 바로 열어요.
-Personality Tests, Escape Rooms, Domino Simulator and Good Thoughts Today. Nothing to install.
+심리테스트, 좀비 퍼즐, 방탈출, 도미노, 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, a daily zombie puzzle, Escape Rooms, Domino Simulator and Good Thoughts Today. Nothing to install.
 
 파티게임 서비스
 PartyGame services
@@ -23,6 +23,12 @@ MBTI, love match, birth-day pillar and 2027 fortune: more than 20 quizzes. You c
 
 테스트 고르기
 Pick a test
+
+한 번 밀면 벽까지 달려가며 방망이로 좀비를 날리는 퍼즐. 매일 새로운 세 판이 열리고, 몇 번 만에 끝냈는지 자랑할 수 있어요.
+Swipe to dash to the wall and bat every zombie in your way. Three new boards a day, and you can share how few moves you took. In Korean.
+
+오늘의 세 판 하기
+Play today's boards
 
 5분짜리 쉬운 방부터 공포 방까지 무료 3D 방탈출 게임 24편. 혼자서도, 친구와 4명까지 함께 할 수 있어요.
 More than 20 free 3D escape rooms, from easy five-minute rooms to horror. Play solo or with up to three friends.
@@ -69,8 +75,8 @@ Opened last time
 MBTI · 운세
 MBTI · Fortune
 
-협동 슈팅 게임
-Co-op shooter
+매일 퍼즐
+Daily puzzle
 
 3D 퍼즐
 3D puzzle

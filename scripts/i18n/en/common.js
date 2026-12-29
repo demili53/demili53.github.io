@@ -5,6 +5,8 @@ PartyI18n.add({
   '무료 타로점': 'Free Tarot Reading',
   '심리테스트 모음': 'Personality Tests',
   'MBTI·연애·운세 테스트, 새해 카드': 'MBTI, love and fortune quizzes, New Year cards',
+  '좀비 스트라이크': 'Zombie Strike',
+  '하루 세 판, 좀비 날리기 퍼즐': 'Three zombie puzzles a day (in Korean)',
   '방탈출': 'Escape Rooms',
   '3D 방탈출 24편': 'Free 3D escape rooms',
   '도미노 시뮬레이터': 'Domino Simulator',

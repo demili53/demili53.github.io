@@ -36,6 +36,9 @@ What each service stores
 인디게임 게시판: 이메일 주소를 되돌릴 수 없게 바꾼 값(해시), 직접 정한 닉네임, 쓴 글과 댓글을 저장합니다. 이메일 주소 자체는 저장하지 않고, 프로필 사진 주소는 이용자의 브라우저에만 남습니다.
 Indie game board: a one-way hash of your email address, the nickname you chose, and your posts and comments. The email address itself is not stored, and the profile picture address stays only in your browser.
 
+좀비 스트라이크: 로그인 없이 이용합니다. 순위를 매기려고 브라우저가 만든 임의의 번호를 되돌릴 수 없게 바꾼 값(해시)과 그날 판마다 가장 적은 이동 횟수를 저장합니다. IP 주소는 하루 기록 수를 제한하는 데만 잠시 쓰고 저장하지 않습니다. 진행 상황은 이용자의 브라우저에 남습니다.
+Zombie Strike: no sign-in. To rank results we store a one-way hash of a random number made by your browser and your fewest moves on each board that day. IP addresses are used briefly to limit records per day and are not saved. Your progress stays in your browser.
+
 첫차까지(2026년 12월 29일 종료): 구글 로그인을 선택한 이용자의 캐릭터, 장비, 깬 층 기록을 보관하고 있습니다. 구글 이름과 이메일은 받지 않았습니다.
 First Train Home (closed on December 29, 2026): we still keep the characters, gear and cleared floors of players who signed in with Google. Google names and emails were not received.
 
