@@ -30,6 +30,7 @@ const EN_SITES = {
   'https://board.partygame.pe.kr/': 'https://board.partygame.pe.kr/en/',
   'https://room.partygame.pe.kr/': 'https://room.partygame.pe.kr/en/',
   'https://puzzle.partygame.pe.kr/': 'https://puzzle.partygame.pe.kr/en/',
+  'https://zombie.partygame.pe.kr/': 'https://zombie.partygame.pe.kr/en/',
   'https://ntf.partygame.pe.kr/': 'https://ntf.partygame.pe.kr/en'
 };
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
