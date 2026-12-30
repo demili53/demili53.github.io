@@ -1,13 +1,13 @@
 # index.html (/en/)
 
-파티게임 · 심리테스트, 좀비 퍼즐, 방탈출, 도미노, 명언
-PartyGame · Personality Tests, Zombie Puzzle, Escape Rooms, Dominoes, Quotes
+파티게임 · 심리테스트, 좀비 퍼즐, 방탈출, 롤러코스터, 명언
+PartyGame · Personality Tests, Zombie Puzzle, Escape Rooms, Roller Coasters, Quotes
 
-설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 하루 세 판 좀비 퍼즐, 3D 방탈출, 가입 없이 하는 도미노 시뮬레이터, 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
-PartyGame services that open right in your browser, nothing to install: Personality Tests, a daily zombie puzzle, Escape Rooms, Domino Simulator with no sign-up, and Good Thoughts Today, a collection of quotes and movie lines.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 하루 세 판 좀비 퍼즐, 3D 방탈출, 가입 없이 하는 놀이기구 시뮬레이터, 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, a daily zombie puzzle, Escape Rooms, Roller Coaster Simulator with no sign-up, and Good Thoughts Today, a collection of quotes and movie lines.
 
-심리테스트, 좀비 퍼즐, 방탈출, 도미노, 오늘하루 좋은생각. 설치 없이 바로 열어요.
-Personality Tests, a daily zombie puzzle, Escape Rooms, Domino Simulator and Good Thoughts Today. Nothing to install.
+심리테스트, 좀비 퍼즐, 방탈출, 롤러코스터, 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, a daily zombie puzzle, Escape Rooms, Roller Coaster Simulator and Good Thoughts Today. Nothing to install.
 
 파티게임 서비스
 PartyGame services
@@ -36,11 +36,11 @@ More than 20 free 3D escape rooms, from easy five-minute rooms to horror. Play s
 방 고르기
 Pick a room
 
-끊긴 곳에 장치를 놓아 도미노 400개를 끝까지 쓰러뜨리는 물리 게임. 줄 끊기, 다리 짓기 같은 물리 퍼즐 5가지도 있어요.
-Fill the gaps with gadgets and topple 400 dominoes to the very end. Five physics puzzles too, like rope cutting and bridge building.
+레일을 이어 롤러코스터를 만들고 손님을 태우는 3D 게임. 앞자리에서 타 볼 수 있고, 위험하게 만들면 손님이 날아가요. 물리 퍼즐 5가지도 있어요.
+Build a roller coaster piece by piece and send guests around it in 3D. Ride in the front seat, or build it badly and watch them fly. Five physics puzzles too.
 
-도미노 세우기
-Set up dominoes
+롤러코스터 만들기
+Build a coaster
 
 애니 캐릭터와 겨루는 무료 고스톱, 포커, 섯다, 훌라. 혼자서도 온라인으로도 할 수 있고, 19세 이상만 이용할 수 있어요.
 Free Go-Stop, poker, Seotda and Hula against anime characters. Play solo or online. For ages 19 and over only.

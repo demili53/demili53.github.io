@@ -39,14 +39,14 @@ Indie game board: a one-way hash of your email address, the nickname you chose, 
 좀비 스트라이크: 로그인 없이 이용합니다. 순위를 매기려고 브라우저가 만든 임의의 번호를 되돌릴 수 없게 바꾼 값(해시)과 그날 판마다 가장 적은 이동 횟수를 저장합니다. IP 주소는 하루 기록 수와 접속 수를 제한하는 데만 잠시 쓰고 저장하지 않습니다. 온라인 대전의 별명과 방 정보는 방이 닫히면 사라집니다. 대기실에 쓴 글은 접속한 사람에게 보이고, 최근 50개만 서버의 메모리에 잠시 남습니다. 진행 상황은 이용자의 브라우저에 남습니다.
 Zombie Strike: no sign-in. To rank results we store a one-way hash of a random number made by your browser and your fewest moves on each board that day. IP addresses are used briefly to limit records and connections and are not saved. Nicknames and rooms in online matches disappear when the room closes. Lobby chat is visible to people who are connected, and only the latest 50 messages stay in server memory for a while. Your progress stays in your browser.
 
-첫차까지(2026년 12월 29일 종료): 구글 로그인을 선택한 이용자의 캐릭터, 장비, 깬 층 기록을 보관하고 있습니다. 구글 이름과 이메일은 받지 않았습니다.
-First Train Home (closed on December 29, 2026): we still keep the characters, gear and cleared floors of players who signed in with Google. Google names and emails were not received.
+첫차까지(2026년 12월 30일 종료): 구글 로그인을 선택한 이용자의 캐릭터, 장비, 깬 층 기록을 보관하고 있습니다. 구글 이름과 이메일은 받지 않았습니다.
+First Train Home (closed on December 30, 2026): we still keep the characters, gear and cleared floors of players who signed in with Google. Google names and emails were not received.
 
 방탈출: 진행 상황, 탈출 기록, 별명을 계정에 연결해 저장합니다. 구글 이름과 이메일은 저장하지 않습니다.
 Escape Rooms: your progress, escape records and nickname, linked to your account. Your Google name and email are not stored.
 
-도미노 시뮬레이터(이전 보드게임): 구글 로그인을 선택하면 계정 식별자의 해시, 적어 둔 이름, 전적, 문제와 퍼즐을 푼 기록을 저장합니다. 이메일은 이용자 브라우저의 로그인 쿠키에만 담깁니다.
-Domino Simulator (formerly Board Games): if you choose to sign in with Google, a hash of your account ID, the name you entered, your win-loss record and the problems and puzzles you solved. Your email is kept only in the sign-in cookie in your browser.
+놀이기구 시뮬레이터(이전 보드게임·도미노 시뮬레이터): 구글 로그인을 선택하면 계정 식별자의 해시, 물리 퍼즐을 푼 기록, 보드게임 때 저장한 이름과 전적, 문제를 푼 기록을 저장합니다. 놀이기구 기록은 서버로 보내지 않습니다. 이메일은 이용자 브라우저의 로그인 쿠키에만 담깁니다.
+Roller Coaster Simulator (formerly Board Games and Domino Simulator): if you choose to sign in with Google, a hash of your account ID, your physics puzzle progress, and any name, win-loss record and solved problems saved when it was Board Games. Your roller coaster records are not sent to our server. Your email is kept only in the sign-in cookie in your browser.
 
 오늘하루 좋은생각: 이메일 주소, 필명, 올린 글과 등급, 예전에 남긴 감정가와 포인트 내역, 만 18세 이상이라고 확인한 시각을 저장합니다. 이메일과 필명은 다른 이용자에게 보이지 않습니다.
 Good Thoughts Today: your email address, pen name, posts and grades, any past appraisals and point history, and the time you confirmed you are 18 or older. Your email and pen name are not shown to other users.
