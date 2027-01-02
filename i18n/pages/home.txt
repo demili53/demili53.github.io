@@ -3,11 +3,11 @@
 파티게임 · 심리테스트, 좀비 퍼즐, 방탈출, 놀이기구, 명언
 PartyGame · Personality Tests, Zombie Puzzle, Escape Rooms, Roller Coasters, Quotes
 
-설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 하루 세 판 좀비 퍼즐, 3D 방탈출, 롤러코스터를 직접 만드는 놀이기구 시뮬레이터, 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
-PartyGame services that open right in your browser, nothing to install: Personality Tests, a daily zombie puzzle, Escape Rooms, Roller Coaster Simulator, where you build your own ride, and Good Thoughts Today, a collection of quotes and movie lines.
+설치 없이 브라우저에서 바로 여는 파티게임 서비스 모음. 심리테스트 모음, 하루 세 판 좀비 퍼즐, 3D 방탈출, 롤러코스터를 직접 만드는 놀이기구 시뮬레이터, 함께 기도하는 온라인 절, 명언과 영화 명대사를 모은 오늘하루 좋은생각을 만나 보세요.
+PartyGame services that open right in your browser, nothing to install: Personality Tests, a daily zombie puzzle, Escape Rooms, Roller Coaster Simulator, where you build your own ride, an online Buddhist temple, and Good Thoughts Today, a collection of quotes and movie lines.
 
-심리테스트, 좀비 퍼즐, 방탈출, 놀이기구, 오늘하루 좋은생각. 설치 없이 바로 열어요.
-Personality Tests, a daily zombie puzzle, Escape Rooms, Roller Coaster Simulator and Good Thoughts Today. Nothing to install.
+심리테스트, 좀비 퍼즐, 방탈출, 놀이기구, 온라인 절, 오늘하루 좋은생각. 설치 없이 바로 열어요.
+Personality Tests, a daily zombie puzzle, Escape Rooms, Roller Coaster Simulator, an Online Temple and Good Thoughts Today. Nothing to install.
 
 파티게임 서비스
 PartyGame services
@@ -47,6 +47,15 @@ Free Go-Stop, poker, Seotda and Hula against anime characters. Play solo or onli
 
 19세 이상 입장
 Enter (19+)
+
+3D 법당에서 여러 사람과 함께 절하고 기도를 올리는 온라인 절. 108배를 세어 주고, 매일 저녁 9시에는 범종이 울리며 함께 예불을 드려요.
+Bow and pray with other visitors in a 3D Korean Buddhist temple. It counts your 108 bows, and the bell rings for a shared evening service at 9 PM Korean time. In Korean.
+
+절에 들어가기
+Enter the temple
+
+기도 · 명상
+Prayer · Calm
 
 출처를 적은 명언과 영화 명대사를 짤로 저장하고 공유하세요. 직접 쓴 짧은 글은 AI가 읽고 등급을 매겨 줘요.
 Save and share quotes and movie lines, each with its source. Write something short and AI will grade it.

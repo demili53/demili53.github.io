@@ -13,6 +13,8 @@ PartyI18n.add({
   '롤러코스터 만들기와 물리 퍼즐 5가지': 'Build a coaster, plus 5 physics puzzles',
   '조각퍼즐나라': 'Jigsaw Puzzles',
   '명화와 내 사진 직소 퍼즐': 'Famous paintings and your own photos',
+  '온라인 절': 'Online Temple',
+  '여럿이 함께 기도하는 3D 법당': 'Pray together in a 3D temple (in Korean)',
   '오늘하루 좋은생각': 'Good Thoughts Today',
   '명언과 영화 명대사': 'Quotes and movie lines',
   '서비스': 'Services',
